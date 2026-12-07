@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request a Song</title>
+<meta name="description" content="Request a song, tip the DJ or band, and follow them on social media.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1718;--card:#122324;--ink:#eef3f1;--mute:#9fb2ae;--line:#24393a;--teal:#0f4446;--cor:#ff6b4d;--sand:#f2e8d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Archivo,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.hero{background:radial-gradient(120% 90% at 100% 0,#1d5e60 0,var(--teal) 55%);border-radius:20px;padding:24px 20px;position:relative;overflow:hidden}
+.hero h1{font-size:34px}.hero p{margin:6px 0 0;color:#d6e6e2}
+.hero::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;border:22px solid #ffffff12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.card h2{font-size:20px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0b1718;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;margin-top:4px}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--cor);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer;margin-top:14px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.amts button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0b1718;color:var(--ink);font-weight:700;cursor:pointer}
+.amts button[aria-pressed=true]{background:var(--sand);color:#13201f;border-color:var(--sand)}
+.picks{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scroll-snap-type:x mandatory}
+.picks button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:#0b1718;color:var(--ink);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px}
+.socials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.socials a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#0b1718;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--mute);margin-top:12px}
+.chk input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--cor)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.hide{display:none}.err{color:#ffb8a6;font-size:14px;margin-top:8px}
+.done{text-align:center}.done .big{font:800 44px Archivo,sans-serif;color:var(--cor)}
+.hp{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><p id="evName" class="small">Live music</p><h1 id="actName">Request a song</h1><p id="welcome">Pick a song and we'll do our best to play it.</p></header>
+
+  <form class="card" id="reqForm" novalidate>
+    <h2>Your request</h2>
+    <div class="picks" id="picks" aria-label="Popular picks"></div>
+    <label>Song title<input id="song" required autocomplete="off" placeholder="Song name"></label>
+    <label>Artist<input id="artist" autocomplete="off" placeholder="Who sings it?"></label>
+    <label>Your name<input id="by" autocomplete="given-name" placeholder="So we can shout you out"></label>
+    <label>Message (optional)<input id="msg" maxlength="140" placeholder="Birthday, anniversary, shout-out…"></label>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="tipBox">
+      <label id="tipLbl">Tip</label>
+      <div class="amts" id="amts"></div>
+      <input id="custom" type="number" inputmode="decimal" min="0" step="1" placeholder="Other amount" aria-label="Other tip amount" class="hide">
+      <label id="payLbl">Pay with<select id="pay"></select></label>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="sendBtn">Send request</button>
+  </form>
+
+  <section class="card done hide" id="thanks" aria-live="polite">
+    <div class="big">Got it!</div>
+    <p id="thanksMsg">Your request is in.</p>
+    <a class="btn" id="payBtn" href="#">Pay tip</a>
+    <p class="small mute" id="payNote"></p>
+    <button class="btn ghost" id="again" type="button">Request another song</button>
+  </section>
+
+  <section class="card" id="followCard">
+    <h2>Follow <span id="followName">us</span></h2>
+    <div class="socials" id="socials"></div>
+  </section>
+
+  <form class="card" id="joinForm" novalidate>
+    <h2>Get first word on shows and promos</h2>
+    <p class="mute small" style="margin:0">Optional. Leave it blank if you just came for the music.</p>
+    <label>Name<input id="jName" autocomplete="name"></label>
+    <label>Email<input id="jEmail" type="email" autocomplete="email" inputmode="email"></label>
+    <label class="chk"><input type="checkbox" id="optEmail"> <span>Email me about upcoming shows and promotions. Unsubscribe anytime.</span></label>
+    <label>Mobile number<input id="jPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</span></label>
+    <div class="err" id="jErr" role="alert"></div>
+    <button class="btn ghost" id="joinBtn">Sign me up</button>
+  </form>
+  <p class="small mute" style="text-align:center;margin-top:18px" id="foot">Tips go straight to the performer through the payment app you choose.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
+let C={};
+try{const raw=new URLSearchParams(location.search).get('c')||'';const b=raw.replace(/-/g,'+').replace(/_/g,'/');C=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}catch(e){C={}}
+const act=C.d||'the band',min=Math.max(0,+C.min||0),presets=(C.tp&&C.tp.length?C.tp:[5,10,20]).filter(n=>n>=min);
+const sub=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tip=min,lastId=null;
+
+$('#actName').textContent=C.d?('Request a song from '+C.d):'Request a song';
+if(C.n)$('#evName').textContent=C.n+(C.vn?' · '+C.vn:'')+(C.ct?' · '+C.ct:'');
+if(C.w)$('#welcome').textContent=C.w;
+$('#followName').textContent=act;document.title=(C.d?C.d+' · ':'')+'Request a Song';
+if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.`;
+if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for coming out! Follow along below for the next show.</p>'}
+
+/* quick picks */
+$('#picks').innerHTML='';PICKS.forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#song').value=t;$('#artist').value=a};$('#picks').appendChild(b)});
+
+/* tips */
+const methods=[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
+$('#pay').innerHTML='';methods.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;$('#pay').appendChild(o)});
+if(!methods.length){$('#tipBox').classList.add('hide')}
+const amts=[...(min===0?[0]:[]),...presets.slice(0,min===0?2:3),'other'];
+$('#tipLbl').textContent=min>0?`Request fee (minimum $${min})`:'Tip (optional)';
+function drawAmts(){$('#amts').innerHTML='';amts.forEach(a=>{const b=document.createElement('button');b.type='button';b.textContent=a==='other'?'Other':a===0?'Free':'$'+a;const on=a==='other'?!$('#custom').classList.contains('hide'):(a===tip&&$('#custom').classList.contains('hide'));b.setAttribute('aria-pressed',on);b.onclick=()=>{if(a==='other'){$('#custom').classList.remove('hide');$('#custom').focus()}else{tip=a;$('#custom').classList.add('hide');$('#custom').value=''}drawAmts()};$('#amts').appendChild(b)})}
+if(!amts.includes(tip))tip=presets[0]||min;drawAmts();
+$('#custom').addEventListener('input',()=>{tip=Math.max(0,Math.round((+$('#custom').value||0)*100)/100)});
+
+function payUrl(k,amt,note){const n=encodeURIComponent(note);
+  if(k==='v')return`https://venmo.com/${encodeURIComponent(C.v.replace(/^@/,''))}?txn=pay&amount=${amt}&note=${n}`;
+  if(k==='ca')return`https://cash.app/$${encodeURIComponent(C.ca.replace(/^\$/,''))}/${amt}`;
+  if(k==='pp')return`https://paypal.me/${encodeURIComponent(C.pp)}/${amt}`;return'#'}
+
+async function send(row){
+  if(!C.api||!/^https:\/\/script\.google\.com\//.test(C.api))throw new Error('This request link is not set up yet. Please let the DJ know.');
+  await fetch(C.api,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});
+}
+$('#reqForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#err').textContent='';
+  if($('#hp').value)return;
+  const song=$('#song').value.trim();if(!song){$('#err').textContent='Please enter a song title.';$('#song').focus();return}
+  const t=methods.length?tip:0;
+  if(methods.length&&t<min){$('#err').textContent=`The minimum for a request is $${min}.`;return}
+  lastId=sub();const pay=methods.length&&t>0?$('#pay').selectedOptions[0].textContent:'';
+  $('#sendBtn').disabled=true;$('#sendBtn').textContent='Sending…';
+  try{await send({kind:'request',id:lastId,e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',song,artist:$('#artist').value.trim(),by:$('#by').value.trim(),msg:$('#msg').value.trim(),tip:t,pay});
+    $('#reqForm').classList.add('hide');$('#thanks').classList.remove('hide');
+    $('#thanksMsg').textContent=`"${song}" is on its way to ${act}.`;
+    if(t>0){const k=$('#pay').value;$('#payBtn').classList.remove('hide');$('#payBtn').href=payUrl(k,t,`Song request: ${song}`);$('#payBtn').textContent=`Pay $${t} with ${pay}`;$('#payNote').textContent='Opens your payment app. Requests with tips are usually played first.'}
+    else{$('#payBtn').classList.add('hide');$('#payNote').textContent=''}
+    $('#thanks').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){$('#err').textContent=e.message||'Could not send. Check your connection and try again.'}
+  $('#sendBtn').disabled=false;$('#sendBtn').textContent='Send request';
+});
+$('#again').onclick=()=>{['song','artist','msg'].forEach(i=>$('#'+i).value='');$('#thanks').classList.add('hide');$('#reqForm').classList.remove('hide');$('#song').focus()};
+
+/* socials */
+const S=C.s||{};const nets=[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']];
+nets.forEach(([k,l])=>{const u=S[k];if(!u||!/^https:\/\//.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;$('#socials').appendChild(a)});
+if(!$('#socials').children.length)$('#followCard').classList.add('hide');
+if(C.noj)$('#joinForm').classList.add('hide');
+
+/* opt-in */
+$('#joinForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#jErr').textContent='';
+  const email=$('#jEmail').value.trim(),phone=$('#jPhone').value.trim(),oe=$('#optEmail').checked,ot=$('#optText').checked;
+  if(!oe&&!ot){$('#jErr').textContent='Tick the box for email, text, or both.';return}
+  if(oe&&!/^\S+@\S+\.\S+$/.test(email)){$('#jErr').textContent='Please enter a valid email.';return}
+  if(ot&&phone.replace(/\D/g,'').length<10){$('#jErr').textContent='Please enter a valid mobile number.';return}
+  $('#joinBtn').disabled=true;
+  try{await send({kind:'signup',id:lastId||sub(),e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',name:$('#jName').value.trim(),email:oe?email:'',phone:ot?phone:'',oe,ot,consent:(oe?'Email: '+$('#optEmail').nextElementSibling.textContent:'')+(ot?' | Text: '+$('#textConsent').textContent:'')});
+    $('#joinForm').innerHTML='<h2>You’re on the list</h2><p class="mute">Thanks! Watch for news about the next show.</p>'}
+  catch(e){$('#jErr').textContent=e.message;$('#joinBtn').disabled=false}
+});
+}
+</script>
+</body>
+</html>
