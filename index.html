@@ -36,6 +36,14 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);ba
 .hide{display:none}.err{color:#ffb8a6;font-size:14px;margin-top:8px}
 .done{text-align:center}.done .big{font:800 44px Archivo,sans-serif;color:var(--cor)}
 .hp{position:absolute;left:-9999px}
+.search{position:relative}.list{max-height:320px;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 12px;cursor:pointer;min-height:48px;font:inherit}
+.list button:last-child{border-bottom:0}.list button span{display:block;font-size:13px;color:var(--mute)}
+.list button[aria-pressed=true]{background:#ff6b4d22}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ff6b4d1f;border:1px solid var(--cor);border-radius:12px;padding:10px 12px;margin-top:10px}
+.picked button{background:none;border:0;color:var(--cor);font-weight:700;cursor:pointer;min-height:40px}
+.link{background:none;border:0;color:var(--cor);font-weight:600;cursor:pointer;padding:10px 0;min-height:44px;font:inherit;font-weight:600}
+.count{font-size:13px;color:var(--mute);margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -45,9 +53,22 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);ba
 
   <form class="card" id="reqForm" novalidate>
     <h2>Your request</h2>
+    <div id="listBox" class="hide">
+      <label>Search our song list<input id="q" type="search" autocomplete="off" placeholder="Song or artist"></label>
+      <div class="picks" id="genres" aria-label="Filter by style"></div>
+      <div class="list" id="list" role="listbox" aria-label="Songs we play"></div>
+      <div class="count" id="count"></div>
+      <button type="button" class="link" id="otherBtn">Don't see it? Request a different song</button>
+    </div>
     <div class="picks" id="picks" aria-label="Popular picks"></div>
-    <label>Song title<input id="song" required autocomplete="off" placeholder="Song name"></label>
-    <label>Artist<input id="artist" autocomplete="off" placeholder="Who sings it?"></label>
+    <div class="picked hide" id="picked"><div><b id="pkSong"></b><br><span class="small mute" id="pkArtist"></span></div><button type="button" id="unpick">Change</button></div>
+    <div id="otherBox">
+      <p class="small mute hide" id="otherNote" style="margin:10px 0 0">Special requests aren't guaranteed, but we'll try.</p>
+      <label>Song title<input id="song" required autocomplete="off" placeholder="Song name"></label>
+      <label>Artist<input id="artist" autocomplete="off" placeholder="Who sings it?"></label>
+      <button type="button" class="link" id="lookBtn">Search all music for this song</button>
+      <div class="list hide" id="look"></div>
+    </div>
     <label>Your name<input id="by" autocomplete="given-name" placeholder="So we can shout you out"></label>
     <label>Message (optional)<input id="msg" maxlength="140" placeholder="Birthday, anniversary, shout-out…"></label>
     <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -105,8 +126,33 @@ $('#followName').textContent=act;document.title=(C.d?C.d+' · ':'')+'Request a S
 if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.`;
 if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for coming out! Follow along below for the next show.</p>'}
 
-/* quick picks */
+/* quick picks (used when no song list is set) */
 $('#picks').innerHTML='';PICKS.forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#song').value=t;$('#artist').value=a};$('#picks').appendChild(b)});
+
+/* song list */
+let SONGS=[],genre='All',fromList=false;
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
+function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
+function unpick(){$('#picked').classList.add('hide');$('#song').value='';$('#artist').value='';fromList=false;if(SONGS.length){$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide')}else $('#otherBox').classList.remove('hide')}
+$('#unpick').onclick=unpick;
+function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g])=>(genre==='All'||g===genre)&&(!q||norm(t+' '+a).includes(q)));
+  const L=$('#list');L.innerHTML='';hits.slice(0,80).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
+  $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}${hits.length>80?' · keep typing to narrow it down':''}`:'No match on our list. Try another word, or request a different song below.'}
+if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[2]||'')]);
+  $('#picks').classList.add('hide');$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide');
+  const gs=['All',...new Set(SONGS.map(r=>r[2]).filter(Boolean))];const G=$('#genres');G.innerHTML='';if(gs.length>2)gs.forEach(g=>{const b=document.createElement('button');b.type='button';b.textContent=g;b.setAttribute('aria-pressed',g===genre);b.onclick=()=>{genre=g;[...G.children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===g));drawList()};G.appendChild(b)});
+  drawList()}).catch(()=>{})}
+$('#q').addEventListener('input',drawList);
+$('#otherBtn').onclick=()=>{$('#listBox').classList.add('hide');$('#otherBox').classList.remove('hide');$('#otherNote').classList.remove('hide');fromList=false;$('#song').value=$('#q').value.trim();$('#song').focus()};
+
+/* public music search (iTunes Search API, JSONP) */
+let jp=0;
+$('#lookBtn').onclick=()=>{const term=($('#song').value+' '+$('#artist').value).trim();const box=$('#look');if(!term){$('#song').focus();return}
+  box.classList.remove('hide');box.innerHTML='<p class="small mute" style="padding:10px 12px;margin:0">Searching…</p>';
+  const cb='itcb'+(++jp);const sc=document.createElement('script');const done=()=>{delete window[cb];sc.remove()};
+  window[cb]=d=>{done();box.innerHTML='';const seen=new Set();(d.results||[]).forEach(r=>{const t=r.trackName,a=r.artistName;if(!t)return;const k=(t+'|'+a).toLowerCase();if(seen.has(k))return;seen.add(k);const b=document.createElement('button');b.type='button';b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,false);box.appendChild(b)});if(!box.children.length)box.innerHTML='<p class="small mute" style="padding:10px 12px;margin:0">No matches. Just send it as typed.</p>'};
+  sc.onerror=()=>{done();box.innerHTML='<p class="small mute" style="padding:10px 12px;margin:0">Search is unavailable. Just send it as typed.</p>'};
+  sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=8&term='+encodeURIComponent(term)+'&callback='+cb;document.body.appendChild(sc)};
 
 /* tips */
 const methods=[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
@@ -130,12 +176,12 @@ async function send(row){
 $('#reqForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('#err').textContent='';
   if($('#hp').value)return;
-  const song=$('#song').value.trim();if(!song){$('#err').textContent='Please enter a song title.';$('#song').focus();return}
+  const song=$('#song').value.trim();if(!song){$('#err').textContent=SONGS.length?'Pick a song from the list, or tap "Request a different song".':'Please enter a song title.';(SONGS.length&&!$('#listBox').classList.contains('hide')?$('#q'):$('#song')).focus();return}
   const t=methods.length?tip:0;
   if(methods.length&&t<min){$('#err').textContent=`The minimum for a request is $${min}.`;return}
   lastId=sub();const pay=methods.length&&t>0?$('#pay').selectedOptions[0].textContent:'';
   $('#sendBtn').disabled=true;$('#sendBtn').textContent='Sending…';
-  try{await send({kind:'request',id:lastId,e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',song,artist:$('#artist').value.trim(),by:$('#by').value.trim(),msg:$('#msg').value.trim(),tip:t,pay});
+  try{await send({kind:'request',id:lastId,e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',song,artist:$('#artist').value.trim(),by:$('#by').value.trim(),msg:(SONGS.length&&!fromList?'[Special request] ':'')+$('#msg').value.trim(),tip:t,pay});
     $('#reqForm').classList.add('hide');$('#thanks').classList.remove('hide');
     $('#thanksMsg').textContent=`"${song}" is on its way to ${act}.`;
     if(t>0){const k=$('#pay').value;$('#payBtn').classList.remove('hide');$('#payBtn').href=payUrl(k,t,`Song request: ${song}`);$('#payBtn').textContent=`Pay $${t} with ${pay}`;$('#payNote').textContent='Opens your payment app. Requests with tips are usually played first.'}
@@ -144,7 +190,7 @@ $('#reqForm').addEventListener('submit',async ev=>{
   }catch(e){$('#err').textContent=e.message||'Could not send. Check your connection and try again.'}
   $('#sendBtn').disabled=false;$('#sendBtn').textContent='Send request';
 });
-$('#again').onclick=()=>{['song','artist','msg'].forEach(i=>$('#'+i).value='');$('#thanks').classList.add('hide');$('#reqForm').classList.remove('hide');$('#song').focus()};
+$('#again').onclick=()=>{['msg','q'].forEach(i=>$('#'+i).value='');unpick();$('#thanks').classList.add('hide');$('#reqForm').classList.remove('hide');if(SONGS.length)drawList()};
 
 /* socials */
 const S=C.s||{};const nets=[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']];
