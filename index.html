@@ -70,13 +70,13 @@ body.themed .done .big{color:var(--a4)}
     <h2>Your request</h2>
     <div id="listBox" class="hide">
       <label>Search our song list<input id="q" type="search" autocomplete="off" placeholder="Song or artist"></label>
-      <div class="picks" id="genres" aria-label="Filter by style"></div>
+      <label id="catLbl" class="hide">Browse by decade or style<select id="cat"></select></label>
       <div class="list" id="list" role="listbox" aria-label="Songs we play"></div>
       <div class="count" id="count"></div>
       <button type="button" class="link" id="otherBtn">Don't see it? Request a different song</button>
     </div>
     <div class="picks" id="picks" aria-label="Popular picks"></div>
-    <div class="picked hide" id="picked"><div><b id="pkSong"></b><br><span class="small mute" id="pkArtist"></span></div><button type="button" id="unpick">Change</button></div>
+    <div class="picked hide" id="picked"><div><b id="pkSong"></b><br><span class="small mute" id="pkArtist"></span><br><span class="small mute hide" id="pkNote">Not on our usual list. We'll try!</span></div><button type="button" id="unpick">Change</button></div>
     <div id="otherBox">
       <p class="small mute hide" id="otherNote" style="margin:10px 0 0">Special requests aren't guaranteed, but we'll try.</p>
       <label>Song title<input id="song" required autocomplete="off" placeholder="Song name"></label>
@@ -145,17 +145,25 @@ if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">T
 $('#picks').innerHTML='';PICKS.forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#song').value=t;$('#artist').value=a};$('#picks').appendChild(b)});
 
 /* song list */
-let SONGS=[],genre='All',fromList=false;
+let SONGS=[],cat='',fromList=false,TCFG={};
+function buildCat(){const sel=$('#cat');if(!SONGS.length)return;const cnt=i=>{const m={};SONGS.forEach(r=>{if(r[i])m[r[i]]=(m[r[i]]||0)+1});return m};
+  const dec=cnt(3),gen=cnt(2);sel.innerHTML='';const opt=(p,v,l)=>{const o=document.createElement('option');o.value=v;o.textContent=l;p.appendChild(o)};
+  opt(sel,'',`All songs (${SONGS.length})`);
+  const grp=(label,m,pre,keep)=>{let ks=Object.keys(m);if(Array.isArray(keep))ks=keep.filter(k=>m[k]);else ks.sort((a,b)=>pre==='d:'?(parseInt(a)<30?parseInt(a)+100:parseInt(a))-(parseInt(b)<30?parseInt(b)+100:parseInt(b)):m[b]-m[a]||a.localeCompare(b));if(ks.length<2)return;const g=document.createElement('optgroup');g.label=label;ks.forEach(k=>opt(g,pre+k,`${k} (${m[k]})`));sel.appendChild(g)};
+  grp('Decade',dec,'d:',TCFG.decades);grp('Category',gen,'g:',TCFG.cats);
+  if(![...sel.options].some(o=>o.value===cat))cat='';sel.value=cat;
+  $('#catLbl').classList.toggle('hide',sel.options.length<2);drawList()}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
-function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
+function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');$('#pkNote').classList.toggle('hide',!!list||!SONGS.length);if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
 function unpick(){$('#picked').classList.add('hide');$('#song').value='';$('#artist').value='';fromList=false;if(SONGS.length){$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide')}else $('#otherBox').classList.remove('hide')}
 $('#unpick').onclick=unpick;
-function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g])=>(genre==='All'||g===genre)&&(!q||norm(t+' '+a).includes(q)));
+function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>(!cat||cat==='g:'+g||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
   const L=$('#list');L.innerHTML='';hits.slice(0,80).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
   $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}${hits.length>80?' · keep typing to narrow it down':''}`:'No match on our list. Try another word, or request a different song below.'}
-if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[2]||'')]);
+if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[3]||r[2]||''),String(r[4]||'')]);
   $('#picks').classList.add('hide');$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide');
-  const gs=['All',...new Set(SONGS.map(r=>r[2]).filter(Boolean))];const G=$('#genres');G.innerHTML='';if(gs.length>2)gs.forEach(g=>{const b=document.createElement('button');b.type='button';b.textContent=g;b.setAttribute('aria-pressed',g===genre);b.onclick=()=>{genre=g;[...G.children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===g));drawList()};G.appendChild(b)});
+  buildCat();
+  $('#cat').onchange=e=>{cat=e.target.value;drawList()};
   drawList()}).catch(()=>{})}
 $('#q').addEventListener('input',drawList);
 $('#otherBtn').onclick=()=>{$('#listBox').classList.add('hide');$('#otherBox').classList.remove('hide');$('#otherNote').classList.remove('hide');fromList=false;$('#song').value=$('#q').value.trim();$('#song').focus()};
@@ -167,19 +175,17 @@ function addRow(box,t,a,fn){const b=document.createElement('button');b.type='but
 function itunes(term,entity,cb2){const id=++jp,cb='itcb'+id,sc=document.createElement('script');const done=()=>{delete window[cb];sc.remove()};
   window[cb]=d=>{done();if(id===jp)cb2(d.results||[])};sc.onerror=()=>{done();if(id===jp)cb2(null)};
   sc.src='https://itunes.apple.com/search?media=music&entity='+entity+'&limit=8&term='+encodeURIComponent(term)+'&callback='+cb;document.body.appendChild(sc)}
+function local(){const st=norm($('#song').value.trim()),ar=norm($('#artist').value.trim());const box=$('#look');
+  if(st.length<2&&ar.length<2){box.classList.add('hide');return}
+  const hits=SONGS.filter(([t,a])=>(!st||norm(t).includes(st))&&(!ar||norm(a).includes(ar))).slice(0,8);
+  box.classList.remove('hide');box.innerHTML='';hits.forEach(([t,a])=>addRow(box,t,a+' · on our list',()=>pick(t,a,true)));
+  if(!hits.length)msg(SONGS.length?'Not on our song list. You can still send it as a special request, or tap "Search all music".':'Tap "Search all music" to look it up.')}
 function songSearch(){const term=($('#song').value+' '+$('#artist').value).trim();if(term.length<2){$('#look').classList.add('hide');return}
-  msg('Searching…');itunes(term,'song',rs=>{const box=$('#look');if(!rs){msg('Search is unavailable. Just send it as typed.');return}box.innerHTML='';const seen=new Set();
-    const q=norm(term);SONGS.filter(([t,a])=>norm(t+' '+a).includes(q)).slice(0,3).forEach(([t,a])=>{seen.add((t+'|'+a).toLowerCase());addRow(box,t,a+' · on our list',()=>pick(t,a,true))});
+  msg('Searching…');itunes(term,'song',rs=>{const box=$('#look');if(!rs){msg('Search is unavailable. Just send it as typed.');return}box.innerHTML=SONGS.length?'<p class="small mute" style="padding:8px 12px;margin:0">Not on our usual list. We\'ll try!</p>':'';const seen=new Set();
     rs.forEach(r=>{const t=r.trackName,a=r.artistName;if(!t)return;const k=(t+'|'+a).toLowerCase();if(seen.has(k))return;seen.add(k);addRow(box,t,a,()=>pick(t,a,false))});
-    if(!box.children.length)msg('No matches. Just send it as typed.')})}
-function artistSearch(){const term=$('#artist').value.trim();if(term.length<2){$('#look').classList.add('hide');return}
-  if($('#song').value.trim()){songSearch();return}
-  msg('Searching…');itunes(term,'musicArtist',rs=>{const box=$('#look');box.innerHTML='';const seen=new Set(),q=norm(term);
-    [...new Set(SONGS.map(r=>r[1]))].filter(a=>a&&norm(a).includes(q)).slice(0,4).forEach(a=>{seen.add(a.toLowerCase());addRow(box,a,'on our list',()=>{$('#artist').value=a;$('#look').classList.add('hide');$('#song').focus()})});
-    (rs||[]).forEach(r=>{const a=r.artistName;if(!a||seen.has(a.toLowerCase()))return;seen.add(a.toLowerCase());addRow(box,a,r.primaryGenreName||'',()=>{$('#artist').value=a;$('#look').classList.add('hide');$('#song').focus()})});
-    if(!box.children.length)msg(rs?'No matches. Just send it as typed.':'Search is unavailable. Just send it as typed.')})}
-$('#song').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(songSearch,350)});
-$('#artist').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(artistSearch,350)});
+    if(!box.querySelector('button'))msg('No matches. Just send it as typed.')})}
+$('#song').addEventListener('input',local);
+$('#artist').addEventListener('input',local);
 $('#lookBtn').onclick=()=>{clearTimeout(tmr);if(!($('#song').value+$('#artist').value).trim()){$('#song').focus();return}songSearch()};
 
 /* tips */
@@ -228,7 +234,7 @@ const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test
 if(TH)fetch(`themes/${TH}.json`).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
+  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 
