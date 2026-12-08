@@ -145,25 +145,26 @@ if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">T
 $('#picks').innerHTML='';PICKS.forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#song').value=t;$('#artist').value=a};$('#picks').appendChild(b)});
 
 /* song list */
-let SONGS=[],cat='',fromList=false,TCFG={};
+let SONGS=[],cat='',fromList=false,TCFG={},catTouched=false;
 function buildCat(){const sel=$('#cat');if(!SONGS.length)return;const cnt=i=>{const m={};SONGS.forEach(r=>{if(r[i])m[r[i]]=(m[r[i]]||0)+1});return m};
   const dec=cnt(3),gen=cnt(2);sel.innerHTML='';const opt=(p,v,l)=>{const o=document.createElement('option');o.value=v;o.textContent=l;p.appendChild(o)};
-  opt(sel,'',`All songs (${SONGS.length})`);
+  opt(sel,'',`Full set list (${SONGS.length})`);
   const grp=(label,m,pre,keep)=>{let ks=Object.keys(m);if(Array.isArray(keep))ks=keep.filter(k=>m[k]);else ks.sort((a,b)=>pre==='d:'?(parseInt(a)<30?parseInt(a)+100:parseInt(a))-(parseInt(b)<30?parseInt(b)+100:parseInt(b)):m[b]-m[a]||a.localeCompare(b));if(ks.length<2)return;const g=document.createElement('optgroup');g.label=label;ks.forEach(k=>opt(g,pre+k,`${k} (${m[k]})`));sel.appendChild(g)};
   grp('Decade',dec,'d:',TCFG.decades);grp('Category',gen,'g:',TCFG.cats);
+  if(!catTouched&&TCFG.def&&[...sel.options].some(o=>o.value==='g:'+TCFG.def))cat='g:'+TCFG.def;
   if(![...sel.options].some(o=>o.value===cat))cat='';sel.value=cat;
   $('#catLbl').classList.toggle('hide',sel.options.length<2);drawList()}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
 function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');$('#pkNote').classList.toggle('hide',!!list||!SONGS.length);if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
 function unpick(){$('#picked').classList.add('hide');$('#song').value='';$('#artist').value='';fromList=false;if(SONGS.length){$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide')}else $('#otherBox').classList.remove('hide')}
 $('#unpick').onclick=unpick;
-function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>(!cat||cat==='g:'+g||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
+function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>(q||!cat||cat==='g:'+g||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
   const L=$('#list');L.innerHTML='';hits.slice(0,80).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
   $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}${hits.length>80?' · keep typing to narrow it down':''}`:'No match on our list. Try another word, or request a different song below.'}
 if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[3]||r[2]||''),String(r[4]||'')]);
   $('#picks').classList.add('hide');$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide');
   buildCat();
-  $('#cat').onchange=e=>{cat=e.target.value;drawList()};
+  $('#cat').onchange=e=>{catTouched=true;cat=e.target.value;drawList()};
   drawList()}).catch(()=>{})}
 $('#q').addEventListener('input',drawList);
 $('#otherBtn').onclick=()=>{$('#listBox').classList.add('hide');$('#otherBox').classList.remove('hide');$('#otherNote').classList.remove('hide');fromList=false;$('#song').value=$('#q').value.trim();$('#song').focus()};
@@ -234,7 +235,7 @@ const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test
 if(TH)fetch(`themes/${TH}.json`).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
+  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 
