@@ -161,7 +161,7 @@ $('#unpick').onclick=unpick;
 function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>(q||!cat||cat==='g:'+g||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
   const L=$('#list');L.innerHTML='';hits.slice(0,80).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
   $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}${hits.length>80?' · keep typing to narrow it down':''}`:'No match on our list. Try another word, or request a different song below.'}
-if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[3]||r[2]||''),String(r[4]||'')]);
+if(C.sl&&/^[a-z0-9-]+$/.test(C.sl)){fetch(`songs/${C.sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[3]||r[2]||''),String(r[4]||'')]);
   $('#picks').classList.add('hide');$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide');
   buildCat();
   $('#cat').onchange=e=>{catTouched=true;cat=e.target.value;drawList()};
@@ -232,7 +232,7 @@ const S=Object.assign({},C.s||{});
 function drawSocials(){$('#socials').innerHTML='';[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']].forEach(([k,l])=>{const u=S[k];if(!u||!/^https:\/\//.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;$('#socials').appendChild(a)});$('#followCard').classList.toggle('hide',!$('#socials').children.length);
   if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
 const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test(C.d||'')?'booyah':'');
-if(TH)fetch(`themes/${TH}.json`).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
+if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
   if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
