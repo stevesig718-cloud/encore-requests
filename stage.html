@@ -83,11 +83,14 @@ main{padding:0 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,min
 </div>
 <script>
 {
-const VER='2026-12-07s1';
+const VER='2026-12-08s2';
 const $=s=>document.querySelector(s);
 const API='https://script.google.com/macros/s/AKfycbwYigZUYHiE4I0HTAhG52ls01Hn4buBUqiSp2q6LOLUJ1Hgef0sx3fq_rttGBCr0Jwl/exec';
 const H=new URLSearchParams(location.hash.slice(1));
-const KEY=H.get('k')||'',BAND=/^[a-z0-9-]+$/.test(H.get('b')||'')?H.get('b'):'',EV=H.get('ev')||'',HOURS=Math.max(1,Math.min(720,+H.get('h')||12));
+const KEY=H.get('k')||'',BAND=/^[a-z0-9-]+$/.test(H.get('b')||'')?H.get('b'):'',EV=H.get('ev')||'',HOURS=Math.max(0,Math.min(720,+H.get('h')||0));
+/* show night: everything since the most recent 4:00 a.m., so a show that runs to 2-3 a.m. stays together and the screen starts fresh at 4 a.m. (h=hours in the link overrides) */
+function cutoff(){if(HOURS)return Date.now()-HOURS*3600e3;const now=new Date(),c=new Date(now);c.setHours(4,0,0,0);if(now<c)c.setDate(c.getDate()-1);return c.getTime()}
+let since=cutoff();
 if(!KEY){$('#gate').classList.remove('hide');throw new Error('no key')}
 $('#app').classList.remove('hide');
 
@@ -160,8 +163,10 @@ let polling=false;
 async function poll(){
   if(polling)return;polling=true;
   try{
-    const u=`${API}?key=${encodeURIComponent(KEY)}&h=${HOURS}${EV?'&ev='+encodeURIComponent(EV):''}&t=${Date.now()}`;
-    const r=await fetch(u,{cache:'no-store'});const d=await r.json();
+    const cut=cutoff();if(cut!==since){since=cut;seen=new Set();newIds=new Map();first=true;openKey=''}
+    const hrs=Math.min(720,Math.ceil((Date.now()-cut)/3600e3)+1);
+    const u=`${API}?key=${encodeURIComponent(KEY)}&h=${hrs}${EV?'&ev='+encodeURIComponent(EV):''}&t=${Date.now()}`;
+    const r=await fetch(u,{cache:'no-store'});const d=await r.json();if(d.ok)d.items=d.items.filter(i=>i.at>=cut);
     if(!d.ok){$('#liveTxt').textContent=d.error==='key'?'This private code is not valid.':'Could not load requests.';$('#dot').classList.add('off');polling=false;return}
     let fresh=0;
     d.items.forEach(it=>{if(!seen.has(it.id)){seen.add(it.id);if(!first){newIds.set(it.id,Date.now());fresh++}}if(local[it.id]!==undefined&&local[it.id]===it.st)delete local[it.id]});
