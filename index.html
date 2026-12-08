@@ -131,7 +131,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-07h';
+const VER='2026-12-07i';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
@@ -215,7 +215,7 @@ $('#custom').addEventListener('input',()=>{tip=Math.max(0,Math.round((+$('#custo
 function payUrl(k,amt,note){const n=encodeURIComponent(note);
   if(k==='v')return`https://venmo.com/${encodeURIComponent(C.v.replace(/^@/,''))}?txn=pay&amount=${amt}&note=${n}`;
   if(k==='ca')return`https://cash.app/$${encodeURIComponent(C.ca.replace(/^\$/,''))}/${amt}`;
-  if(k==='pp')return`https://paypal.me/${encodeURIComponent(C.pp)}/${amt}`;return'#'}
+  if(k==='pp')return C.pp.includes('@')?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(C.pp)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(C.pp)}/${amt}`;return'#'}
 
 async function send(row){
   if(!C.api||!/^https:\/\/script\.google\.com\//.test(C.api))throw new Error('This request link is not set up yet. Please let the DJ know.');
