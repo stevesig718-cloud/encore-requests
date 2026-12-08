@@ -47,6 +47,8 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);ba
 .logo{display:none;width:100%;max-width:360px;margin:0 auto 6px;height:auto}
 .fbBtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:12px;border-radius:999px;background:#1877f2;color:#fff;font:700 16px Inter,sans-serif;text-decoration:none}
 .fbBtn svg{width:22px;height:22px;flex:none}
+.shareBtn{width:100%;border:2px solid var(--a2);background:transparent;color:var(--ink);cursor:pointer}
+#shareNote a{color:var(--a2)}
 body.themed .hero{background:var(--bg);border:1px solid var(--line);text-align:center;padding:16px 16px 20px}
 body.themed .hero::after{display:none}
 body.themed .hero h1{font-size:28px;color:var(--ink)}
@@ -65,6 +67,9 @@ body.themed .done .big{color:var(--a4)}
 <div class="wrap">
   <header class="hero"><img class="logo" id="logo" alt=""><p id="evName" class="small">Live music</p><h1 id="actName">Request a song</h1><p id="welcome">Pick a song and we'll do our best to play it.</p><div class="stripe"></div></header>
   <a class="fbBtn hide" id="fbTop" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span id="fbTxt">Follow us on Facebook</span></a>
+  <button type="button" class="fbBtn shareBtn hide" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="shareTxt">Share your photos &amp; videos</span></button>
+  <input type="file" id="sharePick" accept="image/*,video/*" multiple hidden>
+  <p class="small mute hide" id="shareNote" style="text-align:center;margin:8px 0 0"></p>
 
   <form class="card" id="reqForm" novalidate>
     <h2>Your request</h2>
@@ -126,7 +131,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-07f';
+const VER='2026-12-07g';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
@@ -238,12 +243,28 @@ $('#again').onclick=()=>{['msg','q'].forEach(i=>$('#'+i).value='');unpick();$('#
 /* theme (logo, colors, social links). Chosen by the link's th value, or by the act's song list/name, so existing links keep working */
 const S=Object.assign({},C.s||{});
 function drawSocials(){$('#socials').innerHTML='';[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']].forEach(([k,l])=>{const u=S[k];if(!u||!/^https:\/\//.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;$('#socials').appendChild(a)});$('#followCard').classList.toggle('hide',!$('#socials').children.length);
-  if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
+  if((S.fb||S.ig)&&!picked.length){$('#shareTxt').textContent=`Share your photos & videos`;$('#shareBtn').classList.remove('hide')}if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
+/* share photos: pick photos, then the phone's share menu (Facebook, Instagram...). Sites can't post to a Page or tag for people, so the caption is copied to paste */
+let picked=[];
+const cap=()=>S.cap||`Having a blast with ${act} tonight!`;
+function shareNote(msg,link){const n=$('#shareNote');n.classList.remove('hide');n.textContent=msg;if(link){n.append(' ');const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open our Facebook page';n.append(a)}}
+function resetShare(){picked=[];$('#shareTxt').textContent=`Share your photos & videos`}
+$('#shareBtn').onclick=async()=>{
+  if(!picked.length){$('#sharePick').click();return}
+  const files=picked,text=cap();let copied=false;
+  const cp=navigator.clipboard?navigator.clipboard.writeText(text).then(()=>copied=true).catch(()=>{}):Promise.resolve();
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files,text});await cp;shareNote(copied?`Caption copied. Paste it into your post: "${text}"`:`Add this to your post: "${text}"`)}
+    catch(e){await cp;if(e&&e.name==='AbortError'){shareNote('No problem. Tap the button again whenever you\'re ready.')}else shareNote(`Your phone couldn't open the share menu. Post them with: "${text}"`,S.fb)}
+    resetShare();
+  }else{await cp;shareNote((copied?'Caption copied! ':'')+`Post your photos or videos and tag ${act}: "${text}"`,S.fb);resetShare()}
+};
+$('#sharePick').onchange=e=>{picked=[...e.target.files];e.target.value='';if(!picked.length)return;const nv=picked.filter(f=>/^video/.test(f.type)).length,np=picked.length-nv;$('#shareTxt').textContent='Tap to share '+[np?np+(np===1?' photo':' photos'):'',nv?nv+(nv===1?' video':' videos'):''].filter(Boolean).join(' & ');shareNote('Next: pick Facebook or Instagram. We\'ll copy a caption that tags us.')};
 const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test(C.d||'')?'booyah':'');
 if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
+  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 
