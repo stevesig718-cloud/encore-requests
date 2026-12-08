@@ -89,7 +89,7 @@ body.themed .done .big{color:var(--a4)}
       <button type="button" class="link" id="lookBtn">Search all music</button>
       <div class="list hide" id="look"></div>
     </div>
-    <label>Your name<input id="by" autocomplete="given-name" placeholder="So we can shout you out"></label>
+    <label>Your name<input id="by" name="fname" autocomplete="given-name" placeholder="So we can shout you out"></label>
     <label>Message (optional)<input id="msg" maxlength="140" placeholder="Birthday, anniversary, shout-out…"></label>
     <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div id="tipBox">
@@ -115,13 +115,13 @@ body.themed .done .big{color:var(--a4)}
     <div class="socials" id="socials"></div>
   </section>
 
-  <form class="card" id="joinForm" novalidate>
+  <form class="card" id="joinForm" novalidate autocomplete="on">
     <h2>Get first word on shows and promos</h2>
     <p class="mute small" style="margin:0">Optional. Leave it blank if you just came for the music.</p>
-    <label>Name<input id="jName" autocomplete="name"></label>
-    <label>Email<input id="jEmail" type="email" autocomplete="email" inputmode="email"></label>
+    <label>Name<input id="jName" name="name" autocomplete="name"></label>
+    <label>Email<input id="jEmail" name="email" type="email" autocomplete="email" inputmode="email"></label>
     <label class="chk"><input type="checkbox" id="optEmail"> <span>Email me about upcoming shows and promotions. Unsubscribe anytime.</span></label>
-    <label>Mobile number<input id="jPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label>Mobile number<input id="jPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
     <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</span></label>
     <div class="err" id="jErr" role="alert"></div>
     <button class="btn ghost" id="joinBtn">Sign me up</button>
@@ -131,7 +131,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-07g';
+const VER='2026-12-07h';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
