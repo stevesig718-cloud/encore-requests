@@ -151,7 +151,7 @@ function buildCat(){const sel=$('#cat');if(!SONGS.length)return;const cnt=i=>{co
   opt(sel,'',`Full set list (${SONGS.length})`);
   const grp=(label,m,pre,keep)=>{let ks=Object.keys(m);if(Array.isArray(keep))ks=keep.filter(k=>m[k]);else ks.sort((a,b)=>pre==='d:'?(parseInt(a)<30?parseInt(a)+100:parseInt(a))-(parseInt(b)<30?parseInt(b)+100:parseInt(b)):m[b]-m[a]||a.localeCompare(b));if(ks.length<2)return;const g=document.createElement('optgroup');g.label=label;ks.forEach(k=>opt(g,pre+k,`${k} (${m[k]})`));sel.appendChild(g)};
   grp('Decade',dec,'d:',TCFG.decades);grp('Category',gen,'g:',TCFG.cats);
-  if(!catTouched&&TCFG.def&&[...sel.options].some(o=>o.value==='g:'+TCFG.def))cat='g:'+TCFG.def;
+  if(!catTouched&&TCFG.def){const v=['g:','d:'].map(x=>x+TCFG.def).find(v=>[...sel.options].some(o=>o.value===v));if(v)cat=v}
   if(![...sel.options].some(o=>o.value===cat))cat='';sel.value=cat;
   $('#catLbl').classList.toggle('hide',sel.options.length<2);drawList()}
 const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
