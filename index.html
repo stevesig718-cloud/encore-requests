@@ -126,13 +126,13 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-07d';
+const VER='2026-12-07e';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
 let C={};
 try{const raw=new URLSearchParams(location.search).get('c')||'';const b=raw.replace(/-/g,'+').replace(/_/g,'/');C=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}catch(e){C={}}
-const act=C.d||'the band',min=Math.max(0,+C.min||0),presets=(C.tp&&C.tp.length?C.tp:[5,10,20]).filter(n=>n>=min);
+const act=C.d||'the band';let min=Math.max(0,+C.min||0);
 const sub=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let tip=min,lastId=null;
 
@@ -197,10 +197,12 @@ function setPay(){methods=[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filt
 $('#pay').innerHTML='';methods.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;$('#pay').appendChild(o)});
 $('#tipBox').classList.toggle('hide',!methods.length)}
 setPay();
-const amts=[...(min===0?[0]:[]),...presets.slice(0,min===0?2:3),'other'];
-$('#tipLbl').textContent=min>0?`Request fee (minimum $${min})`:'Tip (optional)';
+let amts=[];
 function drawAmts(){$('#amts').innerHTML='';amts.forEach(a=>{const b=document.createElement('button');b.type='button';b.textContent=a==='other'?'Other':a===0?'Free':'$'+a;const on=a==='other'?!$('#custom').classList.contains('hide'):(a===tip&&$('#custom').classList.contains('hide'));b.setAttribute('aria-pressed',on);b.onclick=()=>{if(a==='other'){$('#custom').classList.remove('hide');$('#custom').focus()}else{tip=a;$('#custom').classList.add('hide');$('#custom').value=''}drawAmts()};$('#amts').appendChild(b)})}
-if(!amts.includes(tip))tip=presets[0]||min;drawAmts();
+function setTips(def){const ps=(C.tp&&C.tp.length?C.tp:[5,10,20]).map(Number).filter(n=>n>=min);amts=[...(min===0?[0]:[]),...ps.slice(0,min===0?2:3),'other'];
+  $('#tipLbl').textContent=min>0?`Request fee (minimum $${min})`:'Tip (optional)';$('#custom').min=min;$('#custom').placeholder=min>0?`Other amount ($${min} or more)`:'Other amount';
+  tip=(def!=null&&amts.includes(def))?def:(amts.includes(tip)?tip:(ps[0]??min));drawAmts()}
+setTips(null);
 $('#custom').addEventListener('input',()=>{tip=Math.max(0,Math.round((+$('#custom').value||0)*100)/100)});
 
 function payUrl(k,amt,note){const n=encodeURIComponent(note);
@@ -239,7 +241,7 @@ const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test
 if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
+  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 
