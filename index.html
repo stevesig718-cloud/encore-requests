@@ -48,6 +48,9 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);ba
 .fbBtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:12px;border-radius:999px;background:#1877f2;color:#fff;font:700 16px Inter,sans-serif;text-decoration:none}
 .fbBtn svg{width:22px;height:22px;flex:none}
 .shareBtn{width:100%;border:2px solid var(--a2);background:transparent;color:var(--ink);cursor:pointer}
+.btnRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btnRow .fbBtn{font-size:15px;line-height:1.15;padding:6px 12px;text-align:center}
+.bookBtn{background:var(--a1,#ff2fb3);color:#fff}
 #shareNote a{color:var(--a2)}
 body.themed .hero{background:var(--bg);border:1px solid var(--line);text-align:center;padding:16px 16px 20px}
 body.themed .hero::after{display:none}
@@ -67,7 +70,10 @@ body.themed .done .big{color:var(--a4)}
 <div class="wrap">
   <header class="hero"><img class="logo" id="logo" alt=""><p id="evName" class="small">Live music</p><h1 id="actName">Request a song</h1><p id="welcome">Pick a song and we'll do our best to play it.</p><div class="stripe"></div></header>
   <a class="fbBtn hide" id="fbTop" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span id="fbTxt">Follow us on Facebook</span></a>
-  <button type="button" class="fbBtn shareBtn hide" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="shareTxt">Share your photos &amp; videos</span></button>
+  <div class="btnRow">
+  <button type="button" class="fbBtn shareBtn hide" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="shareTxt">Share photos &amp; videos</span></button>
+  <a class="fbBtn bookBtn hide" id="bookBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zm-8 2h2v2h2v2h-2v2h-2v-2H9v-2h2v-2z"/></svg><span id="bookTxt">Book us for your event</span></a>
+  </div>
   <input type="file" id="sharePick" accept="image/*,video/*" multiple hidden>
   <p class="small mute hide" id="shareNote" style="text-align:center;margin:8px 0 0"></p>
 
@@ -131,7 +137,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-07i';
+const VER='2026-12-07j';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
@@ -243,12 +249,12 @@ $('#again').onclick=()=>{['msg','q'].forEach(i=>$('#'+i).value='');unpick();$('#
 /* theme (logo, colors, social links). Chosen by the link's th value, or by the act's song list/name, so existing links keep working */
 const S=Object.assign({},C.s||{});
 function drawSocials(){$('#socials').innerHTML='';[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']].forEach(([k,l])=>{const u=S[k];if(!u||!/^https:\/\//.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;$('#socials').appendChild(a)});$('#followCard').classList.toggle('hide',!$('#socials').children.length);
-  if((S.fb||S.ig)&&!picked.length){$('#shareTxt').textContent=`Share your photos & videos`;$('#shareBtn').classList.remove('hide')}if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
+  if((S.fb||S.ig)&&!picked.length){$('#shareTxt').textContent=`Share photos & videos`;$('#shareBtn').classList.remove('hide')}if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
 /* share photos: pick photos, then the phone's share menu (Facebook, Instagram...). Sites can't post to a Page or tag for people, so the caption is copied to paste */
 let picked=[];
 const cap=()=>S.cap||`Having a blast with ${act} tonight!`;
 function shareNote(msg,link){const n=$('#shareNote');n.classList.remove('hide');n.textContent=msg;if(link){n.append(' ');const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open our Facebook page';n.append(a)}}
-function resetShare(){picked=[];$('#shareTxt').textContent=`Share your photos & videos`}
+function resetShare(){picked=[];$('#shareTxt').textContent=`Share photos & videos`}
 $('#shareBtn').onclick=async()=>{
   if(!picked.length){$('#sharePick').click();return}
   const files=picked,text=cap();let copied=false;
@@ -264,7 +270,7 @@ const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test
 if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);drawSocials()}).catch(()=>{});
+  if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);if(/^https:\/\//.test(t.book||'')){$('#bookBtn').href=t.book;$('#bookTxt').textContent=`Book ${act} for Your Event`;$('#bookBtn').classList.remove('hide')}drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 
