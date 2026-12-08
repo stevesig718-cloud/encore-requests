@@ -7,7 +7,10 @@ item1.TEL;TYPE=CELL:+13364239522
 item1.X-ABLabel:Steve Czumaj
 item2.TEL;TYPE=CELL:+13362101245
 item2.X-ABLabel:Danny Skeel
-EMAIL;TYPE=INTERNET:336events@gmail.com
+item6.EMAIL;TYPE=INTERNET:stevesig718@gmail.com
+item6.X-ABLabel:Steve Czumaj
+item7.EMAIL;TYPE=INTERNET:skeelgso@gmail.com
+item7.X-ABLabel:Danny Skeel
 item3.URL:https://www.facebook.com/booyahbandnc
 item3.X-ABLabel:Facebook
 item4.URL:https://www.instagram.com/booyahbandnc
