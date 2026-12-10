@@ -89,7 +89,7 @@ th{width:34%;font-weight:600;color:#333}
 const Q=new URLSearchParams(location.search);
 const KEY=Q.get('event')||Q.get('k')||'';
 const DEMO=Q.has('demo')||(!KEY);
-const API=window.ENCORE_PLAN_API||'';
+const API=window.ENCORE_PLAN_API||(window.ENCORE_PLAN_CONFIG&&window.ENCORE_PLAN_CONFIG.API)||'';
 const ADMIN=Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'';
 
 const $=s=>document.querySelector(s);
