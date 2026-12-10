@@ -37,6 +37,7 @@ li{margin:2px 0}
 <div class="err" id="err" hidden></div>
 <div class="page" id="page" hidden></div>
 <script src="plan/vendor/qrcode.js"></script>
+<script src="plan/form.js"></script>
 <script>
 {
 /* Same URL as in plan.html. */
@@ -49,15 +50,6 @@ const fail=m=>{$('#err').textContent=m;$('#err').hidden=false};
 function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 const blank=()=>el('span',{class:'empty'},'—');
-function val(f,v){
-  if(v==null||v==='')return blank();
-  if(f.type==='moment'){if(!v.on)return el('span',{class:'empty'},'Not included');
-    const parts=[v.song&&el('div',{},el('strong',{},'Song: '),v.song),v.who&&el('div',{},el('strong',{},'Who: '),v.who),v.note&&el('div',{class:'note'},v.note)].filter(Boolean);
-    return el('div',{},parts.length?parts:'Yes')}
-  if(f.type==='pairs'){const rows=(Array.isArray(v)?v:[]).filter(p=>p&&(p[0]||p[1]));if(!rows.length)return blank();return el('ol',{style:'margin:0;padding-left:18px'},rows.map(p=>el('li',{},p[0]||'?',p[1]?' with '+p[1]:'')))}
-  if(f.type==='time')return fmtTime(v);
-  return String(v);
-}
 async function start(){
   if(!API)return fail('Set the API URL in plan-print.html first (see plan/README.md).');
   if(!ADMIN)return fail('Open this from the admin page after entering your admin key.');
@@ -65,7 +57,7 @@ async function start(){
   let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'admin.detail',k:KEY,admin:ADMIN})})).json()}catch(e){return fail('Could not reach the planner back end.')}
   if(!r.ok)return fail(r.error||'Could not load this event.');
   const ev=r.event,S=ev.sections||{};
-  const [ftpl,mcfg]=await Promise.all(['plan/templates/wedding-form.json','plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json())));
+  const [ftpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(ev.type),fetch('plan/templates/music-lists.json',{cache:'no-cache'}).then(x=>x.json())]);
   const pg=$('#page');document.title=(ev.couple||'Event')+' · Event packet';
   const status=s=>S[s]?(S[s].complete?'Complete':'In progress')+(S[s].updated?', last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Not started';
   pg.append(el('h1',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue,ev.start?fmtTime(ev.start)+(ev.end?' to '+fmtTime(ev.end):''):''].filter(Boolean).join(' · ')));
@@ -77,7 +69,7 @@ async function start(){
   if(tl&&tl.items&&tl.items.length){const t=el('table',{class:'tl'});tl.items.forEach((it,i)=>t.append(el('tr',{},el('td',{},tl.times&&it.time?fmtTime(it.time):String(i+1)+'.'),el('td',{},el('strong',{},it.name||''),it.note?el('div',{class:'note'},it.note):''))));pg.append(t)}else pg.append(el('p',{class:'empty'},'Not started'));
   // form
   const F=(S.form&&S.form.data)||{};
-  ftpl.sections.forEach(sec=>{pg.append(el('h2',{},sec.title));const t=el('table');sec.fields.forEach(f=>t.append(el('tr',{},el('th',{},f.label),el('td',{},val(f,F[f.id])))));pg.append(t)});
+  EncoreForm.printInto(pg,ftpl,F);
   // music
   pg.append(el('h2',{},'Music'));const M=(S.music&&S.music.data)||{lists:{}};const cols=el('div',{class:'cols'});
   mcfg.lists.forEach(L=>{const arr=(M.lists||{})[L.id]||[];cols.append(el('div',{},el('h3',{},`${L.name} (${arr.length})`),arr.length?el('ol',{style:'margin:0;padding-left:18px'},arr.map(s=>el('li',{},el('strong',{},s.t),s.a?' – '+s.a:'',s.n?el('span',{class:'note'},' ('+s.n+')'):''))):el('div',{class:'empty'},'None')))});

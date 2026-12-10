@@ -112,6 +112,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 
   <p class="foot">Powered by Encore</p>
 </div>
+<script src="plan/form.js"></script>
 <script>
 {
 /* Set this to the Encore Plan web app /exec URL after deploying plan/apps-script/Code.gs. Empty = demo mode. */
@@ -148,7 +149,11 @@ async function save(sec,complete){
     DONE[sec]=r.complete;setStatus(sec,(r.complete?'Complete · ':'')+'Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));drawDone();drawTodo();
   }catch(e){setStatus(sec,'Not saved: '+e.message+' We\'ll retry when you make your next change.')}
 }
-$$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;save(sec,!DONE[sec])});
+let warned=false;
+$$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;
+  /* Planning form: first click lists blank required fields; a second click marks it complete anyway. */
+  if(sec==='form'&&!DONE.form&&FORM){const miss=FORM.check();if(miss.length&&!warned){warned=true;b.textContent='Mark complete anyway';return}warned=false;FORM.hideCheck()}
+  save(sec,!DONE[sec])});
 function drawDone(){$$('[data-complete]').forEach(b=>{const s=b.dataset.complete;const lbl={form:'planning form',timeline:'timeline',music:'music lists'}[s];b.textContent=DONE[s]?`Reopen ${lbl}`:`Mark ${lbl} complete`;b.className='btn '+(DONE[s]?'ghost':'done');b.disabled=LOCKED})}
 
 /* ---------- tabs ---------- */
@@ -166,32 +171,9 @@ function drawTodo(){
 function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 
-/* ---------- planning form ---------- */
-function field(f,val,onch){
-  const id='f_'+f.id,dis=LOCKED;
-  if(f.type==='moment'){const v=val||{};const box=el('div',{class:'moment'+(v.on?' on':'')});
-    const cb=el('input',{type:'checkbox',disabled:dis});cb.checked=!!v.on;
-    const who=el('input',{placeholder:'Who is involved?',disabled:dis,value:v.who||''});
-    const song=el('input',{placeholder:'Song and artist',list:'songList',disabled:dis,value:v.song||''});
-    const note=el('input',{placeholder:'Notes (optional)',disabled:dis,value:v.note||''});
-    const upd=()=>{box.classList.toggle('on',cb.checked);onch({on:cb.checked,who:who.value,song:song.value,note:note.value})};
-    [cb,who,song,note].forEach(i=>i.oninput=upd);cb.onchange=upd;
-    box.append(el('label',{},cb,f.label),el('div',{class:'more'},el('div',{class:'row'},who,song),note));return box}
-  if(f.type==='pairs'){const v=Array.isArray(val)?val:[];const wrap=el('div');wrap.append(el('label',{},f.label));
-    const rows=[];for(let i=0;i<(f.count||10);i++){const a=el('input',{placeholder:`Pair ${i+1}: name`,disabled:dis,value:(v[i]||[])[0]||''}),b=el('input',{placeholder:'escorted by',disabled:dis,value:(v[i]||[])[1]||''});rows.push([a,b]);wrap.append(el('div',{class:'row',style:'margin-top:6px'},a,b))}
-    const upd=()=>onch(rows.map(([a,b])=>[a.value,b.value]));rows.flat().forEach(i=>i.oninput=upd);return wrap}
-  let inp;
-  if(f.type==='textarea')inp=el('textarea',{id,disabled:dis});
-  else if(f.type==='select'){inp=el('select',{id,disabled:dis},el('option',{value:''},'Choose…'),...(f.options||[]).map(o=>el('option',{value:o},o)))}
-  else inp=el('input',{id,type:f.type==='song'?'text':f.type,list:f.type==='song'?'songList':false,placeholder:f.placeholder||(f.type==='song'?'Song and artist':''),disabled:dis});
-  inp.value=val??'';inp.oninput=inp.onchange=()=>onch(inp.value);
-  return el('div',{},el('label',{for:id},f.label),inp);
-}
-function drawForm(tpl){
-  const body=$('#formBody');body.innerHTML='';body.append(el('h2',{},tpl.title||'Planning form'));
-  tpl.sections.forEach(sec=>{body.append(el('h3',{},sec.title));if(sec.note)body.append(el('p',{class:'mute small'},sec.note));
-    sec.fields.forEach(f=>body.append(field(f,STATE.form[f.id],v=>{STATE.form[f.id]=v;queueSave('form')})))});
-}
+/* ---------- planning form (engine in plan/form.js) ---------- */
+let FORM=null;
+function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
 
 /* ---------- timeline ---------- */
 function drawTimeline(){
@@ -265,7 +247,7 @@ async function start(){
   for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
   STATE.form=(S.form&&S.form.data)||{};
   const type=(EV.type||'wedding').toLowerCase()==='wedding'?'wedding':'wedding';
-  const [ftpl,ttpl,mcfg]=await Promise.all([`plan/templates/${type}-form.json`,`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())));
+  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
   STATE.timeline=(S.timeline&&S.timeline.data)||{times:false,items:ttpl.activities.map(n=>({name:n,time:'',note:''}))};
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
   drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
