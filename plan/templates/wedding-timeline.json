@@ -1,6 +1,7 @@
 {
   "id": "wedding",
-  "title": "Reception timeline",
+  "title": "Wedding day timeline",
+  "about": "Lengths are in minutes and are only a starting point. Steve adjusts them with the couple and the venue.",
   "activities": [
     "Ceremony",
     "Cocktail hour",
@@ -16,5 +17,39 @@
     "Bouquet and garter",
     "Last dance",
     "Grand exit"
+  ],
+  "items": [
+    {"name": "Ceremony", "dur": 30},
+    {"name": "Cocktail hour", "dur": 60, "form": "cocktailMusic"},
+    {"name": "Guests seated", "dur": 15},
+    {"name": "Bridal party introductions", "dur": 10, "form": "introductions"},
+    {"name": "Welcome and blessing", "dur": 5, "form": "blessing"},
+    {"name": "Dinner served", "dur": 60, "form": "dinnerMusic"},
+    {"name": "Toasts", "dur": 15, "form": "toasts"},
+    {"name": "First dance", "dur": 5, "form": "firstDance"},
+    {"name": "Parent dances", "dur": 8, "form": "parentDance1"},
+    {"name": "Open dancing", "dur": 90},
+    {"name": "Cake cutting", "dur": 10, "form": "cakeCutting"},
+    {"name": "Bouquet and garter", "dur": 10, "form": "bouquetToss"},
+    {"name": "Last dance", "dur": 5, "form": "lastDance"},
+    {"name": "Grand exit", "dur": 10, "form": "sendOff"}
+  ],
+  "suggestions": [
+    {"name": "Couple's first look", "dur": 20},
+    {"name": "Receiving line", "dur": 20},
+    {"name": "Welcome speech", "dur": 5, "form": "welcome"},
+    {"name": "Father and daughter dance", "dur": 4, "form": "parentDance1"},
+    {"name": "Mother and son dance", "dur": 4, "form": "parentDance2"},
+    {"name": "Bridal party dance", "dur": 5, "form": "partyDance"},
+    {"name": "Anniversary dance", "dur": 5, "form": "anniversaryDance"},
+    {"name": "Money dance", "dur": 10, "form": "moneyDance"},
+    {"name": "Bouquet toss", "dur": 5, "form": "bouquetToss"},
+    {"name": "Garter toss", "dur": 5, "form": "garterToss"},
+    {"name": "Sunset photos", "dur": 15},
+    {"name": "Photo booth opens", "dur": 0},
+    {"name": "Late-night snack", "dur": 15},
+    {"name": "Shoe game", "dur": 10},
+    {"name": "Sparkler send-off", "dur": 10, "form": "sendOff"},
+    {"name": "Vendor meal", "dur": 20}
   ]
 }

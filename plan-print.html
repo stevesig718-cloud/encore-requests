@@ -17,7 +17,11 @@ h3{font:700 13px Arial,sans-serif;margin:12px 0 4px;break-after:avoid}
 table{width:100%;border-collapse:collapse}
 td,th{text-align:left;vertical-align:top;padding:4px 6px;border-bottom:1px solid #ddd}
 th{width:38%;color:#444;font-weight:600}
-.tl td:first-child{width:70px;font-weight:700}
+.etl-table th{width:auto;font-size:11px;text-transform:uppercase;color:#666;border-bottom:1px solid #999}
+.etl-table tr{break-inside:avoid}
+.etl-table .w{white-space:nowrap;font-weight:700;width:1%}
+.etl-table .d{color:#777;font-size:11px;font-weight:400}
+.etl-table .mc{margin-top:3px;background:#fff7d1;border-left:3px solid #e0b400;padding:2px 5px}
 .empty{color:#999}
 .qrbox{display:flex;gap:16px;align-items:center;break-inside:avoid}
 .qrbox svg{width:1.6in;height:1.6in}
@@ -37,6 +41,7 @@ li{margin:2px 0}
 <div class="err" id="err" hidden></div>
 <div class="page" id="page" hidden></div>
 <script src="plan/vendor/qrcode.js"></script>
+<script src="plan/timeline.js"></script>
 <script>
 {
 /* Same URL as in plan.html. */
@@ -65,7 +70,7 @@ async function start(){
   let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'admin.detail',k:KEY,admin:ADMIN})})).json()}catch(e){return fail('Could not reach the planner back end.')}
   if(!r.ok)return fail(r.error||'Could not load this event.');
   const ev=r.event,S=ev.sections||{};
-  const [ftpl,mcfg]=await Promise.all(['plan/templates/wedding-form.json','plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json())));
+  const [ftpl,mcfg,ttpl]=await Promise.all(['plan/templates/wedding-form.json','plan/templates/music-lists.json','plan/templates/wedding-timeline.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json())));
   const pg=$('#page');document.title=(ev.couple||'Event')+' · Event packet';
   const status=s=>S[s]?(S[s].complete?'Complete':'In progress')+(S[s].updated?', last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Not started';
   pg.append(el('h1',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue,ev.start?fmtTime(ev.start)+(ev.end?' to '+fmtTime(ev.end):''):''].filter(Boolean).join(' · ')));
@@ -74,7 +79,7 @@ async function start(){
   pg.append(el('h2',{},'Cover sheet'),cover);
   // timeline
   pg.append(el('h2',{},'Timeline'));const tl=S.timeline&&S.timeline.data;
-  if(tl&&tl.items&&tl.items.length){const t=el('table',{class:'tl'});tl.items.forEach((it,i)=>t.append(el('tr',{},el('td',{},tl.times&&it.time?fmtTime(it.time):String(i+1)+'.'),el('td',{},el('strong',{},it.name||''),it.note?el('div',{class:'note'},it.note):''))));pg.append(t)}else pg.append(el('p',{class:'empty'},'Not started'));
+  if(tl&&tl.items&&tl.items.length)pg.append(EncoreTimeline.table(EncoreTimeline.normalize(tl,ttpl,ev),{form:(S.form&&S.form.data)||{}}));else pg.append(el('p',{class:'empty'},'Not started'));
   // form
   const F=(S.form&&S.form.data)||{};
   ftpl.sections.forEach(sec=>{pg.append(el('h2',{},sec.title));const t=el('table');sec.fields.forEach(f=>t.append(el('tr',{},el('th',{},f.label),el('td',{},val(f,F[f.id])))));pg.append(t)});
