@@ -78,8 +78,8 @@ th{width:34%;font-weight:600;color:#333}
  *   page 3  music: every list (must play, do not play, cocktail...), guest QR
  *   page 4  everything else the couple wrote in the planning form
  *
- * Open: plan/packet.html?event=EVENT_KEY   (or ?k=EVENT_KEY)
- * Demo: plan/packet.html?demo=1            (sample wedding, no back end)
+ * Open: plan/print.html?event=EVENT_KEY   (or ?k=EVENT_KEY)
+ * Demo: plan/print.html?demo=1            (sample wedding, no back end)
  *
  * Data comes from the Plan back end (Apps Script). It holds client details, so
  * the full packet uses the admin key: it is read from this browser's saved
@@ -120,7 +120,7 @@ async function load(){
 /* ---------- normalizers (accept a few shapes so the packet keeps working as the planner pages evolve) ---------- */
 function sec(ev,name){const S=ev.sections||{};const s=S[name]||{};return {data:s.data!==undefined?s.data:(ev[name]||null),complete:!!s.complete,updated:s.updated||'',started:s.data!=null||ev[name]!=null}}
 function timelineItems(d){if(!d)return[];const arr=Array.isArray(d)?d:(d.items||d.activities||[]);
-  return arr.map(x=>typeof x==='string'?{name:x}:{name:x.name||x.activity||x.title||'',time:x.time||x.start||'',note:x.note||x.notes||x.who||''}).filter(x=>x.name||x.time)}
+  return arr.map(x=>typeof x==='string'?{name:x}:{name:x.name||x.activity||x.title||'',time:x.time||x.start||'',note:[x.who,x.song&&('Song: '+x.song),x.note||x.notes].filter(Boolean).join(' · ')}).filter(x=>x.name||x.time)}
 function songOf(s){if(typeof s==='string'){const p=s.split(/\s+[—–-]\s+/);return{t:p[0],a:p.slice(1).join(' - '),n:''}}return{t:s.t||s.title||s.song||'',a:s.a||s.artist||'',n:s.n||s.note||s.dedication||''}}
 function musicLists(d){if(!d)return{};const L=d.lists||d;const out={};for(const[k,v]of Object.entries(L)){if(Array.isArray(v))out[k]=v.map(songOf).filter(s=>s.t)}return out}
 function isMoment(v){return v&&typeof v==='object'&&!Array.isArray(v)&&('on' in v||'song' in v)}

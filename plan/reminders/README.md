@@ -6,7 +6,7 @@ Two pieces of the DJ Intelligence replacement:
 | --- | --- |
 | `plan/apps-script/Reminders.gs` | Client reminder emails on a daily schedule. **Off by default.** |
 | `plan/reminders.html` | Preview of every reminder with a sample couple and the send schedule. Sends nothing. |
-| `plan/packet.html?event=KEY` | Printable event packet for the DJ: cover sheet, run of show, music lists, the rest of the planning form. `?demo=1` shows a made-up wedding. |
+| `plan/print.html?event=KEY` | Printable event packet for the DJ: cover sheet, run of show, music lists, the rest of the planning form. `?demo=1` shows a made-up wedding. |
 
 ## The emails
 
@@ -27,7 +27,7 @@ on top of the next one. Wording, days and on/off are edited in the
 `{{musicLink}}`, `{{portalLink}}`, `{{lockoutDate}}` and `{{openItems}}` are
 listed at the top of `Reminders.gs`.
 
-Links point at `plan/portal.html`, `plan/forms.html`, `plan/timeline.html`
+Links point at `plan/event.html`, `plan/forms.html`, `plan/timeline.html`
 and `plan/music.html` with `?event=KEY`.
 
 ## Nothing sends until Steve turns on all three switches
@@ -62,7 +62,7 @@ day on a personal Gmail; each run is capped at 60).
 
 ## The event packet
 
-Open `plan/packet.html?event=KEY` from the admin page and press **Print or
+Open `plan/print.html?event=KEY` from the admin page and press **Print or
 save PDF**. It reads the event from the Plan back end, whose `/exec` URL goes
 in `plan/config.js`:
 

@@ -348,7 +348,7 @@ function remTokens_(ev, toEvent, openList) {
     daysLeft: String(toEvent),
     lockoutDate: Utilities.formatDate(lock, tz, 'EEEE, MMMM d'),
     openItems: openList.length ? openList.map(function (s) { return REM_SECTION_NAMES[s]; }).join(', ') : 'nothing, you are all set',
-    portalLink: base + 'plan/portal.html?event=' + id,
+    portalLink: base + 'plan/event.html?event=' + id,
     formLink: base + 'plan/forms.html?event=' + id,
     timelineLink: base + 'plan/timeline.html?event=' + id,
     musicLink: base + 'plan/music.html?event=' + id,
