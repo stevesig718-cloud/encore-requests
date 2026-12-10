@@ -31,11 +31,13 @@
   function links(id) {
     var q = '?event=' + encodeURIComponent(id) + (DEMO && P.get('demo') === '1' ? '&demo=1' : '');
     var b = base();
+    // Form and music live as tabs in the couple's planner (plan.html), one folder up.
+    var planner = new URL('../plan.html', b).href + '?k=' + encodeURIComponent(id) + (DEMO && P.get('demo') === '1' ? '&demo=1' : '');
     return {
       portal: b + 'event.html' + q,
-      form: b + 'forms.html' + q,
+      form: planner + '#form',
       timeline: b + 'timeline.html' + q,
-      music: b + 'music.html' + q,
+      music: planner + '#music',
       print: b + 'print.html' + q
     };
   }
