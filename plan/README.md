@@ -71,7 +71,9 @@ after. Each email goes once per event (tracked in the log tab).
 - **Guest request link**: made automatically for each new event. It opens the
   normal Encore request page with the act's song list, and:
   - hides the couple's **Do not play** songs and refuses them if typed in,
-  - closes the day after the event (or when the event status is Cancelled),
+  - closes the day after the event by default; set "Close guest requests this
+    many days before" on the event (column `guestCloseDays`) to close it
+    earlier. It also closes when the event status is Cancelled,
   - shows no tip buttons (private event).
   Guest requests land in the live request Sheet like any show, under the event
   id `w-<guestId>`. The guest id is a one-way hash of the private key, so the

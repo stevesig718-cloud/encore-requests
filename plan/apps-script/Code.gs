@@ -22,7 +22,7 @@
 var EVENTS_TAB = 'Plan Events';
 var DATA_TAB = 'Plan Data';
 var EVENT_COLS = ['key', 'created', 'status', 'type', 'couple', 'email', 'phone', 'date',
-  'venue', 'start', 'end', 'lockoutDays', 'band', 'guestLink', 'staff', 'notes'];
+  'venue', 'start', 'end', 'lockoutDays', 'band', 'guestLink', 'staff', 'notes', 'guestCloseDays'];
 var DATA_COLS = ['key', 'section', 'json', 'updated', 'complete', 'completedAt'];
 var LOG_TAB = 'Plan Email Log';
 var LOG_COLS = ['key', 'kind', 'at', 'to', 'result'];
@@ -73,7 +73,7 @@ function getEvent_(key, full) {
     type: ev.type, band: ev.band, guestLink: ev.guestLink,
     lockout: lockoutDate_(ev), locked: isLocked_(ev), sections: {}
   };
-  if (full) { pub.guestId = guestId_(ev.key); pub.email = ev.email; pub.phone = ev.phone; pub.status = ev.status; pub.staff = ev.staff; pub.notes = ev.notes; pub.lockoutDays = ev.lockoutDays; }
+  if (full) { pub.guestId = guestId_(ev.key); pub.email = ev.email; pub.phone = ev.phone; pub.status = ev.status; pub.staff = ev.staff; pub.notes = ev.notes; pub.lockoutDays = ev.lockoutDays; pub.guestCloseDays = Number(ev.guestCloseDays) || 0; }
   var rows = dataRows_(key);
   rows.forEach(function (r) {
     var data = null;
@@ -150,7 +150,10 @@ function guestInfo_(g) {
     } catch (err) {}
   });
   var date = ymd_(ev.date);
-  var closed = String(ev.status).toLowerCase() === 'cancelled' || (/^\d{4}-\d{2}-\d{2}$/.test(date) && ymd_(new Date()) > date);
+  // guestCloseDays 0 (default): open through the wedding day. N: closes N days before the date.
+  var n = Math.max(0, Number(ev.guestCloseDays) || 0), today = ymd_(new Date()), closeAt = toDate_(date);
+  if (closeAt) closeAt.setDate(closeAt.getDate() - n);
+  var closed = String(ev.status).toLowerCase() === 'cancelled' || (closeAt ? (n > 0 ? today >= ymd_(closeAt) : today > date) : false);
   return {ok: true, couple: String(ev.couple || ''), date: date, closed: closed, dnp: dnp};
 }
 
@@ -188,6 +191,7 @@ function adminCreate_(e) {
       if (c === 'status') return e.status || 'Booked';
       if (c === 'type') return e.type || 'Wedding';
       if (c === 'lockoutDays') return e.lockoutDays === undefined || e.lockoutDays === '' ? 14 : Number(e.lockoutDays);
+      if (c === 'guestCloseDays') return Math.max(0, Number(e.guestCloseDays) || 0);
       return clean_(e[c]);
     });
     sheet_().getSheetByName(EVENTS_TAB).appendRow(row);
@@ -208,7 +212,7 @@ function adminUpdate_(key, e) {
       if (vals[i][0] !== key) continue;
       Object.keys(e).forEach(function (c) {
         var col = head.indexOf(c);
-        if (col > 1) vals[i][col] = c === 'lockoutDays' ? Number(e[c]) : clean_(e[c]);
+        if (col > 1) vals[i][col] = c === 'lockoutDays' ? Number(e[c]) : c === 'guestCloseDays' ? Math.max(0, Number(e[c]) || 0) : clean_(e[c]);
       });
       sh.getRange(i + 1, 1, 1, head.length).setValues([vals[i]]);
       return {ok: true};
@@ -350,6 +354,10 @@ function ensureTab_(ss, name, cols) {
     sh = ss.insertSheet(name);
     sh.appendRow(cols);
     sh.setFrozenRows(1);
+  } else {
+    // Add any new columns to the end of an existing tab (never removes or moves anything).
+    var head = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+    cols.forEach(function (c) { if (head.indexOf(c) < 0) { head.push(c); sh.getRange(1, head.length).setValue(c); } });
   }
   return sh;
 }

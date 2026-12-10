@@ -60,6 +60,7 @@ th{color:var(--mute);font-weight:600;border-top:0}
         <div><label for="band">Act (theme)</label><input id="band" value="booyah"></div>
         <div><label for="lockoutDays">Lock planning this many days before</label><input id="lockoutDays" type="number" min="0" value="14"></div>
         <div><label for="guestLink">Guest request link (optional)</label><input id="guestLink" type="url" placeholder="Leave blank to make one automatically"></div>
+        <div><label for="guestCloseDays">Close guest requests this many days before (0 = open through the wedding day)</label><input id="guestCloseDays" type="number" min="0" value="0"></div>
         <div><label for="staff">Staff</label><input id="staff"></div>
       </div>
       <label for="notes">Private notes (never shown to the couple)</label><textarea id="notes" rows="2"></textarea>
@@ -114,11 +115,11 @@ $('#go').onclick=()=>{ADMIN=$('#adminKey').value.trim();signIn()};
 $('#adminKey').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#signOut').onclick=()=>{try{sessionStorage.removeItem('encore-plan-admin')}catch(e){}location.reload()};
 $('#reload').onclick=()=>load().catch(e=>alert(e.message));
-$('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
+$('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestCloseDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
   if(!ev.couple||!ev.date){$('#createMsg').textContent='Couple and date are required.';return}
   $('#createMsg').textContent='Creating…';try{const r=await api({a:'admin.create',event:ev});if(!r.ok)throw new Error(r.error);
     if(!ev.guestLink){const gl=await guestLinkFor(r.guestId,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
-    ids.forEach(i=>{if(!['type','band','lockoutDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
+    ids.forEach(i=>{if(!['type','band','lockoutDays','guestCloseDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
 if(ADMIN)signIn();
 }
 </script>
