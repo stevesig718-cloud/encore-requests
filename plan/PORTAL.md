@@ -32,9 +32,9 @@ and reviewed before the back end is installed.
 | Key | Path | Built by |
 | --- | --- | --- |
 | `portal` | `plan/event.html?event=ID` | this PR |
-| `form` | `plan/forms.html?event=ID` | plan-forms |
+| `form` | `plan.html?k=ID#form` (planner Form tab) | plan-forms |
 | `timeline` | `plan/timeline.html?event=ID` | plan-timelines |
-| `music` | `plan/music.html?event=ID` | plan-music |
+| `music` | `plan.html?k=ID#music` (planner Music tab) | plan-music |
 | `print` | `plan/print.html?event=ID` | reminders + print packet |
 
 Sibling pages should link back with `EncorePlan.links(id).portal`.
