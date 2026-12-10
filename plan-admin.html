@@ -77,9 +77,21 @@ const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[
 let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
 const base=location.href.replace(/plan-admin\.html.*$/,'');
 const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function guestLinkFor(key,ev){const band=/^[a-z0-9-]+$/.test(ev.band||'')?ev.band:'booyah';let name=band;
+/* Guest link: requests go to the live back end as usual (event id w-<guestId>); pa+g let the page ask the Plan back end
+   for the couple's Do Not Play list and close requests after the wedding. nt hides tips at private events. */
+async function guestLinkFor(guestId,ev){const band=/^[a-z0-9-]+$/.test(ev.band||'')?ev.band:'booyah';let name=band;
   try{const t=await(await fetch(`themes/${band}.json`,{cache:'no-cache'})).json();name=t.name||band}catch(e){}
-  return `${base}index.html?c=${b64({api:LIVE_API,d:name,th:band,sl:band,e:'w-'+key.slice(0,10),n:ev.couple,dt:ev.date})}`}
+  return `${base}index.html?c=${b64({api:LIVE_API,pa:API,g:guestId,d:name,th:band,sl:band,e:'w-'+guestId,n:ev.couple,dt:ev.date,nt:1})}`}
+/* Music lists download for Steve: CSV (open in Sheets) and M3U (artist - title lines for DJ software search). */
+function dl(name,text,type){const a=el('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove()}
+async function musicFiles(ev){const r=await api({a:'admin.detail',k:ev.key});if(!r.ok)throw new Error(r.error);
+  const cfg=await(await fetch('plan/templates/music-lists.json',{cache:'no-cache'})).json();
+  const M=(r.event.sections.music&&r.event.sections.music.data)||{lists:{}},q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[['List','Song','Artist','Note'].map(q).join(',')],m3u=['#EXTM3U'];
+  cfg.lists.forEach(L=>(M.lists[L.id]||[]).forEach(x=>{csv.push([L.name,x.t,x.a,x.n].map(q).join(','));if(L.id!=='dnp')m3u.push(`#EXTINF:-1,${x.a?x.a+' - ':''}${x.t}`,`${x.a?x.a+' - ':''}${x.t}`)}));
+  if(M.playlist)csv.push([q('Playlist link'),q(M.playlist),'',''].join(','));
+  const slug=String(ev.couple||'event').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+ev.date;
+  dl(slug+'-music.csv','\ufeff'+csv.join('\r\n'),'text/csv');setTimeout(()=>dl(slug+'-music.m3u',m3u.join('\n'),'audio/x-mpegurl'),400)}
 async function api(body){if(!API)throw new Error('Set the API URL in plan-admin.html first (see plan/README.md).');
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,admin:ADMIN})});return r.json()}
 function fmt(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}
@@ -90,10 +102,12 @@ async function load(){
   const evs=r.events.sort((a,b)=>(a.date<today)-(b.date<today)||String(a.date).localeCompare(String(b.date)));
   $('#none').classList.toggle('hide',evs.length>0);
   evs.forEach(ev=>{const link=`${base}plan.html?k=${encodeURIComponent(ev.key)}${ev.band?'&b='+encodeURIComponent(ev.band):''}`;
-    const copy=el('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Copied'}catch(e){prompt('Copy this link',link)}setTimeout(()=>copy.textContent='Copy link',1500)}},'Copy link');
+    const copyBtn=(lbl,url)=>{const b=el('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Copied'}catch(e){prompt('Copy this link',url)}setTimeout(()=>b.textContent=lbl,1500)}},lbl);return b};
+    const copy=copyBtn('Copy link',link),music=copyBtn('Music link',link+'#music');
+    const songs=el('button',{class:'btn ghost sm',title:'Download the music lists as CSV and M3U',onclick:()=>musicFiles(ev).catch(e=>alert(e.message))},'Songs ⬇');
     rows.append(el('tr',{},el('td',{},fmt(ev.date)),el('td',{},el('strong',{},ev.couple||''),el('div',{class:'mute small'},ev.email||'')),el('td',{},ev.venue||''),
       el('td',{},pill('Form',ev.progress.form),' ',pill('Timeline',ev.progress.timeline),' ',pill('Music',ev.progress.music),ev.locked?el('div',{},el('span',{class:'pill lk'},'Locked')):el('div',{class:'mute small'},ev.lockout?'Locks '+fmt(ev.lockout):'')),
-      el('td',{},copy,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'),' ',el('a',{class:'btn ghost sm',href:'plan-print.html?k='+encodeURIComponent(ev.key)},'Packet'))))});
+      el('td',{},copy,' ',music,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'),' ',el('a',{class:'btn ghost sm',href:'plan-print.html?k='+encodeURIComponent(ev.key)},'Packet'),' ',songs)))});
 }
 async function signIn(){$('#signMsg').textContent='Checking…';try{await load();$('#signIn').classList.add('hide');$('#app').classList.remove('hide');$('#signOut').classList.remove('hide');try{sessionStorage.setItem('encore-plan-admin',ADMIN)}catch(e){}$('#signMsg').textContent=''}catch(e){$('#signMsg').textContent=e.message==='not allowed'?'That key did not work.':e.message}}
 $('#go').onclick=()=>{ADMIN=$('#adminKey').value.trim();signIn()};
@@ -103,7 +117,7 @@ $('#reload').onclick=()=>load().catch(e=>alert(e.message));
 $('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
   if(!ev.couple||!ev.date){$('#createMsg').textContent='Couple and date are required.';return}
   $('#createMsg').textContent='Creating…';try{const r=await api({a:'admin.create',event:ev});if(!r.ok)throw new Error(r.error);
-    if(!ev.guestLink){const gl=await guestLinkFor(r.key,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
+    if(!ev.guestLink){const gl=await guestLinkFor(r.guestId,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
     ids.forEach(i=>{if(!['type','band','lockoutDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
 if(ADMIN)signIn();
 }

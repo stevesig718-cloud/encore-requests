@@ -51,6 +51,7 @@ function handle_(p) {
     switch (p.a) {
       case 'event': return out_(getEvent_(p.k));
       case 'save': return out_(saveAndNotify_(p));
+      case 'guest': return out_(guestInfo_(p.g));
       case 'admin.list': admin_(p); return out_(adminList_());
       case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
       case 'admin.update': admin_(p); return out_(adminUpdate_(p.k, p.event || {}));
@@ -72,7 +73,7 @@ function getEvent_(key, full) {
     type: ev.type, band: ev.band, guestLink: ev.guestLink,
     lockout: lockoutDate_(ev), locked: isLocked_(ev), sections: {}
   };
-  if (full) { pub.email = ev.email; pub.phone = ev.phone; pub.status = ev.status; pub.staff = ev.staff; pub.notes = ev.notes; pub.lockoutDays = ev.lockoutDays; }
+  if (full) { pub.guestId = guestId_(ev.key); pub.email = ev.email; pub.phone = ev.phone; pub.status = ev.status; pub.staff = ev.staff; pub.notes = ev.notes; pub.lockoutDays = ev.lockoutDays; }
   var rows = dataRows_(key);
   rows.forEach(function (r) {
     var data = null;
@@ -118,6 +119,41 @@ function saveAndNotify_(p) {
   return r;
 }
 
+/* ---------- guest request link ---------- */
+
+/**
+ * Public id for an event's guest request page. It is derived from the private
+ * key one way, so the guest link (printed on table QR codes) never reveals the
+ * couple's planner link.
+ */
+function guestId_(key) {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'guest:' + key, Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(d).replace(/=+$/, '').slice(0, 16);
+}
+
+/**
+ * What the guest page needs: the couple's Do Not Play songs (so guests can't
+ * request them) and whether requests are closed (the day after the event).
+ * Nothing private: no names beyond the couple, no contact details.
+ */
+function guestInfo_(g) {
+  if (!g || !/^[A-Za-z0-9_-]{16}$/.test(g)) return {ok: false, error: 'not found'};
+  var all = eventRows_(), ev = null;
+  for (var i = 0; i < all.length; i++) if (guestId_(all[i].key) === g) { ev = all[i]; break; }
+  if (!ev) return {ok: false, error: 'not found'};
+  var dnp = [];
+  dataRows_(ev.key).forEach(function (r) {
+    if (r.section !== 'music') return;
+    try {
+      var m = JSON.parse(r.json || 'null');
+      ((m && m.lists && m.lists.dnp) || []).forEach(function (s) { if (s && s.t) dnp.push({t: String(s.t), a: String(s.a || '')}); });
+    } catch (err) {}
+  });
+  var date = ymd_(ev.date);
+  var closed = String(ev.status).toLowerCase() === 'cancelled' || (/^\d{4}-\d{2}-\d{2}$/.test(date) && ymd_(new Date()) > date);
+  return {ok: true, couple: String(ev.couple || ''), date: date, closed: closed, dnp: dnp};
+}
+
 /* ---------- admin ---------- */
 
 function admin_(p) {
@@ -136,7 +172,7 @@ function adminList_() {
   });
   return {ok: true, events: events.map(function (ev) {
     return {key: ev.key, couple: ev.couple, date: ymd_(ev.date), venue: ev.venue, type: ev.type, status: ev.status,
-      email: ev.email, band: ev.band, lockout: lockoutDate_(ev), locked: isLocked_(ev), progress: prog[ev.key] || {}};
+      email: ev.email, band: ev.band, guestId: guestId_(ev.key), lockout: lockoutDate_(ev), locked: isLocked_(ev), progress: prog[ev.key] || {}};
   })};
 }
 
@@ -155,7 +191,7 @@ function adminCreate_(e) {
       return clean_(e[c]);
     });
     sheet_().getSheetByName(EVENTS_TAB).appendRow(row);
-    return {ok: true, key: key};
+    return {ok: true, key: key, guestId: guestId_(key)};
   } finally {
     lock.releaseLock();
   }

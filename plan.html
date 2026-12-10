@@ -229,7 +229,7 @@ function drawMusic(cfg){
       arr.push({t:title,a:artist,n:''});t.value='';a.value='';redraw();queueSave('music');t.focus()};
     const addRow=el('div',{class:'add'},t,a,el('button',{class:'btn sm',type:'button',onclick:add},'Add'));
     [t,a].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}});
-    box.append(el('div',{class:'listhead'},el('h3',{},L.name),cnt),ul,addRow);redraw();
+    box.append(el('div',{class:'listhead'},el('h3',{},L.name),cnt),L.id==='dnp'?el('p',{class:'mute small',style:'margin:2px 0 0'},'Guests using your guest request link can\'t request these.'):'',ul,addRow);redraw();
   });
   const pl=$('#playlist');pl.value=M.playlist||'';pl.disabled=LOCKED;pl.oninput=()=>{M.playlist=pl.value;queueSave('music')};
 }

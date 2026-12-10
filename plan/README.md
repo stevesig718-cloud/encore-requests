@@ -60,3 +60,21 @@ Every morning around 9 it sends, from the Google account that owns the script:
 a welcome with the private link to each Booked event, reminders 45, 14 and 3
 days before the lockout while anything is unfinished, and a thank-you the day
 after. Each email goes once per event (tracked in the log tab).
+
+## Music request links
+
+- **Couple's music link**: `plan.html?k=KEY#music` opens the planner straight on
+  the Music tab (six lists: Must play, Play if possible, Do not play, Ceremony,
+  Cocktail hour, Dinner, plus a playlist link). Special-moment songs (first dance,
+  parent dances, entrances, cake, last dance) are in the planning form's
+  Reception highlights. Copy it with **Music link** on the admin page.
+- **Guest request link**: made automatically for each new event. It opens the
+  normal Encore request page with the act's song list, and:
+  - hides the couple's **Do not play** songs and refuses them if typed in,
+  - closes the day after the event (or when the event status is Cancelled),
+  - shows no tip buttons (private event).
+  Guest requests land in the live request Sheet like any show, under the event
+  id `w-<guestId>`. The guest id is a one-way hash of the private key, so the
+  QR code on the tables never reveals the couple's planner link.
+- **Songs ⬇** on the admin page downloads the couple's lists as a CSV (opens in
+  Sheets) and an M3U list of "Artist - Title" lines (Do not play left out).
