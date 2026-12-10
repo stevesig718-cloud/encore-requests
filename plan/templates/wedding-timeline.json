@@ -1,0 +1,20 @@
+{
+  "id": "wedding",
+  "title": "Reception timeline",
+  "activities": [
+    "Ceremony",
+    "Cocktail hour",
+    "Guests seated",
+    "Bridal party introductions",
+    "Welcome and blessing",
+    "Dinner served",
+    "Toasts",
+    "First dance",
+    "Parent dances",
+    "Open dancing",
+    "Cake cutting",
+    "Bouquet and garter",
+    "Last dance",
+    "Grand exit"
+  ]
+}

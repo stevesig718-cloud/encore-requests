@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Encore Plan admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font:900 28px/1.1 Archivo,sans-serif;margin:0}
+h2{font:800 21px Archivo,sans-serif;margin:0 0 8px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+input,select,textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:15px Inter,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:999px;font:700 15px Inter,sans-serif;border:0;color:#000;background:var(--a2);padding:6px 16px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:32px;padding:2px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;border-top:0}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;display:inline-block;margin:1px 0}
+.pill.no{background:#2a2a33;color:var(--mute)}.pill.go{background:var(--a3);color:#000}.pill.ok{background:var(--a4);color:#000}.pill.lk{background:var(--a1);color:#fff}
+.msg{margin-top:10px;font-size:14px}
+.hide{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media (max-width:700px){table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:3px 0}tr{border-top:1px solid var(--line);padding:10px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Encore Plan</h1><button class="btn ghost sm hide" id="signOut">Sign out</button></div>
+  <p class="mute small">Your events, each couple's private planning link, and how far along they are.</p>
+
+  <section class="card" id="signIn"><h2>Admin key</h2><p class="mute small">Paste the ADMIN_KEY you set in the Encore Plan script. It stays in this browser tab only.</p>
+    <input id="adminKey" type="password" autocomplete="current-password"><div style="margin-top:10px"><button class="btn" id="go">Open</button></div><div class="msg" id="signMsg"></div></section>
+
+  <div id="app" class="hide">
+    <section class="card"><div class="top"><h2>Events</h2><button class="btn ghost sm" id="reload">Refresh</button></div>
+      <table><thead><tr><th>Date</th><th>Couple</th><th>Venue</th><th>Progress</th><th>Link</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="mute small hide" id="none">No events yet. Add one below.</p></section>
+
+    <section class="card"><h2>Add an event</h2>
+      <div class="grid">
+        <div><label for="couple">Couple (as shown to them)</label><input id="couple" placeholder="Alex & Jordan"></div>
+        <div><label for="date">Event date</label><input id="date" type="date"></div>
+        <div><label for="email">Client email</label><input id="email" type="email"></div>
+        <div><label for="phone">Client phone</label><input id="phone" type="tel"></div>
+        <div><label for="venue">Venue</label><input id="venue"></div>
+        <div><label for="start">Start time</label><input id="start" type="time"></div>
+        <div><label for="end">End time</label><input id="end" type="time"></div>
+        <div><label for="type">Type</label><select id="type"><option>Wedding</option></select></div>
+        <div><label for="band">Act (theme)</label><input id="band" value="booyah"></div>
+        <div><label for="lockoutDays">Lock planning this many days before</label><input id="lockoutDays" type="number" min="0" value="14"></div>
+        <div><label for="guestLink">Guest request link (optional)</label><input id="guestLink" type="url" placeholder="https://…"></div>
+        <div><label for="staff">Staff</label><input id="staff"></div>
+      </div>
+      <label for="notes">Private notes (never shown to the couple)</label><textarea id="notes" rows="2"></textarea>
+      <div style="margin-top:12px"><button class="btn" id="create">Create event</button></div><div class="msg" id="createMsg"></div></section>
+  </div>
+</div>
+<script>
+{
+/* Same URL as in plan.html. */
+const API='';
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>e.append(k));return e};
+let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
+const base=location.href.replace(/plan-admin\.html.*$/,'');
+async function api(body){if(!API)throw new Error('Set the API URL in plan-admin.html first (see plan/README.md).');
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,admin:ADMIN})});return r.json()}
+function fmt(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}
+function pill(lbl,p){const st=p&&p.complete?'ok':p&&p.started?'go':'no';return el('span',{class:'pill '+st,title:p&&p.updated?'Last saved '+new Date(p.updated).toLocaleString():''},lbl+(st==='ok'?' ✓':st==='go'?' …':''))}
+async function load(){
+  const r=await api({a:'admin.list'});if(!r.ok)throw new Error(r.error);
+  const rows=$('#rows');rows.innerHTML='';const today=new Date().toISOString().slice(0,10);
+  const evs=r.events.sort((a,b)=>(a.date<today)-(b.date<today)||String(a.date).localeCompare(String(b.date)));
+  $('#none').classList.toggle('hide',evs.length>0);
+  evs.forEach(ev=>{const link=`${base}plan.html?k=${encodeURIComponent(ev.key)}${ev.band?'&b='+encodeURIComponent(ev.band):''}`;
+    const copy=el('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Copied'}catch(e){prompt('Copy this link',link)}setTimeout(()=>copy.textContent='Copy link',1500)}},'Copy link');
+    rows.append(el('tr',{},el('td',{},fmt(ev.date)),el('td',{},el('strong',{},ev.couple||''),el('div',{class:'mute small'},ev.email||'')),el('td',{},ev.venue||''),
+      el('td',{},pill('Form',ev.progress.form),' ',pill('Timeline',ev.progress.timeline),' ',pill('Music',ev.progress.music),ev.locked?el('div',{},el('span',{class:'pill lk'},'Locked')):el('div',{class:'mute small'},ev.lockout?'Locks '+fmt(ev.lockout):'')),
+      el('td',{},copy,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'))))});
+}
+async function signIn(){$('#signMsg').textContent='Checking…';try{await load();$('#signIn').classList.add('hide');$('#app').classList.remove('hide');$('#signOut').classList.remove('hide');try{sessionStorage.setItem('encore-plan-admin',ADMIN)}catch(e){}$('#signMsg').textContent=''}catch(e){$('#signMsg').textContent=e.message==='not allowed'?'That key did not work.':e.message}}
+$('#go').onclick=()=>{ADMIN=$('#adminKey').value.trim();signIn()};
+$('#adminKey').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#signOut').onclick=()=>{try{sessionStorage.removeItem('encore-plan-admin')}catch(e){}location.reload()};
+$('#reload').onclick=()=>load().catch(e=>alert(e.message));
+$('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
+  if(!ev.couple||!ev.date){$('#createMsg').textContent='Couple and date are required.';return}
+  $('#createMsg').textContent='Creating…';try{const r=await api({a:'admin.create',event:ev});if(!r.ok)throw new Error(r.error);
+    ids.forEach(i=>{if(!['type','band','lockoutDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
+if(ADMIN)signIn();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "id": "wedding",
+  "title": "Wedding planning form",
+  "sections": [
+    {
+      "title": "General information",
+      "fields": [
+        {"id": "couple1", "label": "Partner 1 full name", "type": "text"},
+        {"id": "couple2", "label": "Partner 2 full name", "type": "text"},
+        {"id": "phone", "label": "Best phone number", "type": "tel"},
+        {"id": "email", "label": "Best email", "type": "email"},
+        {"id": "ceremonyVenue", "label": "Ceremony venue (if different)", "type": "text"},
+        {"id": "receptionVenue", "label": "Reception venue and address", "type": "textarea"},
+        {"id": "room", "label": "Room name at the venue", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number"},
+        {"id": "receptionStart", "label": "Reception start time", "type": "time"},
+        {"id": "receptionEnd", "label": "Reception end time", "type": "time"},
+        {"id": "guestArrival", "label": "Guests arrive at", "type": "time"},
+        {"id": "partyArrival", "label": "Bridal party arrives at", "type": "time"},
+        {"id": "planner", "label": "Planner or coordinator (name, phone)", "type": "text"},
+        {"id": "photographer", "label": "Photographer (name, phone)", "type": "text"},
+        {"id": "videographer", "label": "Videographer (name, phone)", "type": "text"},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "select", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "floor", "label": "Which floor, and is there an elevator or stairs?", "type": "text"},
+        {"id": "attire", "label": "What should we wear?", "type": "select", "options": ["Black tie", "Suit and tie", "Dress shirt, no tie", "Casual", "Theme (tell us below)"]}
+      ]
+    },
+    {
+      "title": "Reception highlights",
+      "note": "Tell us which moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "cocktailMusic", "label": "Cocktail hour music", "type": "moment"},
+        {"id": "dinnerMusic", "label": "Dinner music", "type": "moment"},
+        {"id": "introductions", "label": "Grand entrance / introductions", "type": "moment"},
+        {"id": "welcome", "label": "Welcome speech", "type": "moment"},
+        {"id": "blessing", "label": "Blessing or prayer", "type": "moment"},
+        {"id": "toasts", "label": "Toasts", "type": "moment"},
+        {"id": "dinnerStyle", "label": "Dinner style", "type": "select", "options": ["Plated", "Buffet", "Family style", "Food stations", "Heavy hors d'oeuvres"]},
+        {"id": "firstDance", "label": "First dance", "type": "moment"},
+        {"id": "parentDance1", "label": "Father / daughter dance", "type": "moment"},
+        {"id": "parentDance2", "label": "Mother / son dance", "type": "moment"},
+        {"id": "partyDance", "label": "Bridal party dance", "type": "moment"},
+        {"id": "anniversaryDance", "label": "Anniversary dance", "type": "moment"},
+        {"id": "moneyDance", "label": "Money / dollar dance", "type": "moment"},
+        {"id": "cakeCutting", "label": "Cake cutting", "type": "moment"},
+        {"id": "bouquetToss", "label": "Bouquet toss", "type": "moment"},
+        {"id": "garterToss", "label": "Garter toss", "type": "moment"},
+        {"id": "sendOff", "label": "Grand exit / send-off", "type": "moment"},
+        {"id": "lastDance", "label": "Last dance", "type": "moment"},
+        {"id": "otherDances", "label": "Other special dances or moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Bridal party introductions",
+      "note": "Write names the way you want them announced. Add a pronunciation hint in brackets if needed.",
+      "fields": [
+        {"id": "introSong", "label": "Song for the bridal party entrance", "type": "song"},
+        {"id": "coupleIntroSong", "label": "Song for the couple's entrance", "type": "song"},
+        {"id": "parents1", "label": "Parents of partner 1", "type": "text"},
+        {"id": "parents2", "label": "Parents of partner 2", "type": "text"},
+        {"id": "grandparents", "label": "Grandparents", "type": "text"},
+        {"id": "flowerRing", "label": "Flower girl and ring bearer", "type": "text"},
+        {"id": "pairs", "label": "Wedding party pairs, in order", "type": "pairs", "count": 10},
+        {"id": "honorAttendants", "label": "Maid / matron of honor and best man", "type": "text"},
+        {"id": "coupleIntro", "label": "How should we introduce the two of you?", "type": "text", "placeholder": "For example: Mr. and Mrs. Smith"}
+      ]
+    },
+    {
+      "title": "Other information",
+      "fields": [
+        {"id": "vibe", "label": "Describe the vibe you want for the night", "type": "textarea"},
+        {"id": "genres", "label": "Genres or eras you love", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (topics, songs, games)?", "type": "textarea"},
+        {"id": "announcements", "label": "Special announcements (birthdays, anniversaries, memorials)", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

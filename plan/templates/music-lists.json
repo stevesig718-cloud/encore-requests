@@ -1,0 +1,10 @@
+{
+  "lists": [
+    {"id": "must", "name": "Must play", "cap": 25},
+    {"id": "maybe", "name": "Play if possible", "cap": 50},
+    {"id": "dnp", "name": "Do not play", "cap": 50},
+    {"id": "ceremony", "name": "Ceremony", "cap": 10},
+    {"id": "cocktail", "name": "Cocktail hour", "cap": 30},
+    {"id": "dinner", "name": "Dinner", "cap": 30}
+  ]
+}
