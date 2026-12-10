@@ -1,0 +1,261 @@
+/**
+ * Encore Plan back end (Google Apps Script web app).
+ *
+ * This is a SEPARATE script from the live Encore request handler, so installing
+ * it never touches show-night requests. It reads and writes two new tabs in the
+ * Encore Sheet: "Plan Events" and "Plan Data". Client data lives only in the
+ * Sheet, never in the public repo.
+ *
+ * Setup (see plan/README.md):
+ *   1. script.google.com > New project, paste this file.
+ *   2. Project Settings > Script properties:
+ *        SHEET_ID  = the ID of "Encore Guest Requests and Sign-ups"
+ *        ADMIN_KEY = a long random secret only Steve knows
+ *   3. Run setup() once and approve access.
+ *   4. Deploy > New deployment > Web app, execute as Me, access Anyone.
+ *   5. Put the /exec URL into plan.html and plan-admin.html (const API).
+ */
+
+var EVENTS_TAB = 'Plan Events';
+var DATA_TAB = 'Plan Data';
+var EVENT_COLS = ['key', 'created', 'status', 'type', 'couple', 'email', 'phone', 'date',
+  'venue', 'start', 'end', 'lockoutDays', 'band', 'guestLink', 'staff', 'notes'];
+var DATA_COLS = ['key', 'section', 'json', 'updated', 'complete', 'completedAt'];
+var SECTIONS = ['form', 'timeline', 'music'];
+var MAX_JSON = 45000; // stays under the 50,000-character Sheet cell limit
+
+function setup() {
+  var ss = sheet_();
+  ensureTab_(ss, EVENTS_TAB, EVENT_COLS);
+  ensureTab_(ss, DATA_TAB, DATA_COLS);
+}
+
+function doGet(e) {
+  return handle_(e && e.parameter ? e.parameter : {});
+}
+
+function doPost(e) {
+  var body = {};
+  try { body = JSON.parse(e.postData.contents || '{}'); } catch (err) { return out_({ok: false, error: 'bad json'}); }
+  return handle_(body);
+}
+
+function handle_(p) {
+  try {
+    switch (p.a) {
+      case 'event': return out_(getEvent_(p.k));
+      case 'save': return out_(save_(p));
+      case 'admin.list': admin_(p); return out_(adminList_());
+      case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
+      case 'admin.update': admin_(p); return out_(adminUpdate_(p.k, p.event || {}));
+      case 'admin.detail': admin_(p); return out_(getEvent_(p.k, true));
+      default: return out_({ok: false, error: 'unknown action'});
+    }
+  } catch (err) {
+    return out_({ok: false, error: String(err && err.message || err)});
+  }
+}
+
+/* ---------- client ---------- */
+
+function getEvent_(key, full) {
+  var ev = findEvent_(key);
+  if (!ev) return {ok: false, error: 'not found'};
+  var pub = {
+    couple: ev.couple, date: ymd_(ev.date), venue: ev.venue, start: str_(ev.start), end: str_(ev.end),
+    type: ev.type, band: ev.band, guestLink: ev.guestLink,
+    lockout: lockoutDate_(ev), locked: isLocked_(ev), sections: {}
+  };
+  if (full) { pub.email = ev.email; pub.phone = ev.phone; pub.status = ev.status; pub.staff = ev.staff; pub.notes = ev.notes; pub.lockoutDays = ev.lockoutDays; }
+  var rows = dataRows_(key);
+  rows.forEach(function (r) {
+    var data = null;
+    try { data = JSON.parse(r.json || 'null'); } catch (err) {}
+    pub.sections[r.section] = {data: data, updated: r.updated ? new Date(r.updated).toISOString() : '', complete: r.complete === true || r.complete === 'TRUE'};
+  });
+  return {ok: true, event: pub};
+}
+
+function save_(p) {
+  if (SECTIONS.indexOf(p.section) < 0) return {ok: false, error: 'bad section'};
+  var json = JSON.stringify(p.data === undefined ? null : p.data);
+  if (json.length > MAX_JSON) return {ok: false, error: 'too large'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var ev = findEvent_(p.k);
+    if (!ev) return {ok: false, error: 'not found'};
+    if (isLocked_(ev)) return {ok: false, error: 'locked'};
+    var sh = sheet_().getSheetByName(DATA_TAB);
+    var vals = sh.getDataRange().getValues();
+    var now = new Date();
+    var complete = p.complete === true;
+    for (var i = 1; i < vals.length; i++) {
+      if (vals[i][0] === p.k && vals[i][1] === p.section) {
+        var wasComplete = vals[i][4] === true || vals[i][4] === 'TRUE';
+        sh.getRange(i + 1, 3, 1, 4).setValues([[json, now, complete, complete ? (wasComplete ? vals[i][5] : now) : '']]);
+        return {ok: true, updated: now.toISOString(), complete: complete, justCompleted: complete && !wasComplete};
+      }
+    }
+    sh.appendRow([p.k, p.section, json, now, complete, complete ? now : '']);
+    return {ok: true, updated: now.toISOString(), complete: complete, justCompleted: complete};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------- admin ---------- */
+
+function admin_(p) {
+  var want = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!want || want.length < 16 || p.admin !== want) throw new Error('not allowed');
+}
+
+function adminList_() {
+  var events = eventRows_();
+  var data = sheet_().getSheetByName(DATA_TAB).getDataRange().getValues().slice(1);
+  var prog = {};
+  data.forEach(function (r) {
+    var k = r[0];
+    prog[k] = prog[k] || {};
+    prog[k][r[1]] = {started: true, complete: r[4] === true || r[4] === 'TRUE', updated: r[3] ? new Date(r[3]).toISOString() : ''};
+  });
+  return {ok: true, events: events.map(function (ev) {
+    return {key: ev.key, couple: ev.couple, date: ymd_(ev.date), venue: ev.venue, type: ev.type, status: ev.status,
+      email: ev.email, band: ev.band, lockout: lockoutDate_(ev), locked: isLocked_(ev), progress: prog[ev.key] || {}};
+  })};
+}
+
+function adminCreate_(e) {
+  if (!e.couple || !e.date) return {ok: false, error: 'couple and date are required'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var key = newKey_();
+    var row = EVENT_COLS.map(function (c) {
+      if (c === 'key') return key;
+      if (c === 'created') return new Date();
+      if (c === 'status') return e.status || 'Booked';
+      if (c === 'type') return e.type || 'Wedding';
+      if (c === 'lockoutDays') return e.lockoutDays === undefined || e.lockoutDays === '' ? 14 : Number(e.lockoutDays);
+      return clean_(e[c]);
+    });
+    sheet_().getSheetByName(EVENTS_TAB).appendRow(row);
+    return {ok: true, key: key};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function adminUpdate_(key, e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = sheet_().getSheetByName(EVENTS_TAB);
+    var vals = sh.getDataRange().getValues();
+    var head = vals[0];
+    for (var i = 1; i < vals.length; i++) {
+      if (vals[i][0] !== key) continue;
+      Object.keys(e).forEach(function (c) {
+        var col = head.indexOf(c);
+        if (col > 1) vals[i][col] = c === 'lockoutDays' ? Number(e[c]) : clean_(e[c]);
+      });
+      sh.getRange(i + 1, 1, 1, head.length).setValues([vals[i]]);
+      return {ok: true};
+    }
+    return {ok: false, error: 'not found'};
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------- helpers ---------- */
+
+function sheet_() {
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('SHEET_ID script property is not set');
+  return SpreadsheetApp.openById(id);
+}
+
+function ensureTab_(ss, name, cols) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(cols);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function eventRows_() {
+  var vals = sheet_().getSheetByName(EVENTS_TAB).getDataRange().getValues();
+  var head = vals[0];
+  return vals.slice(1).filter(function (r) { return r[0]; }).map(function (r) {
+    var o = {};
+    head.forEach(function (h, i) { o[h] = r[i]; });
+    return o;
+  });
+}
+
+function findEvent_(key) {
+  if (!key || !/^[A-Za-z0-9_-]{20,}$/.test(key)) return null;
+  var all = eventRows_();
+  for (var i = 0; i < all.length; i++) if (all[i].key === key) return all[i];
+  return null;
+}
+
+function dataRows_(key) {
+  var vals = sheet_().getSheetByName(DATA_TAB).getDataRange().getValues().slice(1);
+  return vals.filter(function (r) { return r[0] === key; }).map(function (r) {
+    return {section: r[1], json: r[2], updated: r[3], complete: r[4]};
+  });
+}
+
+function lockoutDate_(ev) {
+  var d = toDate_(ev.date);
+  if (!d) return '';
+  var days = ev.lockoutDays === '' || ev.lockoutDays === null || ev.lockoutDays === undefined ? 14 : Number(ev.lockoutDays);
+  d.setDate(d.getDate() - days);
+  return ymd_(d);
+}
+
+function isLocked_(ev) {
+  var lo = lockoutDate_(ev);
+  if (!lo) return false;
+  return ymd_(new Date()) > lo;
+}
+
+function toDate_(v) {
+  if (v instanceof Date) return new Date(v.getTime());
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    var p = v.split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  return null;
+}
+
+function ymd_(v) {
+  var d = toDate_(v);
+  if (!d) return str_(v);
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function str_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'HH:mm');
+  return v === null || v === undefined ? '' : String(v);
+}
+
+function clean_(v) {
+  var s = v === null || v === undefined ? '' : String(v).slice(0, 2000);
+  // Stop Sheets from treating client text as a formula.
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function newKey_() {
+  var raw = Utilities.getUuid() + Utilities.getUuid();
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw)).replace(/=+$/, '').slice(0, 32);
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

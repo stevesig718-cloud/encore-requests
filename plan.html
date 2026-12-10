@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your event planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:18px 16px 22px;text-align:center}
+.hero img{display:none;max-width:240px;width:100%;height:auto;margin:0 auto 6px}
+h1{font:900 30px/1.1 Archivo,sans-serif;margin:0}
+h2{font:800 22px Archivo,sans-serif;margin:0 0 6px}
+h3{font:800 17px Archivo,sans-serif;margin:18px 0 8px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.stripe{height:5px;border-radius:99px;margin:14px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.tabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:1 0 auto;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 11px;font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--a2);color:#000;border-color:var(--a2)}
+.count{font:900 46px/1 Archivo,sans-serif;color:var(--a3)}
+.todo{list-style:none;padding:0;margin:8px 0 0}
+.todo li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo a{color:var(--ink);font-weight:600;flex:1;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pill{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill.no{background:#2a2a33;color:var(--mute)}.pill.go{background:var(--a3);color:#000}.pill.ok{background:var(--a4);color:#000}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--a4);width:0;transition:width .3s}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input,select,textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px Inter,sans-serif}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a2);outline-offset:1px}
+input:disabled,select:disabled,textarea:disabled{opacity:.7}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.moment{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.moment>label{margin:0;display:flex;gap:10px;align-items:center;cursor:pointer}
+.moment>label input{width:22px;height:22px;flex:none}
+.moment .more{margin-top:4px}
+.moment:not(.on) .more{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font:700 16px Inter,sans-serif;border:0;color:#000;background:var(--a2);padding:8px 18px;cursor:pointer;text-decoration:none}
+.btn.done{background:var(--a4)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.status{font-size:14px;color:var(--mute)}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;border-top:1px solid var(--line);padding:10px 0}
+.tl .n{font:800 18px Archivo,sans-serif;color:var(--a2);width:28px;text-align:center;padding-top:8px}
+.tl .ctl{display:flex;flex-direction:column;gap:4px}
+.tl .ctl button,.songs button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:36px;height:32px;cursor:pointer;font-size:15px}
+.tl .fields{display:grid;grid-template-columns:110px 1fr;gap:6px}
+.tl .fields .wide{grid-column:1/-1}
+.notimes .tl .fields{grid-template-columns:1fr}.notimes .tl .t{display:none}
+.songs{list-style:none;padding:0;margin:6px 0 0}
+.songs li{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.songs .s{font-weight:600}.songs .a{color:var(--mute);font-size:14px}
+.songs input{padding:6px 10px;font-size:14px;margin-top:4px}
+.add{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lock{background:#3a2a00;border:1px solid var(--a3);color:var(--a3);border-radius:12px;padding:10px 12px;margin-top:14px}
+.err{background:#3a0014;border:1px solid var(--a1);border-radius:12px;padding:12px;margin-top:14px}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
+.foot a{color:var(--a2)}
+@media (max-width:520px){.row,.add{grid-template-columns:1fr}.tl .fields{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}.tabs,.actions,.foot{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><img id="logo" alt=""><h1 id="title">Your event planner</h1><p class="mute" id="sub"></p><div class="stripe"></div></header>
+  <div id="demoNote" class="lock hide">Demo mode: nothing here is sent anywhere. Your answers are saved only in this browser.</div>
+  <div id="err" class="err hide"></div>
+  <div id="lockNote" class="lock hide"></div>
+  <nav class="tabs hide" id="tabs" role="tablist">
+    <button role="tab" data-t="home" aria-selected="true">Overview</button>
+    <button role="tab" data-t="form">Planning form</button>
+    <button role="tab" data-t="timeline">Timeline</button>
+    <button role="tab" data-t="music">Music</button>
+  </nav>
+
+  <section id="p-home" class="pane hide">
+    <div class="card" style="text-align:center"><div class="count" id="days">–</div><div class="mute" id="daysLbl">days to go</div></div>
+    <div class="card"><h2>Your to-do list</h2><p class="mute small" id="dueLine"></p><div class="bar"><i id="bar"></i></div><ul class="todo" id="todo"></ul></div>
+    <div class="card hide" id="guestCard"><h2>Guest song requests</h2><p class="mute small">Share this link with your guests (or put the QR code on the tables) so they can request songs for the night. Anything on your Do Not Play list is off limits.</p><a class="btn" id="guestLink" target="_blank" rel="noopener">Open the guest request page</a></div>
+    <div class="card hide" id="contactCard"><h2>Questions?</h2><div id="contacts" class="small"></div></div>
+  </section>
+
+  <section id="p-form" class="pane hide"><div class="card"><div id="formBody"></div>
+    <div class="actions"><button class="btn done" data-complete="form">Mark planning form complete</button><span class="status" data-status="form"></span></div></div></section>
+
+  <section id="p-timeline" class="pane hide"><div class="card" id="tlCard">
+    <h2>Reception timeline</h2><p class="mute small">Put the moments in the order you want them. Add times if you know them, or just set the order and we'll handle the timing with your venue.</p>
+    <label><input type="checkbox" id="tlTimes" style="width:auto"> I know the exact times</label>
+    <ul class="tl" id="tl"></ul>
+    <div class="actions"><button class="btn ghost sm" id="tlAdd">+ Add a moment</button></div>
+    <div class="actions"><button class="btn done" data-complete="timeline">Mark timeline complete</button><span class="status" data-status="timeline"></span></div></div></section>
+
+  <section id="p-music" class="pane hide"><div class="card">
+    <h2>Your music</h2><p class="mute small">Search our song list or type any song. Add a note to any song (for example "for Grandma" or "radio edit please").</p>
+    <datalist id="songList"></datalist>
+    <div id="lists"></div>
+    <h3>Spotify or Apple Music playlist</h3><input id="playlist" type="url" placeholder="Paste a playlist link (optional)">
+    <div class="actions"><button class="btn done" data-complete="music">Mark music lists complete</button><span class="status" data-status="music"></span></div></div></section>
+
+  <p class="foot">Powered by Encore</p>
+</div>
+<script>
+{
+/* Set this to the Encore Plan web app /exec URL after deploying plan/apps-script/Code.gs. Empty = demo mode. */
+const API='';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=new URLSearchParams(location.search);
+const KEY=(P.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
+const DEMO=!API||P.get('demo')==='1';
+const SAFE=v=>/^[a-z0-9-]+$/.test(v||'')?v:'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}kids.flat().forEach(k=>e.append(k));return e};
+let EV=null,LOCKED=false;const STATE={form:{},timeline:null,music:null},DONE={form:false,timeline:false,music:false},STARTED={};
+
+/* ---------- back end (real or demo) ---------- */
+const DKEY='encore-plan-demo';
+function demoDB(){try{return JSON.parse(localStorage.getItem(DKEY))||null}catch(e){return null}}
+function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',guestLink:'',lockout:new Date(d.getTime()-14*864e5).toISOString().slice(0,10),locked:false,sections:{}}}
+async function api(body){
+  if(DEMO){let db=demoDB()||demoEvent();
+    if(body.a==='event')return{ok:true,event:db};
+    if(body.a==='save'){db.sections[body.section]={data:body.data,complete:!!body.complete,updated:new Date().toISOString()};localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,updated:new Date().toISOString(),complete:!!body.complete}}}
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  return r.json();
+}
+
+/* ---------- saving ---------- */
+const timers={};
+function setStatus(sec,txt){const s=$(`[data-status="${sec}"]`);if(s)s.textContent=txt}
+function queueSave(sec){if(LOCKED)return;STARTED[sec]=true;setStatus(sec,'Saving…');clearTimeout(timers[sec]);timers[sec]=setTimeout(()=>save(sec),1200);drawTodo()}
+async function save(sec,complete){
+  clearTimeout(timers[sec]);
+  try{const r=await api({a:'save',k:KEY,section:sec,data:STATE[sec],complete:complete===undefined?DONE[sec]:complete});
+    if(!r.ok)throw new Error(r.error==='locked'?'This event is locked for final details. Contact us to make changes.':r.error||'Save failed');
+    DONE[sec]=r.complete;setStatus(sec,(r.complete?'Complete · ':'')+'Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));drawDone();drawTodo();
+  }catch(e){setStatus(sec,'Not saved: '+e.message+' We\'ll retry when you make your next change.')}
+}
+$$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;save(sec,!DONE[sec])});
+function drawDone(){$$('[data-complete]').forEach(b=>{const s=b.dataset.complete;const lbl={form:'planning form',timeline:'timeline',music:'music lists'}[s];b.textContent=DONE[s]?`Reopen ${lbl}`:`Mark ${lbl} complete`;b.className='btn '+(DONE[s]?'ghost':'done');b.disabled=LOCKED})}
+
+/* ---------- tabs ---------- */
+function show(t){$$('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+t));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+/* ---------- overview ---------- */
+function drawTodo(){
+  const items=[['form','Fill out your planning form'],['timeline','Build your reception timeline'],['music','Pick your music']];
+  const ul=$('#todo');ul.innerHTML='';let n=0;
+  items.forEach(([s,t])=>{const st=DONE[s]?'ok':STARTED[s]?'go':'no';if(DONE[s])n++;
+    ul.append(el('li',{},el('a',{onclick:()=>show(s)},t),el('span',{class:'pill '+st},DONE[s]?'Complete':STARTED[s]?'In progress':'Not started')))});
+  $('#bar').style.width=Math.round(n/items.length*100)+'%';
+}
+function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+
+/* ---------- planning form ---------- */
+function field(f,val,onch){
+  const id='f_'+f.id,dis=LOCKED;
+  if(f.type==='moment'){const v=val||{};const box=el('div',{class:'moment'+(v.on?' on':'')});
+    const cb=el('input',{type:'checkbox',disabled:dis});cb.checked=!!v.on;
+    const who=el('input',{placeholder:'Who is involved?',disabled:dis,value:v.who||''});
+    const song=el('input',{placeholder:'Song and artist',list:'songList',disabled:dis,value:v.song||''});
+    const note=el('input',{placeholder:'Notes (optional)',disabled:dis,value:v.note||''});
+    const upd=()=>{box.classList.toggle('on',cb.checked);onch({on:cb.checked,who:who.value,song:song.value,note:note.value})};
+    [cb,who,song,note].forEach(i=>i.oninput=upd);cb.onchange=upd;
+    box.append(el('label',{},cb,f.label),el('div',{class:'more'},el('div',{class:'row'},who,song),note));return box}
+  if(f.type==='pairs'){const v=Array.isArray(val)?val:[];const wrap=el('div');wrap.append(el('label',{},f.label));
+    const rows=[];for(let i=0;i<(f.count||10);i++){const a=el('input',{placeholder:`Pair ${i+1}: name`,disabled:dis,value:(v[i]||[])[0]||''}),b=el('input',{placeholder:'escorted by',disabled:dis,value:(v[i]||[])[1]||''});rows.push([a,b]);wrap.append(el('div',{class:'row',style:'margin-top:6px'},a,b))}
+    const upd=()=>onch(rows.map(([a,b])=>[a.value,b.value]));rows.flat().forEach(i=>i.oninput=upd);return wrap}
+  let inp;
+  if(f.type==='textarea')inp=el('textarea',{id,disabled:dis});
+  else if(f.type==='select'){inp=el('select',{id,disabled:dis},el('option',{value:''},'Choose…'),...(f.options||[]).map(o=>el('option',{value:o},o)))}
+  else inp=el('input',{id,type:f.type==='song'?'text':f.type,list:f.type==='song'?'songList':false,placeholder:f.placeholder||(f.type==='song'?'Song and artist':''),disabled:dis});
+  inp.value=val??'';inp.oninput=inp.onchange=()=>onch(inp.value);
+  return el('div',{},el('label',{for:id},f.label),inp);
+}
+function drawForm(tpl){
+  const body=$('#formBody');body.innerHTML='';body.append(el('h2',{},tpl.title||'Planning form'));
+  tpl.sections.forEach(sec=>{body.append(el('h3',{},sec.title));if(sec.note)body.append(el('p',{class:'mute small'},sec.note));
+    sec.fields.forEach(f=>body.append(field(f,STATE.form[f.id],v=>{STATE.form[f.id]=v;queueSave('form')})))});
+}
+
+/* ---------- timeline ---------- */
+function drawTimeline(){
+  const tl=STATE.timeline;$('#tlCard').classList.toggle('notimes',!tl.times);$('#tlTimes').checked=!!tl.times;$('#tlTimes').disabled=LOCKED;
+  const ul=$('#tl');ul.innerHTML='';
+  tl.items.forEach((it,i)=>{
+    const t=el('input',{type:'time',class:'t',value:it.time||'',disabled:LOCKED,'aria-label':'Time'});
+    const name=el('input',{value:it.name||'',disabled:LOCKED,'aria-label':'Moment'});
+    const note=el('input',{class:'wide',placeholder:'Notes, people, song (optional)',value:it.note||'',disabled:LOCKED});
+    t.oninput=()=>{it.time=t.value;queueSave('timeline')};name.oninput=()=>{it.name=name.value;queueSave('timeline')};note.oninput=()=>{it.note=note.value;queueSave('timeline')};
+    const mv=(d)=>{const j=i+d;if(j<0||j>=tl.items.length)return;[tl.items[i],tl.items[j]]=[tl.items[j],tl.items[i]];drawTimeline();queueSave('timeline')};
+    const ctl=el('div',{class:'ctl'},el('button',{type:'button','aria-label':'Move up',disabled:LOCKED||i===0,onclick:()=>mv(-1)},'↑'),el('button',{type:'button','aria-label':'Move down',disabled:LOCKED||i===tl.items.length-1,onclick:()=>mv(1)},'↓'),el('button',{type:'button','aria-label':'Remove',disabled:LOCKED,onclick:()=>{tl.items.splice(i,1);drawTimeline();queueSave('timeline')}},'✕'));
+    ul.append(el('li',{},el('div',{class:'n'},String(i+1)),el('div',{class:'fields'},t,name,note),ctl));
+  });
+  $('#tlAdd').disabled=LOCKED;
+}
+$('#tlTimes').onchange=()=>{STATE.timeline.times=$('#tlTimes').checked;drawTimeline();queueSave('timeline')};
+$('#tlAdd').onclick=()=>{STATE.timeline.items.push({name:'',time:'',note:''});drawTimeline();queueSave('timeline');const ins=$$('#tl li:last-child input');(ins[1]||ins[0]).focus()};
+
+/* ---------- music ---------- */
+let SONGS=[];
+function splitSong(v){const m=String(v).split(/\s+[—–-]\s+/);return m.length>1?{t:m[0].trim(),a:m.slice(1).join(' - ').trim()}:{t:String(v).trim(),a:''}}
+function drawMusic(cfg){
+  const box=$('#lists');box.innerHTML='';const M=STATE.music;
+  cfg.lists.forEach(L=>{const arr=M.lists[L.id]=M.lists[L.id]||[];
+    const ul=el('ul',{class:'songs'});
+    const redraw=()=>{ul.innerHTML='';arr.forEach((s,i)=>{const note=el('input',{placeholder:'Note or dedication (optional)',value:s.n||'',disabled:LOCKED});note.oninput=()=>{s.n=note.value;queueSave('music')};
+      ul.append(el('li',{},el('div',{},el('div',{class:'s'},s.t),s.a?el('div',{class:'a'},s.a):'',note),el('button',{type:'button','aria-label':'Remove '+s.t,disabled:LOCKED,onclick:()=>{arr.splice(i,1);redraw();queueSave('music')}},'✕')))});
+      cnt.textContent=`${arr.length} of ${L.cap}`;addRow.classList.toggle('hide',LOCKED||arr.length>=L.cap)};
+    const cnt=el('span',{class:'mute small'});
+    const t=el('input',{placeholder:'Song (search or type)',list:'songList','aria-label':'Song for '+L.name}),a=el('input',{placeholder:'Artist','aria-label':'Artist'});
+    t.onchange=()=>{const s=splitSong(t.value);if(s.a){t.value=s.t;a.value=s.a}};
+    const add=()=>{const s=splitSong(t.value);const title=s.t,artist=a.value.trim()||s.a;if(!title)return t.focus();
+      if(arr.some(x=>x.t.toLowerCase()===title.toLowerCase()&&x.a.toLowerCase()===artist.toLowerCase()))return;
+      arr.push({t:title,a:artist,n:''});t.value='';a.value='';redraw();queueSave('music');t.focus()};
+    const addRow=el('div',{class:'add'},t,a,el('button',{class:'btn sm',type:'button',onclick:add},'Add'));
+    [t,a].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+    box.append(el('div',{class:'listhead'},el('h3',{},L.name),cnt),ul,addRow);redraw();
+  });
+  const pl=$('#playlist');pl.value=M.playlist||'';pl.disabled=LOCKED;pl.oninput=()=>{M.playlist=pl.value;queueSave('music')};
+}
+
+/* ---------- theme ---------- */
+function theme(band){
+  if(!band)return;fetch(`themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;
+    const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
+    set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
+    if(/^data:image\/|^https:\/\//.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').style.display='block';$('#logo').alt=t.name||''}
+    const cs=(t.booking&&t.booking.contacts)||[];if(cs.length){$('#contactCard').classList.remove('hide');const box=$('#contacts');
+      cs.forEach(c=>{const p=el('p',{style:'margin:6px 0'},el('strong',{},c.name||''));if(c.phone)p.append(' · ',el('a',{href:'tel:'+String(c.phone).replace(/[^\d+]/g,''),style:'color:var(--ink)'},c.phone));if(c.email)p.append(' · ',el('a',{href:'mailto:'+c.email,style:'color:var(--ink)'},c.email));box.append(p)})}
+    if(t.sl)loadSongs(t.sl)}).catch(()=>{});
+}
+function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
+  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})))}).catch(()=>{})}
+
+/* ---------- start ---------- */
+async function start(){
+  if(DEMO)$('#demoNote').classList.remove('hide');
+  if(!DEMO&&!KEY){$('#err').textContent='This link is missing its private key. Please use the exact link we sent you.';$('#err').classList.remove('hide');return}
+  let r;try{r=await api({a:'event',k:KEY})}catch(e){r={ok:false,error:'Could not reach the planner. Check your connection and reload.'}}
+  if(!r.ok){$('#err').textContent=r.error==='not found'?'We could not find this event. Please use the exact link we sent you.':r.error;$('#err').classList.remove('hide');return}
+  EV=r.event;LOCKED=!!EV.locked;
+  const band=SAFE(P.get('b'))||SAFE(EV.band)||'booyah';theme(band);
+  $('#title').textContent=EV.couple||'Your event';document.title=(EV.couple?EV.couple+' · ':'')+'Event planner';
+  $('#sub').textContent=[fmtDate(EV.date),EV.venue,EV.start?fmtTime(EV.start)+(EV.end?' to '+fmtTime(EV.end):''):''].filter(Boolean).join(' · ');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(EV.date)){const[y,m,d]=EV.date.split('-').map(Number);const n=Math.ceil((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);$('#days').textContent=n>0?n:n===0?'Today!':'✓';$('#daysLbl').textContent=n>1?'days to go':n===1?'day to go':n===0?'':'Thanks for celebrating with us'}
+  if(EV.lockout)$('#dueLine').textContent=LOCKED?'Planning is locked for final details.':`Please finish everything by ${fmtDate(EV.lockout)}.`;
+  if(LOCKED){$('#lockNote').textContent='Your planning details are locked so we can prepare for your event. You can still look at everything. Contact us if something needs to change.';$('#lockNote').classList.remove('hide')}
+  if(/^https:\/\//.test(EV.guestLink||'')){$('#guestLink').href=EV.guestLink;$('#guestCard').classList.remove('hide')}
+  const S=EV.sections||{};
+  for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
+  STATE.form=(S.form&&S.form.data)||{};
+  const type=(EV.type||'wedding').toLowerCase()==='wedding'?'wedding':'wedding';
+  const [ftpl,ttpl,mcfg]=await Promise.all([`plan/templates/${type}-form.json`,`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())));
+  STATE.timeline=(S.timeline&&S.timeline.data)||{times:false,items:ttpl.activities.map(n=>({name:n,time:'',note:''}))};
+  STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
+  drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
+  $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
+}
+start();
+}
+</script>
+</body>
+</html>
