@@ -60,3 +60,23 @@ Every morning around 9 it sends, from the Google account that owns the script:
 a welcome with the private link to each Booked event, reminders 45, 14 and 3
 days before the lockout while anything is unfinished, and a thank-you the day
 after. Each email goes once per event (tracked in the log tab).
+
+## Planning forms
+
+`plan/form.js` draws the planning form from a JSON template and is shared by
+`plan.html` (the couple fills it in) and `plan-print.html` (the packet).
+Each event type gets its own form; `plan/templates/forms.json` says which:
+
+| Event type (admin page) | Form |
+| --- | --- |
+| Wedding | `wedding-form.json`: the couple, venue, ceremony, vendors, reception highlights, introductions, music style, other |
+| Corporate | `corporate-form.json`: organizer, venue, program (speeches, mics, A/V, awards), vendors, music |
+| Private party | `party-form.json`: birthdays, anniversaries, graduations, sweet 16s and similar |
+| School dance | `school-form.json`: prom, homecoming and other school dances |
+
+Unknown types get the wedding form. To change a question, edit the template;
+keep each field's `id` the same so answers already saved still show up. The
+field types and options (`required`, `help`, `showIf`, …) are listed at the
+top of `plan/form.js`. Required fields are not enforced: when the couple
+presses "Mark planning form complete", the page lists what's still blank and a
+second press marks it complete anyway.

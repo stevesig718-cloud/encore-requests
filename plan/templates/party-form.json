@@ -1,0 +1,65 @@
+{
+  "id": "party",
+  "title": "Party planning form",
+  "intro": "This tells us everything we need to run your party. It saves as you type. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The occasion",
+      "fields": [
+        {"id": "occasion", "label": "What are we celebrating?", "type": "select", "options": ["Birthday", "Anniversary", "Graduation", "Retirement", "Sweet 16", "Quinceañera", "Bar or bat mitzvah", "Holiday party", "Other"], "required": true},
+        {"id": "honoree", "label": "Guest(s) of honor", "type": "text", "required": true},
+        {"id": "honoreeSay", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong"},
+        {"id": "milestone", "label": "Milestone (age, years, class of…)", "type": "text"},
+        {"id": "host", "label": "Host name", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "ages", "label": "Ages of the crowd", "type": "checks", "options": ["Kids", "Teens", "20s and 30s", "40s and 50s", "60+"]},
+        {"id": "startTime", "label": "Party start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Party end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking and stairs", "type": "textarea"},
+        {"id": "theme", "label": "Theme or dress code", "type": "text"}
+      ]
+    },
+    {
+      "title": "Highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "entrance", "label": "Grand entrance", "type": "moment"},
+        {"id": "speeches", "label": "Welcome or speeches", "type": "moment", "noSong": true},
+        {"id": "dinner", "label": "Dinner music", "type": "moment", "noWho": true},
+        {"id": "specialDance", "label": "Special dance", "type": "moment"},
+        {"id": "slideshow", "label": "Slideshow or video", "type": "moment"},
+        {"id": "cake", "label": "Cake and singing", "type": "moment"},
+        {"id": "candles", "label": "Candle lighting or tributes", "type": "moment"},
+        {"id": "games", "label": "Games or contests", "type": "moment"},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres or eras you love", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine", "Anything goes"], "required": true},
+        {"id": "groupDances", "label": "Group dances you'd like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Hora", "Limbo", "None, please"]},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Caterer", "Photographer", "Photo booth"]},
+        {"id": "announcements", "label": "Announcements or shout-outs", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid?", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}
