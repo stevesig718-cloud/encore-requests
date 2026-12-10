@@ -59,7 +59,7 @@ th{color:var(--mute);font-weight:600;border-top:0}
         <div><label for="type">Type</label><select id="type"><option>Wedding</option></select></div>
         <div><label for="band">Act (theme)</label><input id="band" value="booyah"></div>
         <div><label for="lockoutDays">Lock planning this many days before</label><input id="lockoutDays" type="number" min="0" value="14"></div>
-        <div><label for="guestLink">Guest request link (optional)</label><input id="guestLink" type="url" placeholder="https://…"></div>
+        <div><label for="guestLink">Guest request link (optional)</label><input id="guestLink" type="url" placeholder="Leave blank to make one automatically"></div>
         <div><label for="staff">Staff</label><input id="staff"></div>
       </div>
       <label for="notes">Private notes (never shown to the couple)</label><textarea id="notes" rows="2"></textarea>
@@ -70,10 +70,16 @@ th{color:var(--mute);font-weight:600;border-top:0}
 {
 /* Same URL as in plan.html. */
 const API='';
+/* The live song request back end (same as index.html / stage.html), used to build each wedding's guest request link. */
+const LIVE_API='https://script.google.com/macros/s/AKfycbwYigZUYHiE4I0HTAhG52ls01Hn4buBUqiSp2q6LOLUJ1Hgef0sx3fq_rttGBCr0Jwl/exec';
 const $=s=>document.querySelector(s);
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>e.append(k));return e};
 let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
 const base=location.href.replace(/plan-admin\.html.*$/,'');
+const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function guestLinkFor(key,ev){const band=/^[a-z0-9-]+$/.test(ev.band||'')?ev.band:'booyah';let name=band;
+  try{const t=await(await fetch(`themes/${band}.json`,{cache:'no-cache'})).json();name=t.name||band}catch(e){}
+  return `${base}index.html?c=${b64({api:LIVE_API,d:name,th:band,sl:band,e:'w-'+key.slice(0,10),n:ev.couple,dt:ev.date})}`}
 async function api(body){if(!API)throw new Error('Set the API URL in plan-admin.html first (see plan/README.md).');
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,admin:ADMIN})});return r.json()}
 function fmt(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'})}
@@ -87,7 +93,7 @@ async function load(){
     const copy=el('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Copied'}catch(e){prompt('Copy this link',link)}setTimeout(()=>copy.textContent='Copy link',1500)}},'Copy link');
     rows.append(el('tr',{},el('td',{},fmt(ev.date)),el('td',{},el('strong',{},ev.couple||''),el('div',{class:'mute small'},ev.email||'')),el('td',{},ev.venue||''),
       el('td',{},pill('Form',ev.progress.form),' ',pill('Timeline',ev.progress.timeline),' ',pill('Music',ev.progress.music),ev.locked?el('div',{},el('span',{class:'pill lk'},'Locked')):el('div',{class:'mute small'},ev.lockout?'Locks '+fmt(ev.lockout):'')),
-      el('td',{},copy,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'))))});
+      el('td',{},copy,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'),' ',el('a',{class:'btn ghost sm',href:'plan-print.html?k='+encodeURIComponent(ev.key)},'Packet'))))});
 }
 async function signIn(){$('#signMsg').textContent='Checking…';try{await load();$('#signIn').classList.add('hide');$('#app').classList.remove('hide');$('#signOut').classList.remove('hide');try{sessionStorage.setItem('encore-plan-admin',ADMIN)}catch(e){}$('#signMsg').textContent=''}catch(e){$('#signMsg').textContent=e.message==='not allowed'?'That key did not work.':e.message}}
 $('#go').onclick=()=>{ADMIN=$('#adminKey').value.trim();signIn()};
@@ -97,6 +103,7 @@ $('#reload').onclick=()=>load().catch(e=>alert(e.message));
 $('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
   if(!ev.couple||!ev.date){$('#createMsg').textContent='Couple and date are required.';return}
   $('#createMsg').textContent='Creating…';try{const r=await api({a:'admin.create',event:ev});if(!r.ok)throw new Error(r.error);
+    if(!ev.guestLink){const gl=await guestLinkFor(r.key,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
     ids.forEach(i=>{if(!['type','band','lockoutDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
 if(ADMIN)signIn();
 }
