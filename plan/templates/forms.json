@@ -1,0 +1,9 @@
+{
+  "note": "Which planning form each event type gets. 'type' is what the admin page offers; 'aliases' are other spellings that map to the same form.",
+  "types": [
+    {"type": "Wedding", "form": "wedding", "aliases": ["wedding reception", "vow renewal"]},
+    {"type": "Corporate", "form": "corporate", "aliases": ["corporate event", "company party", "holiday party", "gala", "fundraiser"]},
+    {"type": "Private party", "form": "party", "aliases": ["birthday", "anniversary", "graduation", "retirement", "sweet 16", "quinceanera", "bar mitzvah", "bat mitzvah", "party"]},
+    {"type": "School dance", "form": "school", "aliases": ["prom", "homecoming", "school", "formal"]}
+  ]
+}
