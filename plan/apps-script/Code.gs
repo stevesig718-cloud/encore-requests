@@ -50,6 +50,7 @@ function handle_(p) {
   try {
     switch (p.a) {
       case 'event': return out_(getEvent_(p.k));
+      case 'timeline.view': return out_(timelineView_(p.v));
       case 'save': return out_(saveAndNotify_(p));
       case 'admin.list': admin_(p); return out_(adminList_());
       case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
@@ -116,6 +117,45 @@ function saveAndNotify_(p) {
     try { notifyComplete_(p.k, p.section); } catch (err) { /* never block the couple's save on email */ }
   }
   return r;
+}
+
+/* ---------- shareable timeline (read only) ---------- */
+
+// The couple's planner shows a view-only link for vendors: plan/timeline.html?v=VIEWKEY.
+// VIEWKEY is derived from the event key (same formula as viewKey() in plan/timeline.js),
+// so it needs no new column, cannot be turned back into the edit key, and only
+// returns the timeline plus the event basics (no email, phone or notes).
+function timelineViewKey_(key) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'timeline:' + key, Utilities.Charset.UTF_8))
+    .replace(/=+$/, '').slice(0, 24);
+}
+
+function timelineView_(v) {
+  if (!/^[A-Za-z0-9_-]{24}$/.test(v || '')) return {ok: false, error: 'not found'};
+  var events = eventRows_();
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    if (timelineViewKey_(ev.key) !== v) continue;
+    var out = {couple: ev.couple, date: ymd_(ev.date), venue: ev.venue, start: str_(ev.start), end: str_(ev.end),
+      type: ev.type, band: ev.band, sections: {}};
+    dataRows_(ev.key).forEach(function (r) {
+      if (r.section !== 'timeline' && r.section !== 'form') return;
+      var data = null;
+      try { data = JSON.parse(r.json || 'null'); } catch (err) {}
+      if (r.section === 'form') {
+        // Only the song and people for each reception moment, never contact details.
+        var moments = {};
+        Object.keys(data || {}).forEach(function (id) {
+          var m = data[id];
+          if (m && typeof m === 'object' && !Array.isArray(m) && 'on' in m) moments[id] = {on: !!m.on, who: m.who || '', song: m.song || ''};
+        });
+        data = moments;
+      }
+      out.sections[r.section] = {data: data, updated: r.updated ? new Date(r.updated).toISOString() : '', complete: r.complete === true || r.complete === 'TRUE'};
+    });
+    return {ok: true, event: out};
+  }
+  return {ok: false, error: 'not found'};
 }
 
 /* ---------- admin ---------- */
