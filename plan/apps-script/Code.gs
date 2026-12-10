@@ -57,7 +57,8 @@ function handle_(p) {
       case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
       case 'admin.update': admin_(p); return out_(adminUpdate_(p.k, p.event || {}));
       case 'admin.detail': admin_(p); return out_(getEvent_(p.k, true));
-      default: return out_({ok: false, error: 'unknown action'});
+      // Phase 2 (contracts, payments, quotes, surveys) lives in Business.gs, if added.
+      default: return out_(typeof business_ === 'function' ? business_(p) : {ok: false, error: 'unknown action'});
     }
   } catch (err) {
     return out_({ok: false, error: String(err && err.message || err)});

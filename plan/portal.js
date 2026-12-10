@@ -89,7 +89,10 @@
         d.events[id] = {couple: e.couple || 'New event', date: e.date || ymd(new Date()), venue: e.venue || '', start: e.start || '', end: e.end || '',
           type: e.type || 'Wedding', status: e.status || 'Booked', email: e.email || '', phone: e.phone || '', lockoutDays: e.lockoutDays || 14, band: CFG.BAND || 'booyah', guestLink: '', sections: {}};
         saveDb(d); return {ok: true, key: id};
-      default: return {ok: false, error: 'unknown action'};
+      default:
+        // Phase 2 pages load business-demo.js, which handles their actions in demo mode.
+        if (window.EncoreBusinessDemo) return window.EncoreBusinessDemo(b, d, saveDb, pub);
+        return {ok: false, error: 'unknown action'};
     }
   }
 

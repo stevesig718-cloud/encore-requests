@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your agreement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:20px 16px 22px;text-align:center}
+.kicker{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font:900 30px/1.1 Archivo,sans-serif;margin:6px 0 0}
+.when{color:var(--mute);margin:8px 0 0}
+.stripe{height:5px;border-radius:99px;margin:14px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:800 20px Archivo,sans-serif;margin:0 0 10px}
+.doc h3{font:800 16px Archivo,sans-serif;margin:18px 0 4px;color:var(--a2)}
+.doc h3:first-child{margin-top:0}
+.doc p{margin:0 0 10px;font-size:15px}
+.muted{color:var(--mute);font-size:14px}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:4px 0 14px;cursor:pointer}
+label.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--a4)}
+.field{display:block;margin:0 0 14px}
+.field span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);font:16px Inter,sans-serif;padding:10px 12px}
+input[type=text]:focus{outline:none;border-color:var(--a2)}
+.padbox{background:#fff;border-radius:12px;position:relative}
+.padbox canvas{display:block;width:100%;height:160px;border-radius:12px;cursor:crosshair}
+.padbox .hint{position:absolute;left:14px;bottom:10px;color:#999;font-size:13px;pointer-events:none}
+.padbox .line{position:absolute;left:14px;right:14px;bottom:34px;border-bottom:1px solid #ccc;pointer-events:none}
+.row{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font:700 15px Inter,sans-serif;text-decoration:none;color:#000;background:var(--a2);text-align:center;padding:6px 14px;border:0;cursor:pointer}
+.btn.go{background:var(--a4)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.small{min-height:34px;font-size:13px;padding:4px 12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.sigs{display:grid;gap:12px}
+.sig{border:1px solid var(--line);border-radius:14px;padding:12px}
+.sig .img{background:#fff;border-radius:10px;min-height:70px;display:grid;place-items:center;padding:6px}
+.sig img{max-width:100%;max-height:90px}
+.sig .typed{font:italic 26px/1.2 Georgia,serif;color:#111}
+.sig b{display:block;margin-top:8px}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--line)}
+.note.ok{border-color:var(--a4);color:var(--a4)}
+.note.demo{border-color:var(--a2);color:var(--a2)}
+.note.warn{border-color:var(--a3);color:var(--a3)}
+.err{color:#ff6b8a;font-size:14px;margin-top:10px;min-height:1em}
+.center{text-align:center;padding:40px 10px}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb}
+  body{background:#fff;color:#000;font-size:12pt}
+  .wrap{max-width:none;padding:0}
+  .hero,.card{border:0;padding:0;margin-top:12pt}
+  .stripe,.noprint,.note.demo{display:none!important}
+  .doc h3{color:#000;break-after:avoid}
+  .doc p{font-size:11pt}
+  .sigs{grid-template-columns:1fr 1fr}
+  .sig{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="loading" class="center muted">Loading your agreement…</div>
+
+  <div id="bad" class="center hide">
+    <h1>We couldn't find this agreement</h1>
+    <p class="muted" id="badWhy">Check that you opened the full link from your email. If it still doesn't work, reach out and we'll resend it.</p>
+  </div>
+
+  <div id="app" class="hide">
+    <header class="hero">
+      <p class="kicker">Your agreement</p>
+      <h1 id="couple"></h1>
+      <p class="when" id="when"></p>
+      <div class="stripe"></div>
+    </header>
+
+    <div id="demoNote" class="note demo hide">Demo mode: this is sample data kept only in this browser. Nothing here is a real agreement.</div>
+
+    <section id="none" class="card hide">
+      <h2>Your agreement is not ready yet</h2>
+      <p class="muted">We'll email you as soon as it's ready to sign. Questions in the meantime? Just reply to any of our emails.</p>
+      <button id="demoMake" class="btn hide" type="button">Create a sample agreement (demo)</button>
+      <div class="err" id="noneErr" role="alert"></div>
+    </section>
+
+    <div id="status" class="note hide"></div>
+
+    <article id="docCard" class="card hide">
+      <h2 id="title"></h2>
+      <div id="doc" class="doc"></div>
+    </article>
+
+    <section id="signCard" class="card noprint hide" aria-labelledby="signH">
+      <h2 id="signH">Sign your agreement</h2>
+      <p class="muted">Please read the whole agreement above first.</p>
+      <label class="chk"><input type="checkbox" id="consent"> <span>I agree to sign electronically and that my electronic signature is as binding as a handwritten one.</span></label>
+      <label class="field"><span>Your full legal name</span><input type="text" id="name" autocomplete="name" maxlength="120"></label>
+      <div class="field"><span>Draw your signature</span>
+        <div class="padbox"><div class="line"></div><span class="hint" id="padHint">Sign here with your finger or mouse</span><canvas id="pad" aria-label="Signature pad"></canvas></div>
+      </div>
+      <div class="row"><span class="muted" id="today"></span><button class="btn ghost small" type="button" id="clear">Clear</button></div>
+      <button class="btn go" type="button" id="sign" style="width:100%">Sign agreement</button>
+      <div class="err" id="err" role="alert"></div>
+    </section>
+
+    <section id="sigCard" class="card hide" aria-labelledby="sigH">
+      <h2 id="sigH">Signatures</h2>
+      <div class="sigs" id="sigs"></div>
+      <div class="btns noprint">
+        <button class="btn" type="button" id="print">Print / save as PDF</button>
+        <a class="btn go" id="payLink" href="#">Pay your deposit</a>
+      </div>
+    </section>
+
+    <p class="foot noprint"><a id="portal" href="#" style="color:var(--mute)">Back to your event planner</a></p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="business-demo.js"></script>
+<script src="contract.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EP = window.EncorePlan, EC = window.EncoreContract, esc = EP.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var id = EP.eventId(), C = null, pad = null;
+
+  function show(el, on) { $(el).classList.toggle('hide', !on); }
+  function bad(why) { show('loading', false); show('bad', true); if (why) $('badWhy').textContent = why; }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d) ? String(iso) : d.toLocaleString('en-US', {month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+  }
+  function qs() { return '?event=' + encodeURIComponent(id) + (EP.DEMO && /[?&]demo=1/.test(location.search) ? '&demo=1' : ''); }
+
+  function sigBlock(who, name, img, at) {
+    var pic = img ? '<img alt="Signature of ' + esc(name) + '" src="' + esc(img) + '">' : '<span class="typed">' + esc(name) + '</span>';
+    return '<div class="sig"><div class="muted">' + esc(who) + '</div><div class="img">' + pic + '</div>' +
+      '<b>' + esc(name) + '</b><span class="muted">Signed ' + esc(when(at)) + '</span></div>';
+  }
+
+  function draw() {
+    show('loading', false); show('app', true);
+    show('demoNote', EP.DEMO);
+    $('couple').textContent = C.couple || 'Your event';
+    $('when').textContent = EP.fmtDate(C.date);
+    $('portal').href = EP.links(id).portal;
+    $('payLink').href = 'pay.html' + qs();
+    var st = C.status;
+    show('none', st === 'none');
+    show('demoMake', st === 'none' && EP.DEMO && /^demo-/.test(id));
+    show('docCard', st !== 'none');
+    show('signCard', st === 'sent');
+    show('sigCard', st === 'client-signed' || st === 'signed');
+    var n = $('status');
+    n.className = 'note';
+    if (st === 'sent') { n.classList.add('warn'); n.textContent = 'Ready to sign. Read it through, then sign at the bottom.'; }
+    else if (st === 'client-signed') { n.classList.add('ok'); n.textContent = 'Thank you! You signed this agreement. We will countersign it shortly and email you a copy.'; }
+    else if (st === 'signed') { n.classList.add('ok'); n.textContent = 'This agreement is signed by both parties.'; }
+    show('status', st !== 'none');
+    if (st === 'none') return;
+    $('title').textContent = C.title || 'Performance Agreement';
+    document.title = C.title || 'Your agreement';
+    $('doc').innerHTML = EC.toHtml(C.text);
+    if (st === 'sent') {
+      $('today').textContent = 'Date: ' + new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'});
+      if (!pad) {
+        pad = EC.sigPad($('pad'));
+        $('pad').addEventListener('pointerdown', function () { show('padHint', false); });
+      }
+    } else {
+      var h = sigBlock('Client', C.clientName, C.clientSig, C.clientSignedAt);
+      h += C.djSignedAt ? sigBlock('Performer', C.djName, C.djSig, C.djSignedAt)
+        : '<div class="sig"><div class="muted">Performer</div><p class="muted">Waiting for countersignature.</p></div>';
+      $('sigs').innerHTML = h;
+    }
+  }
+
+  function load() {
+    return EP.api({a: 'contract', k: id}).then(function (r) {
+      if (!r || !r.ok) return bad(r && r.error === 'network' ? 'We could not reach the server. Check your connection and try again.' : '');
+      C = r; draw();
+    });
+  }
+
+  $('clear').addEventListener('click', function () { if (pad) pad.clear(); show('padHint', true); });
+  $('print').addEventListener('click', function () { window.print(); });
+
+  $('sign').addEventListener('click', function () {
+    var err = $('err'); err.textContent = '';
+    var name = $('name').value.trim();
+    if (!$('consent').checked) { err.textContent = 'Please check the box to agree to sign electronically.'; return; }
+    if (name.length < 2) { err.textContent = 'Please type your full legal name.'; $('name').focus(); return; }
+    if (!pad || pad.isEmpty()) { err.textContent = 'Please draw your signature in the white box.'; return; }
+    var sig = pad.toDataURL();
+    if (!sig) { err.textContent = 'Your signature is too small. Please draw it a little larger.'; return; }
+    var b = $('sign'); b.disabled = true; b.textContent = 'Signing…';
+    EP.api({a: 'contract.sign', k: id, hash: C.hash, name: name, sig: sig, consent: true, agent: navigator.userAgent}).then(function (r) {
+      if (r && r.ok) return load().then(function () { window.scrollTo(0, 0); });
+      err.textContent = r && r.error === 'network' ? 'We could not reach the server. Please try again.' : 'Could not sign: ' + ((r && r.error) || 'unknown error');
+    }).finally(function () { b.disabled = false; b.textContent = 'Sign agreement'; });
+  });
+
+  $('demoMake').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    Promise.all([EC.loadTemplate(), EP.api({a: 'money', k: id})]).then(function (x) {
+      var m = x[1] || {}, ev = C || {};
+      var r = EC.render(x[0], {couple: m.couple || ev.couple, date: m.date || ev.date, venue: m.venue, type: m.type, package: m.package,
+        total: m.total, deposit: m.deposit, depositDue: m.depositDue, balanceDue: m.balanceDue});
+      return EP.api({a: 'admin.contract.send', k: id, title: r.title, text: r.text});
+    }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || 'failed');
+      return load();
+    }).catch(function (e) { $('noneErr').textContent = 'Demo agreement failed: ' + e.message; }).finally(function () { b.disabled = false; });
+  });
+
+  if (!id) return bad();
+  load().then(function () { if (C) EP.theme(C.band); });
+})();
+</script>
+</body>
+</html>
