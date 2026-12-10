@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Event packet · Encore Plan</title>
+<style>
+:root{--ink:#111;--mute:#666;--line:#d6d6dc;--soft:#f4f4f7;--accent:#c2187a}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e9ee;color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{max-width:8.5in;margin:0 auto;padding:14px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar h1{font-size:18px;margin:0;flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.msg{max-width:8.5in;margin:40px auto;background:#fff;padding:24px;border-radius:8px}
+.page{width:8.5in;min-height:11in;margin:0 auto 16px;background:#fff;padding:.5in .55in;box-shadow:0 4px 20px #0002}
+.head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.head h2{font-size:24px;margin:0;line-height:1.1}
+.head .sub{color:var(--mute);font-size:13px;margin-top:4px}
+.head .tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);text-align:right}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px;color:var(--accent);break-after:avoid}
+table{width:100%;border-collapse:collapse;break-inside:auto}
+tr{break-inside:avoid}
+th,td{text-align:left;vertical-align:top;padding:5px 6px;border-bottom:1px solid var(--line)}
+th{width:34%;font-weight:600;color:#333}
+.kv th{background:var(--soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.fact{background:var(--soft);border-radius:6px;padding:8px}
+.fact b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600}
+.fact span{font-size:15px;font-weight:700}
+.empty{color:#aaa}
+.note{color:var(--mute);font-size:12px}
+.status{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#fde8e8;color:#9b1c1c}
+.status.ok{background:#e3f6e8;color:#1d6b35}.status.mid{background:#fff4d6;color:#8a5a00}
+.tl td.t{width:78px;font-weight:700;white-space:nowrap}
+.tl td.c{width:26px}.box{display:inline-block;width:14px;height:14px;border:1.5px solid #555;border-radius:3px}
+.tl td.n{font-weight:600}
+.moments td.s{font-weight:600}
+.cols{columns:2;column-gap:22px}
+.list{break-inside:avoid;margin-bottom:12px}
+.list h4{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+.list ol{margin:0;padding-left:20px}.list li{padding:1px 0}
+.list.dnp h4{color:#9b1c1c;border-color:#9b1c1c}
+.qrbox{display:flex;gap:14px;align-items:center}.qrbox svg{width:1.3in;height:1.3in}
+.foot{margin-top:18px;color:var(--mute);font-size:10px;text-align:center}
+.demo{background:#fff4d6;color:#8a5a00;padding:6px 10px;border-radius:6px;font-size:12px;margin-bottom:10px}
+@page{size:letter;margin:0}
+@media print{
+  body{background:#fff}.bar,.noprint{display:none!important}
+  .page{box-shadow:none;margin:0;width:auto;min-height:0;page-break-after:always}
+  .page:last-child{page-break-after:auto}
+}
+@media (max-width:8.6in){.page{width:100%;padding:18px}.facts{grid-template-columns:1fr 1fr}.grid2,.cols{display:block;columns:1}}
+</style>
+</head>
+<body>
+<div class="bar noprint">
+  <h1>Event packet</h1>
+  <button class="btn ghost" type="button" id="reload">Refresh</button>
+  <button class="btn" type="button" onclick="window.print()">Print or save PDF</button>
+</div>
+<div id="msg" class="msg noprint" hidden></div>
+<main id="out"></main>
+
+<!-- Optional: plan/config.js may set window.ENCORE_PLAN_API (the Apps Script /exec URL). -->
+<script src="config.js" onerror="void 0"></script>
+<!-- Optional: QR code generator for the guest request link, if present. -->
+<script src="vendor/qrcode.js" onerror="void 0"></script>
+<script>
+/*
+ * Encore Plan printable event packet (replaces DJ Intelligence's Event
+ * Information Packet). One packet per event, for the DJ on the night:
+ *   page 1  cover: who, when, where, contacts, vendors, planning status, notes
+ *   page 2  run of show: timeline with check boxes, key moments and songs,
+ *           bridal party introductions
+ *   page 3  music: every list (must play, do not play, cocktail...), guest QR
+ *   page 4  everything else the couple wrote in the planning form
+ *
+ * Open: plan/packet.html?event=EVENT_KEY   (or ?k=EVENT_KEY)
+ * Demo: plan/packet.html?demo=1            (sample wedding, no back end)
+ *
+ * Data comes from the Plan back end (Apps Script). It holds client details, so
+ * the full packet uses the admin key: it is read from this browser's saved
+ * admin key (set on the admin page) or ?admin=..., and falls back to the
+ * couple-level view (no private notes) without it. Nothing is stored here.
+ */
+const Q=new URLSearchParams(location.search);
+const KEY=Q.get('event')||Q.get('k')||'';
+const DEMO=Q.has('demo')||(!KEY);
+const API=window.ENCORE_PLAN_API||'';
+const ADMIN=Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'';
+
+const $=s=>document.querySelector(s);
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v===false||v==null)continue;if(k==='class')e.className=v;else e.setAttribute(k,v)}
+  kids.flat().forEach(k=>{if(k==null||k===false||k==='')return;e.append(k instanceof Node?k:document.createTextNode(String(k)))});return e}
+const blank=()=>el('span',{class:'empty'},'—');
+function fmtDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');if(!m)return s||'';return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function fmtTime(t){const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return t||'';return new Date(2000,0,1,+m[1],+m[2]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function daysTo(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+function human(id){return String(id).replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase())}
+function msg(html){const m=$('#msg');m.hidden=false;m.innerHTML=html}
+
+const DEFAULT_LISTS=[{id:'must',name:'Must play'},{id:'maybe',name:'Play if possible'},{id:'dnp',name:'Do not play'},{id:'ceremony',name:'Ceremony'},{id:'cocktail',name:'Cocktail hour'},{id:'dinner',name:'Dinner'}];
+
+async function getJSON(url){try{const r=await fetch(url,{cache:'no-cache'});return r.ok?await r.json():null}catch(e){return null}}
+async function post(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
+
+async function load(){
+  if(DEMO)return {event:SAMPLE,demo:true};
+  if(!API)throw new Error('The planner back end is not connected yet. Add its URL in plan/config.js (see plan/reminders/README.md), or open <a href="?demo=1">the demo packet</a>.');
+  let r=null;
+  if(ADMIN){try{r=await post({a:'admin.detail',k:KEY,admin:ADMIN})}catch(e){}}
+  if(!r||!r.ok){try{r=await post({a:'event',k:KEY})}catch(e){throw new Error('Could not reach the planner back end.')}}
+  if(!r||!r.ok)throw new Error(r&&r.error==='not found'?'No event matches this link.':'Could not load this event ('+((r&&r.error)||'unknown error')+').');
+  return {event:r.event,limited:!ADMIN};
+}
+
+/* ---------- normalizers (accept a few shapes so the packet keeps working as the planner pages evolve) ---------- */
+function sec(ev,name){const S=ev.sections||{};const s=S[name]||{};return {data:s.data!==undefined?s.data:(ev[name]||null),complete:!!s.complete,updated:s.updated||'',started:s.data!=null||ev[name]!=null}}
+function timelineItems(d){if(!d)return[];const arr=Array.isArray(d)?d:(d.items||d.activities||[]);
+  return arr.map(x=>typeof x==='string'?{name:x}:{name:x.name||x.activity||x.title||'',time:x.time||x.start||'',note:x.note||x.notes||x.who||''}).filter(x=>x.name||x.time)}
+function songOf(s){if(typeof s==='string'){const p=s.split(/\s+[—–-]\s+/);return{t:p[0],a:p.slice(1).join(' - '),n:''}}return{t:s.t||s.title||s.song||'',a:s.a||s.artist||'',n:s.n||s.note||s.dedication||''}}
+function musicLists(d){if(!d)return{};const L=d.lists||d;const out={};for(const[k,v]of Object.entries(L)){if(Array.isArray(v))out[k]=v.map(songOf).filter(s=>s.t)}return out}
+function isMoment(v){return v&&typeof v==='object'&&!Array.isArray(v)&&('on' in v||'song' in v)}
+
+/* ---------- render ---------- */
+function statusPill(s){if(s.complete)return el('span',{class:'status ok'},'Complete');if(s.started)return el('span',{class:'status mid'},'In progress');return el('span',{class:'status'},'Not started')}
+function head(ev,tag){return el('div',{class:'head'},el('div',{},el('h2',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue].filter(Boolean).join(' · '))),el('div',{class:'tag'},tag))}
+function fieldVal(f,v){
+  if(v==null||v===''||(Array.isArray(v)&&!v.length))return blank();
+  if(isMoment(v)){if(v.on===false)return el('span',{class:'empty'},'Not included');const parts=[v.song&&el('div',{},el('b',{},'Song: '),v.song),v.who&&el('div',{},el('b',{},'Who: '),v.who),v.note&&el('div',{class:'note'},v.note)].filter(Boolean);return el('div',{},parts.length?parts:'Yes')}
+  if(Array.isArray(v)){if(Array.isArray(v[0])){const rows=v.filter(p=>p&&(p[0]||p[1]));return rows.length?el('ol',{style:'margin:0;padding-left:18px'},rows.map(p=>el('li',{},p[0]||'?',p[1]?' with '+p[1]:''))):blank()}
+    return v.map(x=>typeof x==='object'?Object.values(x).filter(Boolean).join(' / '):x).join(', ')}
+  if(typeof v==='object')return Object.entries(v).filter(([,x])=>x).map(([k,x])=>human(k)+': '+x).join(' · ')||blank();
+  if(f&&f.type==='time')return fmtTime(v);
+  if(v===true)return 'Yes';if(v===false)return 'No';
+  return String(v);
+}
+
+function render(ev,formTpl,listCfg,flags){
+  const out=$('#out');out.innerHTML='';
+  document.title=(ev.couple||'Event')+' · Event packet';
+  const F=sec(ev,'form'),T=sec(ev,'timeline'),M=sec(ev,'music');
+  const form=(F.data&&typeof F.data==='object'&&!Array.isArray(F.data))?F.data:{};
+  const fields=[];(formTpl&&formTpl.sections||[]).forEach(s=>(s.fields||[]).forEach(f=>fields.push(Object.assign({section:s.title},f))));
+  const byId=Object.fromEntries(fields.map(f=>[f.id,f]));
+  const pick=(...ids)=>{for(const id of ids){if(form[id]!=null&&form[id]!=='')return form[id]}return ''};
+  const used=new Set();const take=(...ids)=>{ids.forEach(i=>used.add(i));return pick(...ids)};
+
+  /* page 1: cover */
+  const p1=el('section',{class:'page'});
+  if(flags.demo)p1.append(el('div',{class:'demo noprint'},'Demo packet with a made-up wedding. Open with ?event=KEY for a real one.'));
+  if(flags.limited)p1.append(el('div',{class:'demo noprint'},'Couple view: private notes and client contact details need your admin key (enter it on the admin page in this browser).'));
+  p1.append(head(ev,'Event packet'));
+  const d=daysTo(ev.date);
+  const guests=take('guests','guestCount');
+  p1.append(el('div',{class:'facts'},
+    el('div',{class:'fact'},el('b',{},'Date'),el('span',{},fmtDate(ev.date).replace(/, \d{4}$/,'')||'—')),
+    el('div',{class:'fact'},el('b',{},'Hours'),el('span',{},ev.start?fmtTime(ev.start)+(ev.end?' – '+fmtTime(ev.end):''):(take('receptionStart')?fmtTime(take('receptionStart'))+' – '+fmtTime(take('receptionEnd')):'—'))),
+    el('div',{class:'fact'},el('b',{},'Guests'),el('span',{},guests||'—')),
+    el('div',{class:'fact'},el('b',{},d==null?'Type':d>=0?'Days to go':'Days ago'),el('span',{},d==null?(ev.type||'—'):String(Math.abs(d))))));
+  const kv=(rows)=>{const t=el('table',{class:'kv'});rows.filter(r=>r[1]!==undefined).forEach(([k,v])=>t.append(el('tr',{},el('th',{},k),el('td',{},v instanceof Node?v:(v?String(v):blank())))));return t};
+  p1.append(el('div',{class:'grid2'},
+    el('div',{},el('h3',{},'Where and when'),kv([
+      ['Venue',ev.venue||take('receptionVenue')],['Room',take('room')],['Ceremony',take('ceremonyVenue')],['Indoor / outdoor',take('setting','indoorOutdoor')],
+      ['Guests arrive',fmtTime(take('guestArrival'))],['Bridal party arrives',fmtTime(take('partyArrival'))],['Load-in notes',take('loadIn','elevator','floor')]])),
+    el('div',{},el('h3',{},'People'),kv([
+      ['Couple',[take('couple1'),take('couple2')].filter(Boolean).join(' & ')||ev.couple],
+      ['Client phone',ev.phone||take('phone')],['Client email',ev.email||take('email')],
+      ['Venue contact',take('venueContact')],['Planner',take('planner','coordinator')],['Photographer',take('photographer')],['Videographer',take('videographer')],
+      ['Staff',ev.staff],['Attire',take('attire','djAttire')]]))));
+  p1.append(el('h3',{},'Planning status'),kv([['Planning form',statusPill(F)],['Timeline',statusPill(T)],['Music lists',statusPill(M)],['Planning locked',ev.lockout?fmtDate(ev.lockout):undefined]]));
+  const formNotes=take('notes','otherInfo','specialRequests');
+  if(ev.notes||formNotes)p1.append(el('h3',{},'Notes'),el('div',{style:'white-space:pre-wrap'},[ev.notes,formNotes].filter(Boolean).join('\n\n')));
+  out.append(p1);
+
+  /* page 2: run of show */
+  const p2=el('section',{class:'page'});p2.append(head(ev,'Run of show'));
+  const items=timelineItems(T.data);
+  p2.append(el('h3',{},'Timeline'));
+  if(items.length){const t=el('table',{class:'tl'});items.forEach((it,i)=>t.append(el('tr',{},el('td',{class:'c'},el('span',{class:'box'})),el('td',{class:'t'},it.time?fmtTime(it.time):String(i+1)+'.'),el('td',{class:'n'},it.name,it.note?el('div',{class:'note'},it.note):''))));p2.append(t)}
+  else p2.append(el('p',{class:'empty'},'The couple has not started their timeline.'));
+  // key moments: every "moment" field (song + who) from the form
+  const moments=Object.keys(form).filter(k=>isMoment(form[k])&&form[k].on!==false);
+  if(moments.length){const t=el('table',{class:'moments'});t.append(el('tr',{},el('th',{},'Moment'),el('th',{},'Song'),el('th',{},'Who / notes')));
+    moments.forEach(k=>{const v=form[k];used.add(k);t.append(el('tr',{},el('td',{class:'s'},(byId[k]&&byId[k].label)||human(k)),el('td',{},v.song||blank()),el('td',{},[v.who,v.note].filter(Boolean).join(' · ')||blank())))});
+    p2.append(el('h3',{},'Key moments and songs'),t)}
+  // introductions: any pairs field
+  Object.keys(form).filter(k=>Array.isArray(form[k])&&Array.isArray(form[k][0])).forEach(k=>{used.add(k);const rows=form[k].filter(p=>p&&(p[0]||p[1]));if(!rows.length)return;
+    p2.append(el('h3',{},(byId[k]&&byId[k].label)||human(k)),el('ol',{style:'margin:0;padding-left:20px;columns:2'},rows.map(p=>el('li',{},p[0]||'?',p[1]?' with '+p[1]:''))))});
+  out.append(p2);
+
+  /* page 3: music */
+  const p3=el('section',{class:'page'});p3.append(head(ev,'Music'));
+  const L=musicLists(M.data);const cfg=(listCfg&&listCfg.lists)||DEFAULT_LISTS;
+  const ids=[...cfg.map(c=>c.id),...Object.keys(L).filter(k=>!cfg.some(c=>c.id===k))];
+  const cols=el('div',{class:'cols'});let any=false;
+  ids.forEach(id=>{const c=cfg.find(x=>x.id===id)||{id,name:human(id)};const arr=L[id]||[];if(arr.length)any=true;
+    cols.append(el('div',{class:'list'+(id==='dnp'?' dnp':'')},el('h4',{},el('span',{},c.name),el('span',{},String(arr.length))),
+      arr.length?el('ol',{},arr.map(s=>el('li',{},el('b',{},s.t),s.a?' – '+s.a:'',s.n?el('div',{class:'note'},s.n):''))):el('div',{class:'empty'},'None')))});
+  if(!any)p3.append(el('p',{class:'empty'},'The couple has not added any songs yet.'));
+  p3.append(cols);
+  const pl=M.data&&(M.data.playlist||M.data.spotify);if(pl)p3.append(el('h3',{},'Playlist link'),el('div',{style:'word-break:break-all'},pl));
+  if(/^https:\/\//.test(ev.guestLink||'')){const box=el('div',{class:'qrbox'});
+    if(window.qrcode){const q=qrcode(0,'M');q.addData(ev.guestLink);q.make();const h=el('div');h.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});box.append(h)}
+    box.append(el('div',{},el('b',{},'Guest song requests'),el('div',{style:'word-break:break-all;color:#555'},ev.guestLink)));p3.append(el('h3',{},'Guest request link'),box)}
+  out.append(p3);
+
+  /* page 4: the rest of the form */
+  const rest=fields.length?fields.filter(f=>!used.has(f.id)&&form[f.id]!=null&&form[f.id]!==''):Object.keys(form).filter(k=>!used.has(k)).map(k=>({id:k,label:human(k),section:'Planning form'}));
+  if(rest.length){const p4=el('section',{class:'page'});p4.append(head(ev,'Planning form'));
+    let cur=null,t=null;rest.forEach(f=>{if(f.section!==cur){cur=f.section;p4.append(el('h3',{},cur||'Other'));t=el('table',{class:'kv'});p4.append(t)}
+      t.append(el('tr',{},el('th',{},f.label||human(f.id)),el('td',{},fieldVal(f,form[f.id]))))});
+    out.append(p4)}
+  const pages=out.querySelectorAll('.page');pages.forEach((p,i)=>p.append(el('div',{class:'foot'},`${ev.couple||'Event'} · ${fmtDate(ev.date)} · page ${i+1} of ${pages.length} · printed ${new Date().toLocaleDateString()}`)));
+}
+
+async function start(){
+  $('#msg').hidden=true;
+  let r;try{r=await load()}catch(e){return msg(e.message)}
+  const [formTpl,listCfg]=await Promise.all([getJSON('templates/wedding-form.json'),getJSON('templates/music-lists.json')]);
+  render(r.event,formTpl,listCfg,{demo:r.demo,limited:r.limited});
+}
+$('#reload').onclick=start;
+
+/* Made-up wedding for ?demo=1. Not a real client. */
+const SAMPLE={couple:'Jordan Rivera & Sam Patel',date:new Date(Date.now()+40*864e5).toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',status:'Booked',
+  email:'couple@example.com',phone:'(555) 010-0199',staff:'Steve (DJ/MC)',notes:'Power on the stage left wall. Venue wants music off by 10:55.',lockout:'',guestLink:'https://stevesig718-cloud.github.io/encore-requests/?b=booyah',
+  sections:{
+    form:{complete:true,data:{couple1:'Jordan Rivera',couple2:'Sam Patel',guests:140,room:'Main barn',venueContact:'Dana (venue) 555-0142',planner:'Kim, Bloom Events 555-0170',photographer:'Lens & Light 555-0111',setting:'Indoor',guestArrival:'16:30',partyArrival:'17:45',
+      firstDance:{on:true,song:'Perfect – Ed Sheeran',who:'Jordan & Sam',note:'Fade at 2:30'},parentDance1:{on:true,song:'My Girl – The Temptations',who:'Sam & dad (Raj)'},cakeCutting:{on:true,song:'Sugar – Maroon 5'},bouquet:{on:false},lastDance:{on:true,song:'Don\'t Stop Believin\' – Journey'},
+      intros:[['Raj & Priya Patel (parents)',''],['Maria Rivera (mother)','Luis Rivera'],['Ella (flower girl)','Max (ring bearer)'],['Avery Chen','Chris Diaz'],['Taylor Brooks','Morgan Lee'],['Jess Kim (maid of honor)','Drew Hall (best man)']],
+      toastGivers:'Drew Hall, then Jess Kim',dietary:'Vendor meals at 7:15',otherInfo:'Surprise sparkler send-off, keep it quiet!'}},
+    timeline:{complete:false,data:{times:true,items:[{time:'17:00',name:'Ceremony'},{time:'17:30',name:'Cocktail hour',note:'Acoustic covers'},{time:'18:30',name:'Bridal party introductions'},{time:'18:40',name:'First dance'},{time:'18:45',name:'Welcome and blessing',note:'Uncle Raj'},{time:'18:50',name:'Dinner served'},{time:'19:30',name:'Toasts',note:'Drew, then Jess'},{time:'19:45',name:'Parent dances'},{time:'19:55',name:'Open dancing'},{time:'21:00',name:'Cake cutting'},{time:'22:50',name:'Last dance'},{time:'23:00',name:'Sparkler exit'}]}},
+    music:{complete:false,data:{playlist:'https://open.spotify.com/playlist/example',lists:{must:[{t:'September',a:'Earth, Wind & Fire'},{t:'Mr. Brightside',a:'The Killers'},{t:'Tum Hi Ho',a:'Arijit Singh',n:'For the Patel family'}],dnp:[{t:'Chicken Dance',a:''},{t:'Macarena',a:'Los Del Rio'}],cocktail:[{t:'Fly Me to the Moon',a:'Frank Sinatra'}],dinner:[{t:'At Last',a:'Etta James'}],ceremony:[{t:'Canon in D',a:'Pachelbel',n:'Processional'}]}}}}};
+
+start();
+</script>
+</body>
+</html>

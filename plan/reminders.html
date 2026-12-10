@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Client reminder emails · Encore Plan</title>
+<style>
+:root{--ink:#16161a;--mute:#6b6b76;--line:#e0e0e6;--soft:#f6f6f9;--accent:#c2187a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 16px}
+.off{background:#fff4d6;color:#7a4f00;border-radius:10px;padding:12px 14px;margin-bottom:18px}
+.tl{display:flex;gap:0;overflow-x:auto;padding:10px 0 18px;margin-bottom:8px}
+.stop{flex:1;min-width:110px;text-align:center;position:relative;padding-top:26px;font-size:13px}
+.stop:before{content:"";position:absolute;top:9px;left:0;right:0;height:3px;background:var(--line)}
+.stop:after{content:"";position:absolute;top:3px;left:50%;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:var(--accent)}
+.stop.ev:after{background:var(--ink)}
+.stop b{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 2px}
+.meta{color:var(--mute);font-size:13px;margin-bottom:10px}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:#eee;margin-right:6px}
+.subj{font-weight:600;margin-bottom:6px}
+.mail{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:12px;font-size:14px;word-break:break-word}
+.mail a{color:var(--accent)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+code{background:#eee;padding:1px 5px;border-radius:4px;font-size:13px}
+label{font-size:13px;color:var(--mute)}input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;min-height:40px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.row div{display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<main>
+  <h1>Client reminder emails</h1>
+  <p class="lead">What couples get from Encore Plan, and when. These replace DJ Intelligence's automated emails. Preview only: this page sends nothing.</p>
+  <div class="off"><b>Everything is off.</b> No email goes to a client until you (1) tick the template's box in the <i>Plan Email Templates</i> tab, (2) run <code>installReminderTrigger</code> and (3) set <code>REMINDERS_ON</code> to <code>yes</code>. Until step 3, runs only write to the <i>Plan Reminder Log</i> tab. Setup steps: <a href="reminders/README.md">plan/reminders/README.md</a>.</div>
+  <div class="row">
+    <div><label for="couple">Sample couple</label><input id="couple" value="Jordan Rivera & Sam Patel"></div>
+    <div><label for="date">Sample wedding date</label><input id="date" type="date"></div>
+    <div><label for="venue">Venue</label><input id="venue" value="The Barn at Oak Hill"></div>
+  </div>
+  <div class="tl" id="tl"></div>
+  <div id="cards"></div>
+</main>
+<script>
+/* Reads the default templates straight out of apps-script/Reminders.gs, so this preview always matches the code. */
+const $=s=>document.querySelector(s);
+function el(t,a,...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))x==='class'?e.className=v:e.setAttribute(x,v);k.flat().forEach(c=>c!=null&&c!==''&&e.append(c instanceof Node?c:document.createTextNode(String(c))));return e}
+const NAMES={form:'planning form',timeline:'timeline',music:'music lists'};
+let T=[];
+function first(c){const p=String(c).split(/\s*(?:&|\band\b|\+|\/)\s*/i).filter(Boolean);return p.length?p.map(x=>x.trim().split(/\s+/)[0]).join(' & '):'there'}
+function fmt(d,o){return d.toLocaleDateString([],o)}
+function draw(){
+  const date=new Date($('#date').value+'T12:00:00');const base=location.href.replace(/plan\/reminders\.html.*$/,'');
+  const tok=(t)=>{const days=t.when==='before'?t.days:40;const lock=new Date(date-14*864e5);return{
+    couple:$('#couple').value,firstNames:first($('#couple').value),eventDate:fmt(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}),venue:$('#venue').value||'your venue',startTime:'5:00 PM',
+    daysLeft:String(days),lockoutDate:fmt(lock,{weekday:'long',month:'long',day:'numeric'}),openItems:(t.onlyIfOpen.length?t.onlyIfOpen:['timeline','music']).map(s=>NAMES[s]).join(', '),
+    portalLink:base+'plan/portal.html?event=SAMPLE',formLink:base+'plan/forms.html?event=SAMPLE',timelineLink:base+'plan/timeline.html?event=SAMPLE',musicLink:base+'plan/music.html?event=SAMPLE',
+    guestLink:base+'?b=booyah',djName:'Steve, Booyah!',djPhone:'(your phone)',fromName:'Booyah!',reviewLink:'(your review link)'}};
+  const fill=(s,k)=>s.replace(/\{\{\s*(\w+)\s*\}\}/g,(m,x)=>x in k?k[x]:m);
+  const when=t=>t.when==='booked'?'When the event is marked Booked':t.when==='before'?`${t.days} days before the wedding`:`${t.days} day${t.days==1?'':'s'} after the wedding`;
+  const sendOn=t=>t.when==='before'?fmt(new Date(date-t.days*864e5),{month:'short',day:'numeric'}):t.when==='after'?fmt(new Date(+date+t.days*864e5),{month:'short',day:'numeric'}):'On booking';
+  const tl=$('#tl');tl.innerHTML='';
+  const order=[...T].sort((a,b)=>(a.when==='booked'?-1e4:a.when==='before'?-a.days:1e3+a.days)-(b.when==='booked'?-1e4:b.when==='before'?-b.days:1e3+b.days));
+  let evShown=false;
+  order.forEach(t=>{if(t.when==='after'&&!evShown){tl.append(el('div',{class:'stop ev'},el('b',{},'Wedding'),fmt(date,{month:'short',day:'numeric'})));evShown=true}
+    tl.append(el('div',{class:'stop'},el('b',{},t.name),sendOn(t)))});
+  if(!evShown)tl.append(el('div',{class:'stop ev'},el('b',{},'Wedding'),fmt(date,{month:'short',day:'numeric'})));
+  const cards=$('#cards');cards.innerHTML='';
+  order.forEach(t=>{const k=tok(t);const body=el('div',{class:'mail'});
+    fill(t.body,k).split(/(https?:\/\/\S+)/).forEach((p,i)=>body.append(i%2?el('a',{href:p,target:'_blank',rel:'noopener'},p):p));
+    cards.append(el('div',{class:'card'},el('h2',{},t.name),
+      el('div',{class:'meta'},el('span',{class:'pill'},when(t)),el('span',{class:'pill'},t.onlyIfOpen.length?'Only if '+t.onlyIfOpen.map(s=>NAMES[s]).join(' or ')+' not finished':'Always'),el('span',{class:'pill'},t.on?'On':'Off by default')),
+      el('div',{class:'subj'},'Subject: '+fill(t.subject,k)),body,
+      el('details',{},el('summary',{},'Template with tokens (id '+t.id+')'),el('div',{class:'mail',style:'margin-top:6px'},t.subject+'\n\n'+t.body))))});
+}
+(async()=>{
+  const d=new Date(Date.now()+120*864e5);$('#date').value=d.toISOString().slice(0,10);
+  try{const src=await (await fetch('apps-script/Reminders.gs',{cache:'no-cache'})).text();
+    T=JSON.parse(src.split('/*TEMPLATES-START*/')[1].split('/*TEMPLATES-END*/')[0].replace(/^\s*var REMINDER_DEFAULTS\s*=\s*/,''));}
+  catch(e){$('#cards').textContent='Could not read the templates from apps-script/Reminders.gs.';return}
+  ['couple','date','venue'].forEach(id=>$('#'+id).oninput=draw);draw();
+})();
+</script>
+</body>
+</html>
