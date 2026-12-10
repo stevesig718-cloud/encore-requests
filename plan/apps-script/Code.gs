@@ -121,7 +121,7 @@ function saveAndNotify_(p) {
 
 /* ---------- shareable timeline (read only) ---------- */
 
-// The couple's planner shows a view-only link for vendors: plan-timeline.html?v=VIEWKEY.
+// The couple's planner shows a view-only link for vendors: plan/timeline.html?v=VIEWKEY.
 // VIEWKEY is derived from the event key (same formula as viewKey() in plan/timeline.js),
 // so it needs no new column, cannot be turned back into the edit key, and only
 // returns the timeline plus the event basics (no email, phone or notes).

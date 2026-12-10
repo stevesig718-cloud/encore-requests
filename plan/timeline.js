@@ -2,7 +2,7 @@
  * Encore Plan: event timeline (run of show).
  *
  * One file shared by the couple's planner (plan.html, editor), the shareable
- * timeline page (plan-timeline.html, read only) and the event packet
+ * timeline page (plan/timeline.html: editor, printable view and vendor link) and the event packet
  * (plan-print.html). It holds no client data; everything comes from the back end.
  *
  * Saved timeline data (section "timeline" in the Plan Data tab):

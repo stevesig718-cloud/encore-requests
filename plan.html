@@ -194,7 +194,7 @@ function drawTimeline(){if(!STATE.timeline)return;if(!TLED)TLED=EncoreTimeline.e
 $('[data-t="timeline"]').addEventListener('click',()=>drawTimeline());
 async function drawTimelineShare(){
   const v=DEMO?'':await EncoreTimeline.viewKey(KEY).catch(()=>'');
-  const url=new URL(DEMO?'plan-timeline.html?demo=1':v?'plan-timeline.html?v='+v:'plan-timeline.html?k='+KEY,location.href).href;
+  const url=new URL(DEMO?'plan/timeline.html?demo=1&view=1':v?'plan/timeline.html?v='+v:'plan/timeline.html?event='+KEY+'&view=1',location.href).href;
   $('#tlLink').value=url;$('#tlOpen').href=url;
   $('#tlCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){$('#tlLink').select();document.execCommand('copy')}$('#tlCopied').textContent='Copied'};
 }

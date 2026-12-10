@@ -10,6 +10,8 @@ reception timeline and the couple's music lists.
 | `plan.html?demo=1` | Try it without a back end; answers are kept only in your browser |
 | `plan-admin.html` | Steve's page: create events, copy each couple's link, see progress. A guest request link is made for each new event automatically. |
 | `plan-print.html?k=KEY` | Printable event packet (cover sheet, timeline, form answers, music, guest QR). Open it from the admin page. |
+| `plan/timeline.html?event=KEY` | The couple's timeline on its own page (also the Timeline tab in `plan.html`). Add `&view=1` for the printable version. |
+| `plan/timeline.html?v=VIEWKEY` | View-only timeline for the photographer, planner or venue. The couple copies this link from their Timeline tab; it has no edit access and no contact details. |
 | `plan/templates/*.json` | The planning form, default timeline and music lists. Edit these to change the questions. |
 | `plan/apps-script/Code.gs` | The back end, a separate Google Apps Script web app |
 

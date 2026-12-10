@@ -19,7 +19,7 @@
     "Grand exit"
   ],
   "items": [
-    {"name": "Ceremony", "dur": 30},
+    {"name": "Ceremony", "dur": 30, "form": "processional"},
     {"name": "Cocktail hour", "dur": 60, "form": "cocktailMusic"},
     {"name": "Guests seated", "dur": 15},
     {"name": "Bridal party introductions", "dur": 10, "form": "introductions"},
