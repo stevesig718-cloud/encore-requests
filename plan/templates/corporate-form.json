@@ -1,0 +1,67 @@
+{
+  "id": "corporate",
+  "title": "Event planning form",
+  "intro": "This tells us everything we need to run your event. It saves as you type. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "Organizer",
+      "fields": [
+        {"id": "company", "label": "Company or organization", "type": "text", "required": true},
+        {"id": "eventName", "label": "Name of the event", "type": "text", "placeholder": "For example: 2027 Holiday Party"},
+        {"id": "organizer", "label": "Your name and title", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact (if not you)", "type": "text", "help": "Name and phone of who we call on the day."},
+        {"id": "billing", "label": "Invoice or PO details", "type": "textarea", "help": "PO number, accounts payable email, or anything your finance team needs."}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room name", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text", "required": true},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "startTime", "label": "Event start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Event end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "loadIn", "label": "Load-in, parking and setup time", "type": "textarea"},
+        {"id": "security", "label": "Badges, security check-in or insurance certificate needed?", "type": "textarea"},
+        {"id": "attire", "label": "What should we wear?", "type": "select", "options": ["Black tie", "Suit and tie", "Business casual", "Casual", "Theme (tell us below)"]},
+        {"id": "attireNote", "label": "Theme details", "type": "text", "showIf": {"field": "attire", "equals": "Theme (tell us below)"}}
+      ]
+    },
+    {
+      "title": "Program",
+      "note": "Tick what is happening and tell us who and when.",
+      "fields": [
+        {"id": "speeches", "label": "Speeches or presentations", "type": "moment", "noSong": true, "whoPlaceholder": "Speakers, in order"},
+        {"id": "walkUp", "label": "Walk-up music for speakers", "type": "moment", "showIf": {"field": "speeches", "on": true}},
+        {"id": "mics", "label": "Microphones needed", "type": "checks", "options": ["Handheld", "Lavalier (clip-on)", "Podium", "Two or more at once"]},
+        {"id": "av", "label": "Laptop, slides or video playback", "type": "moment", "noSong": true, "whoPlaceholder": "What needs to play, and from what device"},
+        {"id": "awards", "label": "Awards or recognition", "type": "moment"},
+        {"id": "raffle", "label": "Raffle, auction or games", "type": "moment"},
+        {"id": "dinner", "label": "Dinner or food service", "type": "moment", "noWho": true},
+        {"id": "dancing", "label": "Open dancing", "type": "moment", "noWho": true},
+        {"id": "otherProgram", "label": "Anything else on the program", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Vendors",
+      "fields": [
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Event planner", "Caterer", "AV / lighting", "Photographer", "Photo booth"]}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific songs go on the Music tab.",
+      "fields": [
+        {"id": "vibe", "label": "What kind of atmosphere do you want?", "type": "textarea"},
+        {"id": "genres", "label": "Genres or eras your group loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "Anything goes"], "required": true},
+        {"id": "avoid", "label": "Anything we should avoid (topics, songs, people on the mic)?", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

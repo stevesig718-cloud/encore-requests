@@ -50,14 +50,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .status{font-size:14px;color:var(--mute)}
-.tl{list-style:none;padding:0;margin:0}
-.tl li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;border-top:1px solid var(--line);padding:10px 0}
-.tl .n{font:800 18px Archivo,sans-serif;color:var(--a2);width:28px;text-align:center;padding-top:8px}
-.tl .ctl{display:flex;flex-direction:column;gap:4px}
-.tl .ctl button,.songs button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:36px;height:32px;cursor:pointer;font-size:15px}
-.tl .fields{display:grid;grid-template-columns:110px 1fr;gap:6px}
-.tl .fields .wide{grid-column:1/-1}
-.notimes .tl .fields{grid-template-columns:1fr}.notimes .tl .t{display:none}
+.songs button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:36px;height:32px;cursor:pointer;font-size:15px}
 .songs{list-style:none;padding:0;margin:6px 0 0}
 .songs li{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 .songs .s{font-weight:600}.songs .a{color:var(--mute);font-size:14px}
@@ -69,7 +62,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 .hide{display:none!important}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
 .foot a{color:var(--a2)}
-@media (max-width:520px){.row,.add{grid-template-columns:1fr}.tl .fields{grid-template-columns:1fr}}
+@media (max-width:520px){.row,.add{grid-template-columns:1fr}}
 @media print{body{background:#fff;color:#000}.tabs,.actions,.foot{display:none}}
 </style>
 </head>
@@ -97,11 +90,12 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
     <div class="actions"><button class="btn done" data-complete="form">Mark planning form complete</button><span class="status" data-status="form"></span></div></div></section>
 
   <section id="p-timeline" class="pane hide"><div class="card" id="tlCard">
-    <h2>Reception timeline</h2><p class="mute small">Put the moments in the order you want them. Add times if you know them, or just set the order and we'll handle the timing with your venue.</p>
-    <label><input type="checkbox" id="tlTimes" style="width:auto"> I know the exact times</label>
-    <ul class="tl" id="tl"></ul>
-    <div class="actions"><button class="btn ghost sm" id="tlAdd">+ Add a moment</button></div>
-    <div class="actions"><button class="btn done" data-complete="timeline">Mark timeline complete</button><span class="status" data-status="timeline"></span></div></div></section>
+    <h2>Your timeline</h2><p class="mute small">Put the moments in the order you want them. Drag the ⠿ handle or use the arrows. Tap ✎ to add who is involved, the song and anything the DJ should announce. Add times if you know them, or just set the order and we'll handle the timing with your venue.</p>
+    <div id="tlEditor"></div>
+    <div class="actions"><button class="btn done" data-complete="timeline">Mark timeline complete</button><span class="status" data-status="timeline"></span></div></div>
+    <div class="card" id="tlShare"><h2>Share your timeline</h2><p class="mute small">Send this view-only link to your photographer, planner or venue. It shows the timeline only, and always the latest version.</p>
+      <input id="tlLink" readonly aria-label="View-only timeline link">
+      <div class="actions"><button class="btn sm" id="tlCopy" type="button">Copy link</button><a class="btn ghost sm" id="tlOpen" target="_blank" rel="noopener">Open printable timeline</a><span class="status" id="tlCopied"></span></div></div></section>
 
   <section id="p-music" class="pane hide"><div class="card">
     <h2>Your music</h2><p class="mute small">Search our song list or type any song. Add a note to any song (for example "for Grandma" or "radio edit please").</p>
@@ -112,6 +106,8 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 
   <p class="foot">Powered by Encore</p>
 </div>
+<script src="plan/form.js"></script>
+<script src="plan/timeline.js"></script>
 <script>
 {
 /* Set this to the Encore Plan web app /exec URL after deploying plan/apps-script/Code.gs. Empty = demo mode. */
@@ -148,7 +144,11 @@ async function save(sec,complete){
     DONE[sec]=r.complete;setStatus(sec,(r.complete?'Complete · ':'')+'Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));drawDone();drawTodo();
   }catch(e){setStatus(sec,'Not saved: '+e.message+' We\'ll retry when you make your next change.')}
 }
-$$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;save(sec,!DONE[sec])});
+let warned=false;
+$$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;
+  /* Planning form: first click lists blank required fields; a second click marks it complete anyway. */
+  if(sec==='form'&&!DONE.form&&FORM){const miss=FORM.check();if(miss.length&&!warned){warned=true;b.textContent='Mark complete anyway';return}warned=false;FORM.hideCheck()}
+  save(sec,!DONE[sec])});
 function drawDone(){$$('[data-complete]').forEach(b=>{const s=b.dataset.complete;const lbl={form:'planning form',timeline:'timeline',music:'music lists'}[s];b.textContent=DONE[s]?`Reopen ${lbl}`:`Mark ${lbl} complete`;b.className='btn '+(DONE[s]?'ghost':'done');b.disabled=LOCKED})}
 
 /* ---------- tabs ---------- */
@@ -157,7 +157,7 @@ $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 /* ---------- overview ---------- */
 function drawTodo(){
-  const items=[['form','Fill out your planning form'],['timeline','Build your reception timeline'],['music','Pick your music']];
+  const items=[['form','Fill out your planning form'],['timeline','Build your timeline'],['music','Pick your music']];
   const ul=$('#todo');ul.innerHTML='';let n=0;
   items.forEach(([s,t])=>{const st=DONE[s]?'ok':STARTED[s]?'go':'no';if(DONE[s])n++;
     ul.append(el('li',{},el('a',{onclick:()=>show(s)},t),el('span',{class:'pill '+st},DONE[s]?'Complete':STARTED[s]?'In progress':'Not started')))});
@@ -166,50 +166,20 @@ function drawTodo(){
 function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 
-/* ---------- planning form ---------- */
-function field(f,val,onch){
-  const id='f_'+f.id,dis=LOCKED;
-  if(f.type==='moment'){const v=val||{};const box=el('div',{class:'moment'+(v.on?' on':'')});
-    const cb=el('input',{type:'checkbox',disabled:dis});cb.checked=!!v.on;
-    const who=el('input',{placeholder:'Who is involved?',disabled:dis,value:v.who||''});
-    const song=el('input',{placeholder:'Song and artist',list:'songList',disabled:dis,value:v.song||''});
-    const note=el('input',{placeholder:'Notes (optional)',disabled:dis,value:v.note||''});
-    const upd=()=>{box.classList.toggle('on',cb.checked);onch({on:cb.checked,who:who.value,song:song.value,note:note.value})};
-    [cb,who,song,note].forEach(i=>i.oninput=upd);cb.onchange=upd;
-    box.append(el('label',{},cb,f.label),el('div',{class:'more'},el('div',{class:'row'},who,song),note));return box}
-  if(f.type==='pairs'){const v=Array.isArray(val)?val:[];const wrap=el('div');wrap.append(el('label',{},f.label));
-    const rows=[];for(let i=0;i<(f.count||10);i++){const a=el('input',{placeholder:`Pair ${i+1}: name`,disabled:dis,value:(v[i]||[])[0]||''}),b=el('input',{placeholder:'escorted by',disabled:dis,value:(v[i]||[])[1]||''});rows.push([a,b]);wrap.append(el('div',{class:'row',style:'margin-top:6px'},a,b))}
-    const upd=()=>onch(rows.map(([a,b])=>[a.value,b.value]));rows.flat().forEach(i=>i.oninput=upd);return wrap}
-  let inp;
-  if(f.type==='textarea')inp=el('textarea',{id,disabled:dis});
-  else if(f.type==='select'){inp=el('select',{id,disabled:dis},el('option',{value:''},'Choose…'),...(f.options||[]).map(o=>el('option',{value:o},o)))}
-  else inp=el('input',{id,type:f.type==='song'?'text':f.type,list:f.type==='song'?'songList':false,placeholder:f.placeholder||(f.type==='song'?'Song and artist':''),disabled:dis});
-  inp.value=val??'';inp.oninput=inp.onchange=()=>onch(inp.value);
-  return el('div',{},el('label',{for:id},f.label),inp);
-}
-function drawForm(tpl){
-  const body=$('#formBody');body.innerHTML='';body.append(el('h2',{},tpl.title||'Planning form'));
-  tpl.sections.forEach(sec=>{body.append(el('h3',{},sec.title));if(sec.note)body.append(el('p',{class:'mute small'},sec.note));
-    sec.fields.forEach(f=>body.append(field(f,STATE.form[f.id],v=>{STATE.form[f.id]=v;queueSave('form')})))});
-}
+/* ---------- planning form (engine in plan/form.js) ---------- */
+let FORM=null;
+function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
 
-/* ---------- timeline ---------- */
-function drawTimeline(){
-  const tl=STATE.timeline;$('#tlCard').classList.toggle('notimes',!tl.times);$('#tlTimes').checked=!!tl.times;$('#tlTimes').disabled=LOCKED;
-  const ul=$('#tl');ul.innerHTML='';
-  tl.items.forEach((it,i)=>{
-    const t=el('input',{type:'time',class:'t',value:it.time||'',disabled:LOCKED,'aria-label':'Time'});
-    const name=el('input',{value:it.name||'',disabled:LOCKED,'aria-label':'Moment'});
-    const note=el('input',{class:'wide',placeholder:'Notes, people, song (optional)',value:it.note||'',disabled:LOCKED});
-    t.oninput=()=>{it.time=t.value;queueSave('timeline')};name.oninput=()=>{it.name=name.value;queueSave('timeline')};note.oninput=()=>{it.note=note.value;queueSave('timeline')};
-    const mv=(d)=>{const j=i+d;if(j<0||j>=tl.items.length)return;[tl.items[i],tl.items[j]]=[tl.items[j],tl.items[i]];drawTimeline();queueSave('timeline')};
-    const ctl=el('div',{class:'ctl'},el('button',{type:'button','aria-label':'Move up',disabled:LOCKED||i===0,onclick:()=>mv(-1)},'↑'),el('button',{type:'button','aria-label':'Move down',disabled:LOCKED||i===tl.items.length-1,onclick:()=>mv(1)},'↓'),el('button',{type:'button','aria-label':'Remove',disabled:LOCKED,onclick:()=>{tl.items.splice(i,1);drawTimeline();queueSave('timeline')}},'✕'));
-    ul.append(el('li',{},el('div',{class:'n'},String(i+1)),el('div',{class:'fields'},t,name,note),ctl));
-  });
-  $('#tlAdd').disabled=LOCKED;
+/* ---------- timeline (editor lives in plan/timeline.js) ---------- */
+let TLTPL=null,TLED=null;
+function drawTimeline(){if(!STATE.timeline)return;if(!TLED)TLED=EncoreTimeline.editor($('#tlEditor'),STATE.timeline,{tpl:TLTPL,locked:LOCKED,songList:'songList',getForm:()=>STATE.form,onChange:()=>queueSave('timeline')});else TLED.redraw()}
+$('[data-t="timeline"]').addEventListener('click',()=>drawTimeline());
+async function drawTimelineShare(){
+  const v=DEMO?'':await EncoreTimeline.viewKey(KEY).catch(()=>'');
+  const url=new URL(DEMO?'plan/timeline.html?demo=1&view=1':v?'plan/timeline.html?v='+v:'plan/timeline.html?event='+KEY+'&view=1',location.href).href;
+  $('#tlLink').value=url;$('#tlOpen').href=url;
+  $('#tlCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){$('#tlLink').select();document.execCommand('copy')}$('#tlCopied').textContent='Copied'};
 }
-$('#tlTimes').onchange=()=>{STATE.timeline.times=$('#tlTimes').checked;drawTimeline();queueSave('timeline')};
-$('#tlAdd').onclick=()=>{STATE.timeline.items.push({name:'',time:'',note:''});drawTimeline();queueSave('timeline');const ins=$$('#tl li:last-child input');(ins[1]||ins[0]).focus()};
 
 /* ---------- music ---------- */
 let SONGS=[];
@@ -265,8 +235,8 @@ async function start(){
   for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
   STATE.form=(S.form&&S.form.data)||{};
   const type=(EV.type||'wedding').toLowerCase()==='wedding'?'wedding':'wedding';
-  const [ftpl,ttpl,mcfg]=await Promise.all([`plan/templates/${type}-form.json`,`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())));
-  STATE.timeline=(S.timeline&&S.timeline.data)||{times:false,items:ttpl.activities.map(n=>({name:n,time:'',note:''}))};
+  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
+  TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
   drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
   $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');

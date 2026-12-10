@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Event timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Edit mode: dark, matches the planner. View mode (body.paper): light and printable. */
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center}
+h1{font:900 28px/1.1 Archivo,sans-serif;margin:0}
+h2{font:800 22px Archivo,sans-serif;margin:0 0 6px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.stripe{height:5px;border-radius:99px;margin:12px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+input,select,textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px Inter,sans-serif}
+input:focus,select:focus{outline:2px solid var(--a2);outline-offset:1px}
+input:disabled,select:disabled{opacity:.7}
+label{display:block;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font:700 16px Inter,sans-serif;border:0;color:#000;background:var(--a2);padding:8px 18px;cursor:pointer;text-decoration:none}
+.btn.done{background:var(--a4)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.status{font-size:14px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top a{color:var(--a2);font-weight:600;text-decoration:none}
+.lock{background:#3a2a00;border:1px solid var(--a3);color:var(--a3);border-radius:12px;padding:10px 12px;margin-top:14px}
+.err{background:#3a0014;border:1px solid var(--a1);border-radius:12px;padding:12px;margin-top:14px}
+.hide{display:none!important}
+
+/* view mode */
+body.paper{background:#eee;color:#111;font-size:14px;line-height:1.45}
+.paper .wrap{display:none}
+.sheet{display:none}
+.paper .sheet{display:block;background:#fff;max-width:8.5in;margin:12px auto;padding:.45in;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.sheet h1{font:800 26px/1.15 Arial,sans-serif}
+.sheet .sub{color:#555;margin-top:3px}
+.sheet .stripe{margin:12px 0 16px;max-width:none}
+.etl-table{width:100%;border-collapse:collapse}
+.etl-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#666;border-bottom:2px solid #111;padding:6px}
+.etl-table td{vertical-align:top;padding:8px 6px;border-bottom:1px solid #ddd}
+.etl-table tr{break-inside:avoid}
+.etl-table .w{white-space:nowrap;font-weight:700;width:1%}
+.etl-table .d{color:#777;font-size:12px;font-weight:400}
+.etl-table .mc{margin-top:4px;background:#fff7d1;border-left:3px solid #e0b400;padding:3px 6px}
+.meta{color:#777;font-size:12px;margin-top:14px}
+.pbar{display:none;max-width:8.5in;margin:12px auto 0;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0 8px}
+.paper .pbar{display:flex}
+.pbar button,.pbar a{font:700 14px Arial,sans-serif;border:0;border-radius:999px;padding:9px 16px;background:#111;color:#fff;cursor:pointer;text-decoration:none}
+.pbar .ghost{background:#fff;color:#111;border:1px solid #bbb}
+.pbar .msg{color:#060;font-weight:700;align-self:center}
+.perr{max-width:8.5in;margin:16px auto;background:#fee;border:1px solid #c00;padding:12px;border-radius:8px;color:#111}
+@media (max-width:640px){.paper .sheet{padding:16px;margin:8px}.etl-table thead{display:none}.etl-table tr{display:grid;grid-template-columns:132px 1fr;gap:2px 10px;border-bottom:1px solid #ddd;padding:8px 0}
+  .etl-table td{border:0;padding:0}.etl-table td:nth-child(n+3){grid-column:2}.etl-table td:empty{display:none}}
+@media print{body.paper{background:#fff;font-size:12px}.paper .sheet{box-shadow:none;margin:0;max-width:none;padding:0}.pbar{display:none!important}@page{margin:.5in}}
+</style>
+</head>
+<body>
+<!-- edit mode: the couple (or Steve) builds the timeline -->
+<div class="wrap">
+  <div class="top"><a id="back" href="#">← Back to your event</a><a id="toView" href="#">Printable view</a></div>
+  <header class="hero"><h1 id="title">Your timeline</h1><p class="mute" id="sub" style="margin:4px 0 0"></p><div class="stripe"></div></header>
+  <div id="demoNote" class="lock hide">Demo mode: nothing here is sent anywhere. Your timeline is saved only in this browser.</div>
+  <div id="err" class="err hide"></div>
+  <div id="lockNote" class="lock hide">Your planning details are locked so we can prepare for your event. You can still look at everything. Contact us if something needs to change.</div>
+  <div id="main" class="hide">
+    <div class="card"><h2>Your timeline</h2>
+      <p class="mute small">Put the moments in the order you want them. Drag the ⠿ handle or use the arrows. Tap ✎ to add who is involved, the song and anything the DJ should announce. Add times if you know them, or just set the order and we'll handle the timing with your venue.</p>
+      <datalist id="songList"></datalist>
+      <div id="tlEditor"></div>
+      <div class="actions"><button class="btn done" id="complete" type="button">Mark timeline complete</button><span class="status" id="status"></span></div></div>
+    <div class="card"><h2>Share your timeline</h2><p class="mute small">Send this view-only link to your photographer, planner or venue. It shows the timeline only, and always the latest version.</p>
+      <input id="tlLink" readonly aria-label="View-only timeline link">
+      <div class="actions"><button class="btn sm" id="tlCopy" type="button">Copy link</button><a class="btn ghost sm" id="tlOpen" target="_blank" rel="noopener">Open printable timeline</a><span class="status" id="tlCopied"></span></div></div>
+  </div>
+</div>
+
+<!-- view mode: read only, for vendors and printing -->
+<div class="pbar"><span class="msg" id="msg"></span><a class="ghost hide" id="toEdit" href="#">← Edit</a><button class="ghost" id="copy" type="button">Copy as text</button><button class="ghost hide" id="share" type="button">Share</button><button type="button" onclick="print()">Print or save as PDF</button></div>
+<div class="perr" id="perr" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="timeline.js"></script>
+<script>
+{
+/*
+ * plan/timeline.html
+ *   ?event=ID        the couple's timeline editor (ID = the 32-character event key; ?k=ID also works)
+ *   ?event=ID&view=1 printable view of the same timeline
+ *   ?v=VIEWKEY       view-only link for vendors (no edit access, no contact details)
+ * Uses plan/config.js and plan/portal.js (EncorePlan) when they are present.
+ */
+const CFG=window.ENCORE_PLAN_CONFIG||{};
+const EP=window.EncorePlan||null;
+const API=CFG.API||'';
+const T=EncoreTimeline;
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>k!=null&&e.append(k));return e};
+const P=new URLSearchParams(location.search);
+const clean=v=>(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+const VKEY=clean(P.get('v'));
+const ID=EP?EP.eventId():clean(P.get('event')||P.get('k'));
+const DEMO=EP?EP.DEMO:(!API||P.get('demo')==='1');
+const VIEW=!!VKEY||P.get('view')==='1';
+
+/* ---------- back end ---------- */
+// Fallback demo store, shared with plan.html?demo=1, used only when portal.js is not on this branch.
+const OLD_DEMO='encore-plan-demo';
+function oldDemo(){let db=null;try{db=JSON.parse(localStorage.getItem(OLD_DEMO))}catch(e){}
+  if(!db){const d=new Date();d.setDate(d.getDate()+120);db={couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',locked:false,sections:{}}}
+  return db}
+async function post(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
+async function getEvent(){
+  if(VKEY&&!DEMO)return post({a:'timeline.view',v:VKEY});
+  if(EP&&ID)return EP.getEvent(ID);
+  if(DEMO)return{ok:true,event:oldDemo()};
+  if(!ID)return{ok:false,error:'missing'};
+  return post({a:'event',k:ID});
+}
+async function saveTimeline(data,complete){
+  if(EP&&ID)return EP.save(ID,'timeline',data,complete);
+  if(DEMO){const db=oldDemo();const now=new Date().toISOString();db.sections.timeline={data,complete,updated:now};localStorage.setItem(OLD_DEMO,JSON.stringify(db));return{ok:true,updated:now,complete}}
+  return post({a:'save',k:ID,section:'timeline',data,complete});
+}
+
+/* ---------- links ---------- */
+const here=new URL(location.href);here.search='';here.hash='';
+const pageUrl=q=>here.href+'?'+new URLSearchParams(Object.assign(q,DEMO&&P.get('demo')==='1'?{demo:'1'}:{})).toString();
+function backLink(){return EP&&ID?EP.links(ID).portal:new URL('../plan.html'+(ID?'?k='+ID:DEMO?'?demo=1':'')+'#timeline',location.href).href}
+
+/* ---------- edit mode ---------- */
+let TL=null,DONE=false,LOCKED=false,timer=null;
+function setStatus(t){$('#status').textContent=t}
+function drawDone(){$('#complete').textContent=DONE?'Reopen timeline':'Mark timeline complete';$('#complete').className='btn '+(DONE?'ghost':'done');$('#complete').disabled=LOCKED}
+async function save(complete){
+  clearTimeout(timer);
+  try{const r=await saveTimeline(TL,complete===undefined?DONE:complete);
+    if(!r.ok)throw new Error(r.error==='locked'?'This event is locked for final details. Contact us to make changes.':r.error||'Save failed');
+    DONE=!!r.complete;drawDone();setStatus((DONE?'Complete · ':'')+'Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+  }catch(e){setStatus('Not saved: '+e.message+' We\'ll retry when you make your next change.')}
+}
+function queueSave(){if(LOCKED)return;setStatus('Saving…');clearTimeout(timer);timer=setTimeout(()=>save(),1200)}
+$('#complete').onclick=()=>save(!DONE);
+
+function theme(band){
+  if(EP&&EP.theme)return EP.theme(band).then(t=>t&&t.sl&&loadSongs(t.sl)).catch(()=>{});
+  if(!/^[a-z0-9-]+$/.test(band||''))return;
+  fetch(`../themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;
+    const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
+    set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
+    if(t.sl)loadSongs(t.sl)}).catch(()=>{});
+}
+function loadSongs(sl){if(!/^[a-z0-9-]+$/.test(sl||''))return;fetch(`../songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;
+  const dl=$('#songList');dl.innerHTML='';rows.filter(r=>Array.isArray(r)&&r[0]).forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})))}).catch(()=>{})}
+
+async function startEdit(ev,tpl){
+  const S=ev.sections||{};LOCKED=!!ev.locked;
+  TL=T.normalize(S.timeline&&S.timeline.data,tpl,ev);DONE=!!(S.timeline&&S.timeline.complete);
+  if(S.timeline&&S.timeline.updated)setStatus((DONE?'Complete · ':'')+'Last saved '+new Date(S.timeline.updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
+  $('#title').textContent=(ev.couple||'Your event')+' · Timeline';
+  $('#sub').textContent=[T.fmtDate(ev.date),ev.venue,ev.start?T.fmtTime(ev.start)+(ev.end?' to '+T.fmtTime(ev.end):''):''].filter(Boolean).join(' · ');
+  if(DEMO)$('#demoNote').classList.remove('hide');
+  if(LOCKED)$('#lockNote').classList.remove('hide');
+  theme(/^[a-z0-9-]+$/.test(ev.band||'')?ev.band:(CFG.BAND||'booyah'));
+  T.editor($('#tlEditor'),TL,{tpl,locked:LOCKED,songList:'songList',getForm:()=>(S.form&&S.form.data)||{},onChange:queueSave});
+  drawDone();
+  $('#back').href=backLink();
+  $('#toView').href=pageUrl(ID?{event:ID,view:'1'}:{view:'1'});
+  const v=ID&&!DEMO?await T.viewKey(ID).catch(()=>''):'';
+  const share=v?pageUrl({v}):pageUrl(ID?{event:ID,view:'1'}:{view:'1'});
+  $('#tlLink').value=share;$('#tlOpen').href=share;
+  $('#tlCopy').onclick=async()=>{try{await navigator.clipboard.writeText(share)}catch(e){$('#tlLink').select();document.execCommand('copy')}$('#tlCopied').textContent='Copied'};
+  $('#main').classList.remove('hide');
+}
+
+/* ---------- view mode ---------- */
+function startView(ev,tpl,updated){
+  document.body.classList.add('paper');
+  const S=ev.sections||{},tl=T.normalize(S.timeline&&S.timeline.data,tpl,ev),form=(S.form&&S.form.data)||{};
+  const pg=$('#sheet');document.title=(ev.couple||'Event')+' · Timeline';
+  const when=[T.fmtDate(ev.date),ev.venue,ev.start?T.fmtTime(ev.start)+(ev.end?' to '+T.fmtTime(ev.end):''):''].filter(Boolean).join(' · ');
+  pg.append(el('h1',{},(ev.couple||'Event')+' · Timeline'),el('div',{class:'sub'},when),el('div',{class:'stripe'}));
+  pg.append(tl.items.length?T.table(tl,{form}):el('p',{},'No timeline yet.'));
+  const st=S.timeline;
+  pg.append(el('div',{class:'meta'},st&&st.updated?(st.complete?'Final from the couple':'Draft, still being planned')+' · last updated '+new Date(st.updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Suggested timeline, not yet edited by the couple',DEMO?' · Demo':''));
+  pg.hidden=false;
+  if(!VKEY){$('#toEdit').href=pageUrl(ID?{event:ID}:{});$('#toEdit').classList.remove('hide')}
+  const txt=T.text(tl,ev,form);
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#msg').textContent='Copied'}catch(e){$('#msg').textContent='Copy did not work in this browser'}};
+  if(navigator.share){$('#share').classList.remove('hide');$('#share').onclick=()=>navigator.share({title:document.title,text:txt,url:location.href}).catch(()=>{})}
+}
+
+/* ---------- start ---------- */
+async function start(){
+  const fail=m=>{if(VIEW){document.body.classList.add('paper');$('#perr').textContent=m;$('#perr').hidden=false}else{$('#err').textContent=m;$('#err').classList.remove('hide')}};
+  if(!DEMO&&!ID&&!VKEY)return fail('This link is missing its private key. Please use the exact link you were sent.');
+  let r;try{r=await getEvent()}catch(e){return fail('Could not reach the planner. Check your connection and reload.')}
+  if(!r||!r.ok)return fail(r&&r.error==='not found'?'We could not find this timeline. Please use the exact link you were sent.':(r&&r.error)||'Could not load this timeline.');
+  const tpl=await fetch('templates/wedding-timeline.json',{cache:'no-cache'}).then(x=>x.json()).catch(()=>({}));
+  if(VIEW)startView(r.event,tpl);else startEdit(r.event,tpl);
+}
+start();
+}
+</script>
+</body>
+</html>
