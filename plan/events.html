@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Encore Plan · Events</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+h1{font:900 26px Archivo,sans-serif;margin:0}
+h2{font:800 18px Archivo,sans-serif;margin:0 0 10px}
+.muted{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:900 26px/1.1 Archivo,sans-serif}
+.stat span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+input,select{background:#111116;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--a2);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border-radius:999px;font:700 14px Inter,sans-serif;text-decoration:none;color:#000;background:var(--a2);padding:6px 14px;border:0;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.pink{background:var(--a1);color:#fff}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--mute);border:0;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#000}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td .who{font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.started{border-color:var(--a3);color:var(--a3)}
+.chip.done{background:var(--a4);border-color:var(--a4);color:#000}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:#1b1b22;color:var(--mute)}
+.tag.soon{background:var(--a1);color:#fff}
+.tag.locked{background:#3a3210;color:var(--a3)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--a2);color:var(--a2)}
+.msg{min-height:20px;margin-top:8px;font-size:14px}
+.hide{display:none!important}
+@media (max-width:720px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+  td{border:0;padding:4px 6px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div><h1>Events</h1><div class="muted">Encore Plan · every event, what's done and what's left</div></div>
+    <div class="acts"><button class="btn pink" id="newBtn" type="button">+ New event</button><button class="btn ghost" id="lockBtn" type="button">Sign out</button></div>
+  </header>
+  <div id="demoNote" class="note hide">Demo mode: the back end isn't connected yet, so these are sample events kept only in this browser.</div>
+
+  <section class="card hide" id="keyCard">
+    <h2>Admin key</h2>
+    <p class="muted" style="margin:0 0 10px">Enter the ADMIN_KEY from the Encore Plan script properties. It is kept only on this device.</p>
+    <form id="keyForm" class="bar" style="margin:0"><input id="keyIn" type="password" autocomplete="current-password" placeholder="Admin key" style="flex:1"><button class="btn" type="submit">Open</button></form>
+    <div class="msg" id="keyMsg"></div>
+  </section>
+
+  <section class="card hide" id="newCard">
+    <h2>New event</h2>
+    <form id="newForm" class="form">
+      <label>Couple or client<input name="couple" required placeholder="Alex & Jordan"></label>
+      <label>Client email<input name="email" type="email" placeholder="name@example.com"></label>
+      <label>Phone<input name="phone" type="tel"></label>
+      <label>Date<input name="date" type="date" required></label>
+      <label>Start<input name="start" type="time"></label>
+      <label>End<input name="end" type="time"></label>
+      <label>Venue<input name="venue"></label>
+      <label>Type<select name="type"><option>Wedding</option><option>Corporate</option><option>Private party</option><option>Festival</option><option>Other</option></select></label>
+      <label>Status<select name="status"><option>Booked</option><option>Pending</option><option>Prospect</option></select></label>
+      <label>Planning locks (days before)<input name="lockoutDays" type="number" min="0" max="120" value="14"></label>
+      <div style="display:flex;gap:8px;align-items:end"><button class="btn" type="submit">Create</button><button class="btn ghost" type="button" id="newCancel">Cancel</button></div>
+    </form>
+    <div class="msg" id="newMsg"></div>
+  </section>
+
+  <div id="main" class="hide">
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-f="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" data-f="todo" aria-pressed="false">Needs work</button>
+        <button type="button" data-f="past" aria-pressed="false">Past</button>
+        <button type="button" data-f="all" aria-pressed="false">All</button>
+      </div>
+      <input id="q" type="search" placeholder="Search name, venue, email" style="flex:1;min-width:180px">
+    </div>
+    <section class="card" style="padding:8px 12px">
+      <table>
+        <thead><tr><th>Date</th><th>Event</th><th>Planning</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="muted hide" id="empty" style="padding:12px 4px;margin:0">No events here.</p>
+    </section>
+    <div class="msg" id="listMsg"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script>
+(function(){
+'use strict';
+const EP=window.EncorePlan,$=s=>document.querySelector(s),esc=EP.esc;
+const SEC={form:'Form',timeline:'Timeline',music:'Music'};
+let events=[],filter='upcoming';
+EP.theme();
+if(EP.DEMO){$('#demoNote').classList.remove('hide');$('#lockBtn').classList.add('hide')}
+
+function needKey(msg){$('#keyCard').classList.remove('hide');$('#main').classList.add('hide');$('#keyMsg').textContent=msg||'';$('#keyIn').focus()}
+function load(){
+  if(!EP.DEMO&&!EP.adminKey()){needKey();return}
+  EP.admin('admin.list').then(r=>{
+    if(!r||!r.ok){if(r&&r.error==='not allowed'){EP.adminKey('');needKey('That key was not accepted.')}else $('#listMsg').textContent='Could not load events ('+((r&&r.error)||'error')+').';return}
+    $('#keyCard').classList.add('hide');$('#main').classList.remove('hide');
+    events=(r.events||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    render();
+  });
+}
+function doneCount(e){return Object.keys(SEC).filter(s=>e.progress&&e.progress[s]&&e.progress[s].complete).length}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const up=events.filter(e=>(EP.daysUntil(e.date)??0)>=0);
+  const soon=up.filter(e=>EP.daysUntil(e.date)<=30);
+  const open=up.filter(e=>doneCount(e)<3);
+  const stats=[[up.length,'upcoming events'],[soon.length,'in the next 30 days'],[open.length,'with planning left'],[up.filter(e=>doneCount(e)===3).length,'fully planned']];
+  $('#stats').innerHTML=stats.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  let list=events.filter(e=>{
+    const d=EP.daysUntil(e.date)??0;
+    if(filter==='upcoming'&&d<0)return false;
+    if(filter==='past'&&d>=0)return false;
+    if(filter==='todo'&&(d<0||doneCount(e)===3))return false;
+    if(q&&![e.couple,e.venue,e.email,e.type,e.status].join(' ').toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(filter==='past')list=list.reverse();
+  $('#empty').classList.toggle('hide',list.length>0);
+  $('#rows').innerHTML=list.map(e=>{
+    const L=EP.links(e.key),d=EP.daysUntil(e.date);
+    const chips=Object.keys(SEC).map(s=>{const p=e.progress&&e.progress[s];const c=p?(p.complete?'done':'started'):'';return `<span class="chip ${c}" title="${p?(p.complete?'Complete':'Started'):'Not started'}">${p&&p.complete?'✓ ':''}${SEC[s]}</span>`}).join('');
+    const when=d===null?'':(d>0?`in ${d} day${d===1?'':'s'}`:(d===0?'today':`${-d} day${d===-1?'':'s'} ago`));
+    const tags=[e.status?`<span class="tag">${esc(e.status)}</span>`:'',(d!==null&&d>=0&&d<=30)?'<span class="tag soon">Soon</span>':'',e.locked&&d>=0?'<span class="tag locked">Locked</span>':''].join(' ');
+    return `<tr>
+      <td><div>${esc(EP.fmtDate(e.date,{month:'short',day:'numeric',year:'numeric'}))}</div><div class="muted" style="font-size:13px">${esc(when)}</div></td>
+      <td><div class="who">${esc(e.couple)}</div><div class="muted" style="font-size:13px">${esc([e.type,e.venue].filter(Boolean).join(' · '))}</div></td>
+      <td><div class="chips">${chips}</div></td>
+      <td>${tags}</td>
+      <td><div class="acts"><button class="btn sm" type="button" data-copy="${esc(L.portal)}">Copy client link</button><a class="btn ghost sm" href="${esc(L.portal)}" target="_blank" rel="noopener">Open</a><a class="btn ghost sm" href="${esc(L.print)}" target="_blank" rel="noopener">Print</a></div></td>
+    </tr>`;
+  }).join('');
+}
+$('#rows').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-copy]');if(!b)return;
+  navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1500)});
+});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('#q').oninput=render;
+$('#keyForm').onsubmit=ev=>{ev.preventDefault();const v=$('#keyIn').value.trim();if(v.length<16){$('#keyMsg').textContent='The key is at least 16 characters.';return}EP.adminKey(v);$('#keyIn').value='';load()};
+$('#lockBtn').onclick=()=>{EP.adminKey('');events=[];if(EP.DEMO)load();else needKey('Signed out.')};
+$('#newBtn').onclick=()=>{$('#newCard').classList.remove('hide');$('#newForm').couple.focus()};
+$('#newCancel').onclick=()=>$('#newCard').classList.add('hide');
+$('#newForm').onsubmit=ev=>{
+  ev.preventDefault();const f=ev.target,o={};
+  ['couple','email','phone','date','start','end','venue','type','status','lockoutDays'].forEach(k=>o[k]=f[k].value.trim());
+  o.lockoutDays=Number(o.lockoutDays)||14;
+  $('#newMsg').textContent='Creating…';
+  EP.admin('admin.create',{event:o}).then(r=>{
+    if(!r||!r.ok){$('#newMsg').textContent='Could not create it ('+((r&&r.error)||'error')+').';return}
+    const link=EP.links(r.key).portal;
+    $('#newMsg').innerHTML=`Created. Client link: <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--a2);word-break:break-all">${esc(link)}</a>`;
+    f.reset();load();
+  });
+};
+load();
+})();
+</script>
+</body>
+</html>
