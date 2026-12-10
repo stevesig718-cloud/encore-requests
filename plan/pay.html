@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Payments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:20px 16px 22px;text-align:center}
+.hero img{display:none;width:100%;max-width:260px;height:auto;margin:0 auto 8px}
+.kicker{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font:900 30px/1.1 Archivo,sans-serif;margin:6px 0 0}
+.when{color:var(--mute);margin:8px 0 0}
+.stripe{height:5px;border-radius:99px;margin:14px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:800 20px Archivo,sans-serif;margin:0 0 10px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a4));width:0;transition:width .4s}
+.muted{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;word-break:break-word}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font:700 15px Inter,sans-serif;text-decoration:none;color:#000;background:var(--a2);text-align:center;padding:6px 12px;border:0;cursor:pointer}
+.btn.call{background:var(--a4)}.btn.text{background:var(--a3)}.btn.mail{background:var(--a1);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--line)}
+.note.lock{border-color:var(--a3);color:var(--a3)}
+.note.demo{border-color:var(--a2);color:var(--a2)}
+.note.ok{border-color:var(--a4);color:var(--a4)}
+.note.bad{border-color:var(--a1);color:var(--a1)}
+.err{text-align:center;padding:40px 10px}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
+input[type=text],input[type=number],textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px Inter,sans-serif}
+input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+label.lab{display:block;font-weight:600;margin:14px 0 6px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:4px 0 12px}
+.big div{border:1px solid var(--line);border-radius:14px;padding:8px 4px}
+.big b{display:block;font:900 22px/1.1 Archivo,sans-serif}
+.big span{color:var(--mute);font-size:12px}
+.big .bal b{color:var(--a3)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hist .amt{margin-left:auto;font-weight:700;white-space:nowrap}
+.tag{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mute)}
+.tag.paid{border-color:var(--a4);color:var(--a4)}.tag.processing,.tag.pending{border-color:var(--a3);color:var(--a3)}.tag.failed{border-color:var(--a1);color:var(--a1)}
+.other{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.other .dollar{position:relative;flex:1}
+.other .dollar span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.other input{padding-left:26px}
+.other .btn{flex:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="loading" class="err muted">Loading your payments…</div>
+
+  <div id="bad" class="err hide">
+    <h1>We couldn't find this event</h1>
+    <p class="muted" id="badWhy">Check that you opened the full link from your email. If it still doesn't work, reach out and we'll resend it.</p>
+  </div>
+
+  <div id="app" class="hide">
+    <header class="hero">
+      <img id="logo" alt="">
+      <p class="kicker">Payments</p>
+      <h1 id="couple"></h1>
+      <p class="when" id="when"></p>
+      <div class="stripe"></div>
+    </header>
+
+    <div id="demoNote" class="note demo hide">Demo mode: sample data kept only in this browser. Paying here skips Stripe and nothing is charged.</div>
+    <div id="msg" class="note hide" role="status" aria-live="polite"></div>
+
+    <section class="card" aria-labelledby="sumH">
+      <h2 id="sumH">Your balance</h2>
+      <p class="muted" id="pkg" style="margin:0 0 10px"></p>
+      <div class="big">
+        <div><b id="tTotal"></b><span>Total</span></div>
+        <div><b id="tPaid"></b><span>Paid</span></div>
+        <div class="bal"><b id="tBal"></b><span>Balance</span></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <div class="muted" id="progressTxt"></div>
+      <dl id="dues" style="margin-top:12px"></dl>
+    </section>
+
+    <section class="card" aria-labelledby="payH" id="payCard">
+      <h2 id="payH">Make a payment</h2>
+      <div id="payBody"></div>
+      <p class="muted" style="margin:14px 0 0;font-size:12px">Card and bank payments are processed securely by Stripe. We never see your card number.</p>
+    </section>
+
+    <section class="card" aria-labelledby="histH">
+      <h2 id="histH">Payment history</h2>
+      <ul class="hist" id="hist"></ul>
+      <p class="muted hide" id="histNone" style="margin:0">No payments yet.</p>
+    </section>
+
+    <p class="foot"><a id="portal" class="muted" href="#">Back to your event page</a><br>This page is private to your event. Please don't post the link publicly.</p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="business-demo.js"></script>
+<script>
+(function(){
+'use strict';
+const EP=window.EncorePlan,$=s=>document.querySelector(s),esc=EP.esc;
+const id=EP.eventId();
+const P=new URLSearchParams(location.search);
+const usd=c=>'$'+(Number(c||0)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const METHOD={stripe:'Online',cash:'Cash',check:'Check',venmo:'Venmo',zelle:'Zelle',paypal:'PayPal',card:'Card',other:'Other'};
+const STATUS={paid:'Paid',processing:'Processing',pending:'Started',failed:'Failed'};
+const KIND={deposit:'Deposit',balance:'Balance',payment:'Payment'};
+let themed=false;
+
+function fail(msg){$('#loading').classList.add('hide');$('#bad').classList.remove('hide');if(msg)$('#badWhy').textContent=msg}
+function say(text,cls){const m=$('#msg');m.className='note '+cls;m.textContent=text;m.classList.remove('hide')}
+function errText(e){return e==='network'?'We could not reach the server. Check your connection and try again.':(e||'Something went wrong. Please try again.')}
+if(!id){fail();return}
+if(EP.DEMO)$('#demoNote').classList.remove('hide');
+$('#portal').href=EP.links(id).portal;
+
+function load(){
+  return EP.api({a:'money',k:id}).then(m=>{
+    if(!m||!m.ok){fail(m&&m.error==='network'?errText('network'):null);return}
+    if(!themed){themed=true;EP.theme(m.band).then(t=>{if(t&&/^data:image\/|^https:\/\//.test(t.logo||'')){const im=$('#logo');im.src=t.logo;im.alt=t.name||'';im.style.display='block'}})}
+    render(m);
+    $('#loading').classList.add('hide');$('#app').classList.remove('hide');
+  });
+}
+
+function render(m){
+  document.title=(m.couple||'Your event')+' · Payments';
+  $('#couple').textContent=m.couple||'Your event';
+  $('#when').textContent=[EP.fmtDate(m.date),m.venue].filter(Boolean).join(' · ');
+  $('#pkg').textContent=m.package?'Package: '+m.package:'';
+  $('#tTotal').textContent=usd(m.total);$('#tPaid').textContent=usd(m.paid);$('#tBal').textContent=usd(m.balance);
+  const pct=m.total>0?Math.min(100,Math.round((m.paid+m.processing)/m.total*100)):0;
+  $('#barFill').style.width=pct+'%';
+  $('#progressTxt').textContent=m.total<=0?'':(m.balance<=0?(m.processing>0?'Paid in full once your bank payment clears.':'Paid in full. Thank you!'):pct+'% paid'+(m.processing>0?' (including '+usd(m.processing)+' still processing)':''));
+  const dl=$('#dues');dl.innerHTML='';
+  const row=(k,v)=>{if(v)dl.insertAdjacentHTML('beforeend',`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)};
+  if(m.deposit>0)row('Deposit',usd(m.deposit)+(m.depositPaid?' (paid)':(m.depositDue?', due '+EP.fmtDate(m.depositDue,{month:'long',day:'numeric',year:'numeric'}):'')));
+  if(m.balanceDue&&m.balance>0)row('Balance due',EP.fmtDate(m.balanceDue,{month:'long',day:'numeric',year:'numeric'}));
+
+  // history
+  const ul=$('#hist');ul.innerHTML='';
+  const pays=(m.payments||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('#histNone').classList.toggle('hide',pays.length>0);
+  pays.forEach(p=>{
+    const d=p.at?new Date(p.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+    const st=STATUS[p.status]?p.status:'';
+    ul.insertAdjacentHTML('beforeend',`<li><span><strong>${esc(KIND[p.kind]||'Payment')}</strong><br><small class="muted">${esc([d,METHOD[p.method]||p.method].filter(Boolean).join(' · '))}</small></span><span class="tag ${esc(st)}">${esc(STATUS[p.status]||p.status)}</span><span class="amt">${esc(usd(p.amount))}</span></li>`);
+  });
+
+  // pay options
+  const box=$('#payBody');box.innerHTML='';
+  if(m.total<=0){box.innerHTML='<p class="muted" style="margin:0">Your price isn\'t set yet. We\'ll let you know as soon as it is.</p>';return}
+  if(m.balance<=0){box.innerHTML='<p class="muted" style="margin:0">Nothing to pay right now. Thank you!</p>';return}
+  if(m.contract==='sent'){
+    box.innerHTML=`<p class="muted" style="margin:0">Please sign your agreement before paying.</p><div class="btns"><a class="btn" href="contract.html?event=${encodeURIComponent(id)}${EP.DEMO&&P.get('demo')==='1'?'&demo=1':''}">Sign your agreement first</a></div>`;
+    return;
+  }
+  if(!m.stripeOn){box.innerHTML='<p class="muted" style="margin:0">Online payments are coming soon. Contact us to pay another way.</p>';return}
+  const btns=document.createElement('div');btns.className='btns';box.appendChild(btns);
+  const depLeft=Math.max(0,Math.min(m.deposit-m.paid-m.processing,m.balance));
+  const addBtn=(label,amount,kind,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(cls?' '+cls:'');b.textContent=label;b.onclick=()=>pay(amount,kind,b);btns.appendChild(b)};
+  if(!m.depositPaid&&depLeft>=100)addBtn('Pay deposit '+usd(depLeft),depLeft,'deposit','');
+  addBtn('Pay full balance '+usd(m.balance),m.balance,'balance',depLeft>=100&&!m.depositPaid?'ghost':'');
+  if(m.balance>100){
+    box.insertAdjacentHTML('beforeend',`<label class="lab" for="otherAmt">Other amount</label><div class="other"><div class="dollar"><span aria-hidden="true">$</span><input id="otherAmt" type="number" inputmode="decimal" min="1" step="0.01" max="${(m.balance/100).toFixed(2)}" placeholder="0.00" aria-describedby="otherHelp"></div><button class="btn ghost" type="button" id="otherBtn">Pay</button></div><div class="muted" id="otherHelp" style="font-size:12px;margin-top:4px">Between $1.00 and ${esc(usd(m.balance))}</div>`);
+    $('#otherBtn').onclick=()=>{
+      const c=Math.round(parseFloat($('#otherAmt').value)*100);
+      if(!(c>=100)){say('Please enter at least $1.00.','bad');return}
+      if(c>m.balance){say('That is more than your balance of '+usd(m.balance)+'.','bad');return}
+      pay(c,'payment',$('#otherBtn'));
+    };
+  }
+}
+
+function pay(amount,kind,btn){
+  const all=document.querySelectorAll('#payBody button');all.forEach(b=>b.disabled=true);
+  const was=btn.textContent;btn.textContent='Opening secure checkout…';
+  EP.api({a:'pay.start',k:id,amount:amount,kind:kind}).then(r=>{
+    if(r&&r.ok&&r.url&&(/^https:\/\/checkout\.stripe\.com\//.test(r.url)||(EP.DEMO&&/^pay\.html\?/.test(r.url)))){location.href=r.url;return}
+    all.forEach(b=>b.disabled=false);btn.textContent=was;
+    say(errText(r&&r.error),'bad');
+  });
+}
+
+function cleanUrl(){
+  const u=new URL(location.href);u.searchParams.delete('session');u.searchParams.delete('cancelled');
+  history.replaceState(null,'',u.pathname+u.search+u.hash);
+}
+
+const session=P.get('session');
+if(session&&/^cs_[A-Za-z0-9_]+$/.test(session)){
+  EP.api({a:'pay.confirm',k:id,session:session}).then(r=>{
+    if(r&&r.ok&&r.status==='paid')say('Thank you, payment received!','ok');
+    else if(r&&r.ok&&r.status==='processing')say('Thank you! Your bank payment is processing. It takes a few business days to clear.','ok');
+    else if(r&&r.ok&&r.status==='pending')say('We are still waiting to hear from Stripe. Refresh this page in a minute to see your payment.','lock');
+    else say(r&&r.ok?'That payment did not go through. Nothing was charged; please try again.':errText(r&&r.error),'bad');
+    cleanUrl();return load();
+  });
+}else{
+  if(P.get('cancelled')==='1'){say('Payment cancelled. Nothing was charged.','lock');cleanUrl()}
+  load();
+}
+})();
+</script>
+</body>
+</html>

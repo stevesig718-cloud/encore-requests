@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>How did we do?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:20px 16px 22px;text-align:center}
+.hero img{display:none;width:100%;max-width:260px;height:auto;margin:0 auto 8px}
+.kicker{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font:900 30px/1.1 Archivo,sans-serif;margin:6px 0 0}
+.when{color:var(--mute);margin:8px 0 0}
+.stripe{height:5px;border-radius:99px;margin:14px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:800 20px Archivo,sans-serif;margin:0 0 10px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a4));width:0;transition:width .4s}
+.muted{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;word-break:break-word}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;font:700 15px Inter,sans-serif;text-decoration:none;color:#000;background:var(--a2);text-align:center;padding:6px 12px;border:0;cursor:pointer}
+.btn.call{background:var(--a4)}.btn.text{background:var(--a3)}.btn.mail{background:var(--a1);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--line)}
+.note.lock{border-color:var(--a3);color:var(--a3)}
+.note.demo{border-color:var(--a2);color:var(--a2)}
+.note.ok{border-color:var(--a4);color:var(--a4)}
+.note.bad{border-color:var(--a1);color:var(--a1)}
+.err{text-align:center;padding:40px 10px}
+.hide{display:none!important}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
+input[type=text],input[type=number],textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px Inter,sans-serif}
+input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+label.lab{display:block;font-weight:600;margin:14px 0 6px}
+.stars{display:flex;gap:4px;border:0;padding:0;margin:0}
+.stars legend{font-weight:600;margin-bottom:6px;padding:0}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:34px;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.stars label.on{color:var(--a3)}
+.stars input:focus-visible+label{outline:2px solid var(--a2);outline-offset:2px;border-radius:6px}
+.stars.small label{font-size:28px}
+.q{margin-top:16px}
+.yn{display:flex;gap:8px}
+.yn label{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.yn input{position:absolute;opacity:0;width:1px;height:1px}
+.yn input:checked+span{color:var(--a4)}
+.yn label:has(input:checked){border-color:var(--a4)}
+.yn input:focus-visible+span{outline:2px solid var(--a2);outline-offset:4px}
+textarea{min-height:90px;resize:vertical}
+.revs{display:grid;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div id="loading" class="err muted">Loading…</div>
+
+  <div id="bad" class="err hide">
+    <h1>We couldn't find this event</h1>
+    <p class="muted" id="badWhy">Check that you opened the full link from your email. If it still doesn't work, reach out and we'll resend it.</p>
+  </div>
+
+  <div id="app" class="hide">
+    <header class="hero">
+      <img id="logo" alt="">
+      <p class="kicker" id="kicker">Your event</p>
+      <h1 id="title">How did we do?</h1>
+      <p class="when" id="when"></p>
+      <div class="stripe"></div>
+    </header>
+
+    <div id="demoNote" class="note demo hide">Demo mode: answers are kept only in this browser.</div>
+
+    <section class="card hide" id="notYet">
+      <h2>Almost time!</h2>
+      <p class="muted" style="margin:0">Your survey opens after your event. We'll email you the link.</p>
+    </section>
+
+    <form class="card hide" id="form" novalidate>
+      <p class="muted" id="intro" style="margin:0 0 12px"></p>
+      <fieldset class="stars" id="overall" role="radiogroup" aria-required="true"><legend>Overall, how was your event?</legend></fieldset>
+      <div id="qs"></div>
+      <label class="lab" for="name">Your name (optional)</label>
+      <input type="text" id="name" maxlength="120" autocomplete="name">
+      <div id="msg" class="note bad hide" role="alert"></div>
+      <div class="btns"><button class="btn" type="submit" id="send">Send</button></div>
+    </form>
+
+    <section class="card hide" id="thanks" aria-live="polite">
+      <h2>Thank you!</h2>
+      <p class="muted" style="margin:0" id="thanksTxt">We read every answer. It means a lot that you took the time.</p>
+      <div id="revBox" class="hide">
+        <p style="margin:14px 0 0" id="revIntro"></p>
+        <div class="revs" id="revs"></div>
+      </div>
+      <div class="btns"><button class="btn ghost" type="button" id="edit">Change my answers</button></div>
+    </section>
+
+    <p class="foot">This page is private to your event.</p>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="business-demo.js"></script>
+<script>
+(function(){
+'use strict';
+const EP=window.EncorePlan,$=s=>document.querySelector(s),esc=EP.esc;
+const id=EP.eventId();
+let tpl=null;
+function fail(msg){$('#loading').classList.add('hide');$('#bad').classList.remove('hide');if(msg)$('#badWhy').textContent=msg}
+if(!id){fail();return}
+if(EP.DEMO)$('#demoNote').classList.remove('hide');
+
+function starGroup(box,name,val){
+  for(let i=1;i<=5;i++){
+    box.insertAdjacentHTML('beforeend',`<input type="radio" name="${esc(name)}" id="${esc(name)}-${i}" value="${i}"${val===i?' checked':''}><label for="${esc(name)}-${i}" aria-label="${i} star${i>1?'s':''}" title="${i} of 5">★</label>`);
+  }
+  const paint=()=>{const v=+((box.querySelector('input:checked')||{}).value||0);box.querySelectorAll('label').forEach((l,i)=>l.classList.toggle('on',i<v))};
+  box.addEventListener('change',paint);
+  box.querySelectorAll('label').forEach((l,i)=>{
+    l.addEventListener('mouseenter',()=>box.querySelectorAll('label').forEach((x,j)=>x.classList.toggle('on',j<=i)));
+  });
+  box.addEventListener('mouseleave',paint);
+  paint();
+}
+
+function buildQuestions(ans){
+  const qs=$('#qs');qs.innerHTML='';
+  (tpl.questions||[]).forEach(q=>{
+    if(!/^[A-Za-z0-9_-]+$/.test(q.id||''))return;
+    const v=ans?ans[q.id]:undefined,wrap=document.createElement('div');
+    wrap.className='q';wrap.dataset.id=q.id;
+    if(q.showIf)wrap.dataset.showIf=JSON.stringify(q.showIf);
+    if(q.type==='stars'){
+      wrap.innerHTML=`<fieldset class="stars small" role="radiogroup"><legend>${esc(q.label)}</legend></fieldset>`;
+      starGroup(wrap.querySelector('fieldset'),'q_'+q.id,+v||0);
+    }else if(q.type==='yesno'){
+      wrap.innerHTML=`<fieldset style="border:0;padding:0;margin:0"><legend class="lab" style="margin-top:0">${esc(q.label)}</legend><div class="yn">`+
+        ['yes','no'].map(o=>`<label><input type="radio" name="q_${esc(q.id)}" value="${o}"${v===o?' checked':''}><span>${o==='yes'?'Yes':'No'}</span></label>`).join('')+'</div></fieldset>';
+    }else{
+      wrap.innerHTML=`<label class="lab" for="q_${esc(q.id)}">${esc(q.label)}</label><textarea id="q_${esc(q.id)}" maxlength="2000"></textarea>`;
+      wrap.querySelector('textarea').value=typeof v==='string'?v:'';
+    }
+    qs.appendChild(wrap);
+  });
+  qs.addEventListener('change',applyShowIf);applyShowIf();
+}
+function valueOf(qid){
+  const t=document.getElementById('q_'+qid);if(t&&t.tagName==='TEXTAREA')return t.value.trim();
+  const c=document.querySelector(`input[name="q_${qid}"]:checked`);return c?c.value:'';
+}
+function applyShowIf(){
+  document.querySelectorAll('#qs .q[data-show-if]').forEach(w=>{
+    let cond={};try{cond=JSON.parse(w.dataset.showIf)}catch(e){}
+    w.classList.toggle('hide',!Object.keys(cond).every(k=>valueOf(k)===cond[k]));
+  });
+}
+
+function showThanks(){
+  $('#form').classList.add('hide');$('#thanks').classList.remove('hide');
+  // Review links are shown to EVERYONE, whatever their rating. Asking only happy
+  // clients for public reviews ("review gating") is against Google's review
+  // policy and the FTC's rule on consumer reviews, so never filter by rating here.
+  const r=tpl.reviews||{},links=(r.links||[]).filter(l=>/^https:\/\//.test(l.url||'')&&!/REPLACE-ME/.test(l.url));
+  if(links.length){
+    $('#revIntro').textContent=r.intro||'If you have a minute, a public review helps us a lot.';
+    $('#revs').innerHTML=links.map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Review us on ${esc(l.name)}</a>`).join('');
+    $('#revBox').classList.remove('hide');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+Promise.all([
+  EP.api({a:'survey',k:id}),
+  fetch('templates/survey.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+]).then(([s,t])=>{
+  if(!s||!s.ok){fail(s&&s.error==='network'?'We could not reach the server. Check your connection and try again.':null);return}
+  tpl=t||{questions:[],reviews:{}};
+  EP.theme(s.band).then(th=>{if(th&&/^data:image\/|^https:\/\//.test(th.logo||'')){const im=$('#logo');im.src=th.logo;im.alt=th.name||'';im.style.display='block'}});
+  document.title=(tpl.title||'How did we do?')+' · '+(s.couple||'');
+  $('#kicker').textContent=s.couple||'Your event';
+  $('#title').textContent=tpl.title||'How did we do?';
+  $('#when').textContent=EP.fmtDate(s.date);
+  $('#loading').classList.add('hide');$('#app').classList.remove('hide');
+  if(!s.open){$('#notYet').classList.remove('hide');return}
+  $('#intro').textContent=tpl.intro||'';
+  const ans=s.answers&&typeof s.answers==='object'?s.answers:{};
+  starGroup($('#overall'),'overall',s.rating||0);
+  buildQuestions(ans);
+  if(ans._name)$('#name').value=ans._name;
+  if(s.done)showThanks();else $('#form').classList.remove('hide');
+});
+
+$('#edit').onclick=()=>{$('#thanks').classList.add('hide');$('#form').classList.remove('hide')};
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const msg=$('#msg');msg.classList.add('hide');
+  const rating=+((document.querySelector('input[name="overall"]:checked')||{}).value||0);
+  if(rating<1){msg.textContent='Please pick 1 to 5 stars for your overall rating.';msg.classList.remove('hide');$('#overall-1').focus();return}
+  const answers={};
+  (tpl.questions||[]).forEach(q=>{
+    const w=document.querySelector(`#qs .q[data-id="${q.id}"]`);
+    if(!w||w.classList.contains('hide'))return;
+    const v=valueOf(q.id);if(v==='')return;
+    answers[q.id]=q.type==='stars'?+v:v;
+  });
+  const name=$('#name').value.trim();
+  if(name)answers._name=name;
+  const btn=$('#send');btn.disabled=true;btn.textContent='Sending…';
+  EP.api({a:'survey.save',k:id,rating:rating,answers:answers,name:name}).then(r=>{
+    btn.disabled=false;btn.textContent='Send';
+    if(r&&r.ok){showThanks();return}
+    msg.textContent=r&&r.error==='network'?'We could not reach the server. Check your connection and try again.':((r&&r.error)||'Something went wrong. Please try again.');
+    msg.classList.remove('hide');
+  });
+});
+})();
+</script>
+</body>
+</html>
