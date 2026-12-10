@@ -8,7 +8,8 @@ reception timeline and the couple's music lists.
 | --- | --- |
 | `plan.html?k=KEY` | The couple's private planner (Overview, Planning form, Timeline, Music) |
 | `plan.html?demo=1` | Try it without a back end; answers are kept only in your browser |
-| `plan-admin.html` | Steve's page: create events, copy each couple's link, see progress |
+| `plan-admin.html` | Steve's page: create events, copy each couple's link, see progress. A guest request link is made for each new event automatically. |
+| `plan-print.html?k=KEY` | Printable event packet (cover sheet, timeline, form answers, music, guest QR). Open it from the admin page. |
 | `plan/templates/*.json` | The planning form, default timeline and music lists. Edit these to change the questions. |
 | `plan/apps-script/Code.gs` | The back end, a separate Google Apps Script web app |
 
@@ -35,10 +36,27 @@ change the live song request script.
    the two new tabs and changes nothing else in the Sheet.
 4. **Deploy > New deployment > Web app**. Execute as: Me. Who has access: Anyone.
    Copy the `/exec` URL.
-5. Paste that URL into `const API=''` near the top of the script in both
-   `plan.html` and `plan-admin.html` (or send it to Claude to do in a PR).
+5. Paste that URL into `const API=''` near the top of the script in
+   `plan.html`, `plan-admin.html` and `plan-print.html` (or send it to Claude to do in a PR).
 
 ## Lockout
 
 Each event locks `lockoutDays` (default 14) days before the date. After that the
 couple can still see everything but not change it.
+
+## Emails (optional)
+
+Add these script properties, then run `installDailyTrigger` once:
+
+- `PLAN_URL`: `https://stevesig718-cloud.github.io/encore-requests/`
+- `NOTIFY_EMAIL`: where Steve gets "couple finished their form" notices
+- `REVIEW_LINK`: review link for the thank-you email (optional)
+- `FROM_NAME`: sender name, default `Booyah!`
+- `EMAILS_ON`: set to `yes` to really send. Until then every email is only
+  written to the `Plan Email Log` tab as "dry run", so you can check what
+  would go out first.
+
+Every morning around 9 it sends, from the Google account that owns the script:
+a welcome with the private link to each Booked event, reminders 45, 14 and 3
+days before the lockout while anything is unfinished, and a thank-you the day
+after. Each email goes once per event (tracked in the log tab).

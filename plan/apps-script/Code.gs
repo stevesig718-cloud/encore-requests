@@ -13,7 +13,10 @@
  *        ADMIN_KEY = a long random secret only Steve knows
  *   3. Run setup() once and approve access.
  *   4. Deploy > New deployment > Web app, execute as Me, access Anyone.
- *   5. Put the /exec URL into plan.html and plan-admin.html (const API).
+ *   5. Put the /exec URL into plan.html, plan-admin.html and plan-print.html (const API).
+ *
+ * Emails (optional, see plan/README.md): set PLAN_URL, NOTIFY_EMAIL and
+ * EMAILS_ON=yes, then run installDailyTrigger() once.
  */
 
 var EVENTS_TAB = 'Plan Events';
@@ -21,6 +24,8 @@ var DATA_TAB = 'Plan Data';
 var EVENT_COLS = ['key', 'created', 'status', 'type', 'couple', 'email', 'phone', 'date',
   'venue', 'start', 'end', 'lockoutDays', 'band', 'guestLink', 'staff', 'notes'];
 var DATA_COLS = ['key', 'section', 'json', 'updated', 'complete', 'completedAt'];
+var LOG_TAB = 'Plan Email Log';
+var LOG_COLS = ['key', 'kind', 'at', 'to', 'result'];
 var SECTIONS = ['form', 'timeline', 'music'];
 var MAX_JSON = 45000; // stays under the 50,000-character Sheet cell limit
 
@@ -28,6 +33,7 @@ function setup() {
   var ss = sheet_();
   ensureTab_(ss, EVENTS_TAB, EVENT_COLS);
   ensureTab_(ss, DATA_TAB, DATA_COLS);
+  ensureTab_(ss, LOG_TAB, LOG_COLS);
 }
 
 function doGet(e) {
@@ -44,7 +50,7 @@ function handle_(p) {
   try {
     switch (p.a) {
       case 'event': return out_(getEvent_(p.k));
-      case 'save': return out_(save_(p));
+      case 'save': return out_(saveAndNotify_(p));
       case 'admin.list': admin_(p); return out_(adminList_());
       case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
       case 'admin.update': admin_(p); return out_(adminUpdate_(p.k, p.event || {}));
@@ -102,6 +108,14 @@ function save_(p) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function saveAndNotify_(p) {
+  var r = save_(p);
+  if (r.ok && r.justCompleted) {
+    try { notifyComplete_(p.k, p.section); } catch (err) { /* never block the couple's save on email */ }
+  }
+  return r;
 }
 
 /* ---------- admin ---------- */
@@ -167,6 +181,123 @@ function adminUpdate_(key, e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- emails ---------- */
+
+var SECTION_NAMES = {form: 'planning form', timeline: 'timeline', music: 'music lists'};
+
+/** Run once from the editor to send emails every morning around 9. */
+function installDailyTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'dailyEmails') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dailyEmails').timeBased().everyDays(1).atHour(9).create();
+}
+
+/**
+ * Daily: welcome email once per booked event, reminders while planning is
+ * unfinished (45, 14 and 3 days before the lockout date), and a thank-you the
+ * day after the event. Every send is written to the Plan Email Log tab so
+ * nothing goes twice. With EMAILS_ON not set to yes, it only logs what it
+ * would have sent ("dry run").
+ */
+function dailyEmails() {
+  var sent = {};
+  sheet_().getSheetByName(LOG_TAB).getDataRange().getValues().slice(1).forEach(function (r) { sent[r[0] + '|' + r[1]] = true; });
+  var today = toDate_(ymd_(new Date()));
+  var done = completion_();
+  eventRows_().forEach(function (ev) {
+    if (!ev.email || String(ev.status).toLowerCase() !== 'booked') return;
+    var date = toDate_(ymd_(ev.date));
+    var lockout = toDate_(lockoutDate_(ev));
+    if (!date) return;
+    var toEvent = Math.round((date - today) / 864e5);
+    var toLock = lockout ? Math.round((lockout - today) / 864e5) : toEvent;
+    var finished = done[ev.key] === 3;
+    var kind = null;
+    if (toEvent === -1 || toEvent === -2) kind = 'thanks';
+    else if (toEvent > 0 && !sent[ev.key + '|welcome']) kind = 'welcome';
+    else if (toLock >= 0 && !finished) {
+      if (toLock <= 3) kind = 'remind3';
+      else if (toLock <= 14) kind = 'remind14';
+      else if (toLock <= 45) kind = 'remind45';
+    }
+    if (kind && !sent[ev.key + '|' + kind]) sendClient_(ev, kind, toLock);
+  });
+}
+
+function sendClient_(ev, kind, toLock) {
+  var props = PropertiesService.getScriptProperties();
+  var link = planLink_(ev);
+  var name = String(ev.couple || 'there');
+  var by = fmtLong_(lockoutDate_(ev));
+  var review = props.getProperty('REVIEW_LINK') || '';
+  var subj, lines;
+  if (kind === 'welcome') {
+    subj = 'Your event planner is ready';
+    lines = ['Hi ' + name + ',', 'We are so excited for ' + fmtLong_(ymd_(ev.date)) + '! Your private event planner is ready. It has three short steps: the planning form, your reception timeline and your music.',
+      'Open your planner: ' + link, 'It saves as you go, so you can come back anytime. Please finish by ' + by + '.', 'Keep this link private; anyone with it can see your plans.'];
+  } else if (kind === 'thanks') {
+    subj = 'Thank you!';
+    lines = ['Hi ' + name + ',', 'Thank you for letting us be part of your celebration. We hope you had an amazing night.'];
+    if (review) lines.push('If you have a minute, a review means the world to a small business like ours: ' + review);
+  } else {
+    subj = toLock <= 3 ? 'Final reminder: your event details are due soon' : 'Reminder: finish your event planner';
+    lines = ['Hi ' + name + ',', 'Just a reminder to finish your event planner by ' + by + '. Here is what is still open: ' + openSections_(ev.key).join(', ') + '.',
+      'Open your planner: ' + link];
+  }
+  mail_(ev.key, kind, String(ev.email), subj, lines);
+}
+
+function notifyComplete_(key, section) {
+  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
+  var ev = findEvent_(key);
+  if (!to || !ev) return;
+  var left = openSections_(key);
+  mail_(key, 'done-' + section, to, ev.couple + ' finished their ' + SECTION_NAMES[section],
+    [ev.couple + ' (' + fmtLong_(ymd_(ev.date)) + ') marked their ' + SECTION_NAMES[section] + ' complete.',
+      left.length ? 'Still open: ' + left.join(', ') + '.' : 'Everything is complete. Print the event packet from the admin page.']);
+}
+
+function mail_(key, kind, to, subject, lines) {
+  var props = PropertiesService.getScriptProperties();
+  var live = props.getProperty('EMAILS_ON') === 'yes';
+  var result = 'dry run';
+  if (live) {
+    var html = lines.map(function (l) {
+      var safe = String(l).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<p>' + safe.replace(/(https:\/\/[^\s]+)/g, '<a href="$1">$1</a>') + '</p>';
+    }).join('');
+    MailApp.sendEmail({to: to, subject: subject, body: lines.join('\n\n'), htmlBody: html, name: props.getProperty('FROM_NAME') || 'Booyah!'});
+    result = 'sent';
+  }
+  sheet_().getSheetByName(LOG_TAB).appendRow([key, kind, new Date(), to, result]);
+}
+
+function completion_() {
+  var out = {};
+  sheet_().getSheetByName(DATA_TAB).getDataRange().getValues().slice(1).forEach(function (r) {
+    if (r[4] === true || r[4] === 'TRUE') out[r[0]] = (out[r[0]] || 0) + 1;
+  });
+  return out;
+}
+
+function openSections_(key) {
+  var done = {};
+  dataRows_(key).forEach(function (r) { if (r.complete === true || r.complete === 'TRUE') done[r.section] = true; });
+  return SECTIONS.filter(function (s) { return !done[s]; }).map(function (s) { return SECTION_NAMES[s]; });
+}
+
+function planLink_(ev) {
+  var base = PropertiesService.getScriptProperties().getProperty('PLAN_URL') || 'https://stevesig718-cloud.github.io/encore-requests/';
+  if (base.slice(-1) !== '/') base += '/';
+  return base + 'plan.html?k=' + encodeURIComponent(ev.key) + (ev.band ? '&b=' + encodeURIComponent(ev.band) : '');
+}
+
+function fmtLong_(ymd) {
+  var d = toDate_(ymd);
+  return d ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'EEEE, MMMM d') : String(ymd || '');
 }
 
 /* ---------- helpers ---------- */
