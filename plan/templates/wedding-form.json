@@ -1,0 +1,133 @@
+{
+  "id": "wedding",
+  "title": "Wedding planning form",
+  "intro": "This tells us everything we need to run your day. It saves as you type, so you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The couple",
+      "fields": [
+        {"id": "couple1", "label": "Partner 1 full name", "type": "text", "required": true},
+        {"id": "couple1Say", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong", "showIf": {"field": "couple1", "notEmpty": true}},
+        {"id": "couple2", "label": "Partner 2 full name", "type": "text", "required": true},
+        {"id": "couple2Say", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong", "showIf": {"field": "couple2", "notEmpty": true}},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact (not the two of you)", "type": "text", "help": "Who we call on the day with questions: a planner, coordinator, parent or friend. Name and phone.", "required": true},
+        {"id": "hashtag", "label": "Wedding hashtag or website", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "receptionVenue", "label": "Reception venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room name at the venue", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text", "required": true},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "guestArrival", "label": "Guests arrive at", "type": "time"},
+        {"id": "receptionStart", "label": "Reception start time", "type": "time", "required": true},
+        {"id": "receptionEnd", "label": "Reception end time", "type": "time", "required": true},
+        {"id": "partyArrival", "label": "Bridal party arrives at", "type": "time"},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "floor", "label": "Which floor, and is there an elevator or stairs?", "type": "text"},
+        {"id": "loadIn", "label": "Load-in details", "type": "textarea", "help": "Where we park and unload, earliest setup time, anything the venue told you about vendors."},
+        {"id": "attire", "label": "What should we wear?", "type": "select", "options": ["Black tie", "Suit and tie", "Dress shirt, no tie", "Casual", "Theme (tell us below)"]},
+        {"id": "attireNote", "label": "Theme or color details", "type": "text", "showIf": {"field": "attire", "equals": "Theme (tell us below)"}},
+        {"id": "vendorMeal", "label": "Will there be a vendor meal for our crew?", "type": "yesno"}
+      ]
+    },
+    {
+      "title": "Ceremony",
+      "note": "Only if we are providing music or sound for your ceremony.",
+      "fields": [
+        {"id": "ceremonyHere", "label": "Are we doing your ceremony music or sound?", "type": "yesno", "required": true},
+        {"id": "ceremonyVenue", "label": "Ceremony location (if different from the reception)", "type": "text", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "ceremonyTime", "label": "Ceremony start time", "type": "time", "showIf": {"field": "ceremonyHere", "equals": "Yes"}, "required": true},
+        {"id": "officiant", "label": "Officiant name and phone", "type": "text", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "ceremonyMics", "label": "Who needs a microphone?", "type": "checks", "options": ["Officiant", "The couple (vows)", "Readers", "Singer or musician"], "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "prelude", "label": "Prelude music while guests are seated", "type": "textarea", "placeholder": "Songs, artists or a style (for example: acoustic covers)", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "familySeating", "label": "Family and grandparents seating", "type": "moment", "whoPlaceholder": "Who walks in?", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "processional", "label": "Wedding party processional", "type": "moment", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "flowerRingWalk", "label": "Flower girl and ring bearer", "type": "moment", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "brideEntrance", "label": "Bride's or couple's entrance", "type": "moment", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "unity", "label": "Unity ceremony (candle, sand, wine box…)", "type": "moment", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "readings", "label": "Readings, and who is reading", "type": "textarea", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "recessional", "label": "Recessional (walking out)", "type": "song", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "postlude", "label": "Music as guests leave the ceremony", "type": "text", "placeholder": "Song or style", "showIf": {"field": "ceremonyHere", "equals": "Yes"}},
+        {"id": "ceremonyNotes", "label": "Anything else about the ceremony", "type": "textarea", "showIf": {"field": "ceremonyHere", "equals": "Yes"}}
+      ]
+    },
+    {
+      "title": "Vendors",
+      "note": "So we can work together on the day. Leave blank any you are not using.",
+      "fields": [
+        {"id": "vendors", "label": "Your vendors", "type": "vendors",
+          "roles": ["Planner or coordinator", "Photographer", "Videographer", "Caterer", "Florist", "Cake / bakery", "Photo booth", "Officiant"],
+          "legacy": {"Planner or coordinator": "planner", "Photographer": "photographer", "Videographer": "videographer"}}
+      ]
+    },
+    {
+      "title": "Reception highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "cocktailMusic", "label": "Cocktail hour music", "type": "moment", "noWho": true},
+        {"id": "dinnerMusic", "label": "Dinner music", "type": "moment", "noWho": true},
+        {"id": "introductions", "label": "Grand entrance / introductions", "type": "moment"},
+        {"id": "welcome", "label": "Welcome speech", "type": "moment", "noSong": true},
+        {"id": "blessing", "label": "Blessing or prayer", "type": "moment", "noSong": true},
+        {"id": "toasts", "label": "Toasts", "type": "moment", "noSong": true, "whoPlaceholder": "Who is giving toasts, in order"},
+        {"id": "dinnerStyle", "label": "Dinner style", "type": "select", "options": ["Plated", "Buffet", "Family style", "Food stations", "Heavy hors d'oeuvres"]},
+        {"id": "dinnerRelease", "label": "How are tables released for dinner?", "type": "select", "options": ["Servers handle it", "DJ calls tables", "All at once", "Not sure yet"], "showIf": {"field": "dinnerStyle", "equals": ["Buffet", "Food stations"]}},
+        {"id": "firstDance", "label": "First dance", "type": "moment"},
+        {"id": "parentDance1", "label": "Father / daughter dance", "type": "moment"},
+        {"id": "parentDance2", "label": "Mother / son dance", "type": "moment"},
+        {"id": "partyDance", "label": "Bridal party dance", "type": "moment"},
+        {"id": "anniversaryDance", "label": "Anniversary dance", "type": "moment"},
+        {"id": "moneyDance", "label": "Money / dollar dance", "type": "moment"},
+        {"id": "cakeCutting", "label": "Cake cutting", "type": "moment"},
+        {"id": "bouquetToss", "label": "Bouquet toss", "type": "moment"},
+        {"id": "garterToss", "label": "Garter toss", "type": "moment"},
+        {"id": "sendOff", "label": "Grand exit / send-off", "type": "moment"},
+        {"id": "lastDance", "label": "Last dance", "type": "moment"},
+        {"id": "otherDances", "label": "Other special dances or moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Introductions",
+      "note": "Write names the way you want them announced. Add a pronunciation hint in brackets if needed, for example Siobhan [shi-VAWN].",
+      "fields": [
+        {"id": "introStyle", "label": "How do you want to be introduced?", "type": "radio", "options": ["Wedding party, then the two of us", "Just the two of us", "No introductions"], "required": true},
+        {"id": "introSong", "label": "Song for the wedding party entrance", "type": "song", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "coupleIntroSong", "label": "Song for the couple's entrance", "type": "song", "showIf": {"field": "introStyle", "equals": ["Wedding party, then the two of us", "Just the two of us"]}},
+        {"id": "parents1", "label": "Parents of partner 1", "type": "text", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "parents2", "label": "Parents of partner 2", "type": "text", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "grandparents", "label": "Grandparents", "type": "text", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "flowerRing", "label": "Flower girl and ring bearer", "type": "text", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "pairs", "label": "Wedding party pairs, in the order they enter", "type": "pairs", "count": 10, "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "honorAttendants", "label": "Maid / matron of honor and best man", "type": "text", "showIf": {"field": "introStyle", "equals": "Wedding party, then the two of us"}},
+        {"id": "coupleIntro", "label": "How should we introduce the two of you?", "type": "text", "placeholder": "For example: Mr. and Mrs. Smith", "showIf": {"field": "introStyle", "equals": ["Wedding party, then the two of us", "Just the two of us"]}, "required": true}
+      ]
+    },
+    {
+      "title": "Music style",
+      "note": "Your must-play and do-not-play songs go on the Music tab. This part is about the overall feel.",
+      "fields": [
+        {"id": "vibe", "label": "Describe the vibe you want for the night", "type": "textarea"},
+        {"id": "genres", "label": "Genres or eras you love", "type": "textarea"},
+        {"id": "dnpStyles", "label": "Artists or genres we should never play", "type": "textarea", "help": "Single songs go on the Do Not Play list in the Music tab."},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"]},
+        {"id": "groupDances", "label": "Group dances you'd like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Shout", "Hora", "Conga line", "None, please"]},
+        {"id": "guestRequests", "label": "Should we take song requests from guests?", "type": "radio", "options": ["Yes", "Only if they fit the vibe", "No"]}
+      ]
+    },
+    {
+      "title": "Other information",
+      "fields": [
+        {"id": "announcements", "label": "Special announcements (birthdays, anniversaries, memorials)", "type": "textarea"},
+        {"id": "memorial", "label": "Anyone you'd like remembered, and how", "type": "textarea", "help": "For example a moment of silence, a song, or a mention during the toast."},
+        {"id": "avoid", "label": "Anything we should avoid (topics, games, people on the mic)?", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

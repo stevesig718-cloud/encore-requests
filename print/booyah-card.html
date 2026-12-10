@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booyah! · Request card and table tent (print)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--mute:#b9b9c6;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box}
+body{margin:0;background:#1a1a1f;color:#eee;font:16px/1.45 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{max-width:880px;margin:0 auto;padding:16px}
+.bar h1{font:800 22px Archivo,sans-serif;margin:0 0 6px}
+.bar p{margin:6px 0;color:#c9c9d3;font-size:14px}
+.bar a{color:var(--a2);word-break:break-all}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--a1);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;border:1px solid #444;color:#eee}
+.sheet{background:#fff;margin:16px auto;box-shadow:0 6px 30px #0008;overflow:hidden}
+.p-cards{width:8.5in;height:11in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.p-tent{position:relative;width:11in;height:8.5in;display:grid;grid-template-rows:1fr 1fr}
+.panel{background:#000;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.3in;position:relative}
+.p-cards .panel{border:1px dashed #555}
+.p-tent .panel{flex-direction:row;gap:.5in;padding:.35in .6in}
+.p-tent .panel.flip{transform:rotate(180deg)}
+.p-tent .fold{position:absolute;left:0;right:0;top:50%;border-top:1px dashed #666}
+.logo{max-width:2.4in;max-height:1in;display:block}
+.word{font:800 40px Archivo,sans-serif;letter-spacing:.5px;line-height:1}
+.stripe{height:5px;width:1.8in;border-radius:99px;margin:.12in auto;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.cta{font:800 22px Archivo,sans-serif;line-height:1.1;margin:0}
+.qr{background:#fff;border-radius:10px;padding:6px;margin:.14in 0;line-height:0}
+.qr svg{display:block;shape-rendering:crispEdges}
+.p-cards .qr svg{width:2.2in;height:2.2in}
+.p-tent .qr svg{width:2.9in;height:2.9in}
+.sub{color:var(--mute);font-size:12px;margin:0}
+.foot{margin-top:.1in;font-size:11px;color:var(--mute);letter-spacing:.4px}
+.foot b{color:var(--ink)}
+.txt{display:flex;flex-direction:column;align-items:center;max-width:4in}
+.p-tent .word{font-size:56px}.p-tent .cta{font-size:32px}.p-tent .sub{font-size:15px}.p-tent .foot{font-size:13px}
+.wrap{overflow-x:auto;padding:0 16px}
+@media (max-width:900px){.wrap .p-cards{zoom:.42}.wrap .p-tent{zoom:.32}}
+@media print{
+  @page{margin:0}
+  body{background:#fff}
+  .bar,.noprint{display:none!important}
+  .wrap{padding:0;overflow:visible}
+  .wrap .sheet{zoom:1;margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  body.only-cards .p-tent,body.only-tent .p-cards{display:none}
+}
+@page cards{size:letter portrait}
+@page tent{size:letter landscape}
+.p-cards{page:cards}.p-tent{page:tent}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Booyah! request card and table tent</h1>
+  <p>Page 1: four 4.25 x 5.5 in cards on letter paper, cut on the dashed lines. Page 2: a table tent on letter paper (landscape), fold on the dashed line so it stands up with the QR on both sides.</p>
+  <p>The QR opens the live Booyah! request page for the test weekend (event <b>booyah-weekend-test</b>), the same link as the 28 x 40 in poster. Test it with your phone camera before printing.</p>
+  <p class="small">Link: <a id="reqLink" href="#"></a></p>
+  <button class="btn" type="button" onclick="document.body.className='';print()">Print both</button>
+  <button class="btn ghost" type="button" onclick="document.body.className='only-cards';print()">Print cards only</button>
+  <button class="btn ghost" type="button" onclick="document.body.className='only-tent';print()">Print table tent only</button>
+  <p>Print at 100% (actual size), margins none, background graphics on.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="qr" viewBox="0 0 77 77"><path fill="#fff" d="M0 0h77v77h-77z"/><path class="qrline" stroke="#000" d="M2 2.5h7m4 0h1m2 0h1m1 0h3m2 0h6m2 0h2m4 0h1m1 0h1m3 0h2m1 0h1m3 0h1m2 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h7m-73 1h1m5 0h1m4 0h1m3 0h4m1 0h2m1 0h3m4 0h2m4 0h1m7 0h5m1 0h1m4 0h1m1 0h4m1 0h1m3 0h1m5 0h1m-73 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m2 0h2m3 0h1m2 0h1m1 0h2m2 0h1m3 0h4m1 0h6m2 0h1m1 0h2m6 0h1m1 0h3m1 0h1m-73 1h1m1 0h3m1 0h1m1 0h1m4 0h4m1 0h1m1 0h3m2 0h3m1 0h1m1 0h1m2 0h5m2 0h1m1 0h1m1 0h3m3 0h2m1 0h1m1 0h2m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-73 1h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h2m2 0h1m3 0h7m1 0h1m2 0h3m1 0h4m1 0h5m1 0h1m3 0h2m1 0h2m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m-73 1h1m5 0h1m1 0h5m1 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h4m1 0h1m2 0h2m2 0h3m3 0h1m1 0h2m6 0h3m1 0h1m3 0h1m5 0h1m-73 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-65 1h5m1 0h1m1 0h2m2 0h1m1 0h3m3 0h1m3 0h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m3 0h1m2 0h5m1 0h2m-63 1h1m1 0h5m3 0h1m2 0h4m1 0h3m3 0h8m2 0h1m1 0h1m1 0h1m2 0h2m1 0h5m2 0h4m2 0h2m2 0h1m1 0h2m1 0h5m-69 1h4m4 0h3m4 0h2m3 0h1m1 0h5m1 0h1m1 0h1m3 0h2m2 0h7m3 0h1m1 0h1m2 0h3m2 0h1m2 0h2m4 0h2m1 0h1m-73 1h1m4 0h3m1 0h1m3 0h5m1 0h1m1 0h2m1 0h2m3 0h1m2 0h4m2 0h2m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h4m1 0h1m1 0h2m1 0h5m-72 1h1m2 0h1m2 0h1m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m5 0h7m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h1m1 0h1m3 0h1m-72 1h3m2 0h2m2 0h2m3 0h1m2 0h1m3 0h1m2 0h1m2 0h1m7 0h3m3 0h2m1 0h4m1 0h1m1 0h4m1 0h3m1 0h1m3 0h5m1 0h1m1 0h1m-73 1h1m1 0h1m2 0h1m1 0h1m4 0h5m2 0h1m1 0h3m5 0h2m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m4 0h2m3 0h2m1 0h1m2 0h2m2 0h1m3 0h1m-68 1h8m2 0h1m1 0h1m1 0h3m3 0h1m7 0h2m3 0h1m5 0h2m3 0h5m1 0h2m1 0h1m1 0h5m1 0h3m1 0h1m1 0h3m-71 1h1m4 0h1m3 0h1m1 0h2m1 0h2m1 0h1m2 0h5m1 0h2m2 0h3m2 0h2m1 0h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h2m2 0h4m1 0h1m3 0h2m-72 1h3m1 0h2m1 0h1m3 0h2m2 0h2m2 0h8m3 0h1m4 0h1m5 0h5m4 0h1m4 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m-72 1h2m4 0h1m1 0h2m2 0h1m1 0h4m7 0h1m1 0h2m1 0h2m4 0h1m3 0h2m1 0h1m5 0h3m3 0h4m2 0h2m1 0h2m1 0h1m2 0h2m-72 1h1m2 0h3m2 0h2m1 0h2m5 0h2m1 0h2m3 0h1m2 0h5m1 0h2m1 0h5m2 0h1m2 0h5m2 0h1m1 0h1m2 0h3m1 0h2m2 0h4m-73 1h6m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m6 0h1m1 0h3m3 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2m-73 1h2m2 0h4m3 0h1m1 0h4m2 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h4m5 0h2m1 0h3m1 0h1m1 0h1m4 0h3m1 0h1m1 0h6m1 0h2m1 0h1m-72 1h1m3 0h1m2 0h5m1 0h1m1 0h3m1 0h7m1 0h3m4 0h3m4 0h1m2 0h2m1 0h1m6 0h3m1 0h2m2 0h1m1 0h1m2 0h1m1 0h3m-68 1h2m3 0h2m1 0h1m1 0h1m4 0h1m2 0h3m7 0h2m3 0h3m2 0h1m1 0h2m3 0h2m1 0h2m2 0h2m2 0h2m1 0h5m1 0h3m-73 1h2m1 0h1m1 0h1m3 0h4m2 0h2m1 0h1m6 0h4m1 0h5m3 0h1m1 0h1m3 0h1m2 0h3m1 0h3m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m-67 1h2m1 0h5m2 0h2m2 0h1m4 0h10m1 0h1m1 0h4m4 0h2m1 0h9m1 0h1m1 0h3m2 0h2m1 0h5m1 0h1m-69 1h3m3 0h1m1 0h5m2 0h2m2 0h2m1 0h1m3 0h4m3 0h1m1 0h1m1 0h4m1 0h1m3 0h1m1 0h2m3 0h6m3 0h1m3 0h2m-69 1h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h2m4 0h4m1 0h1m1 0h1m1 0h3m-72 1h1m1 0h2m3 0h3m1 0h1m3 0h1m1 0h1m2 0h4m3 0h2m3 0h1m1 0h1m2 0h2m2 0h3m3 0h3m2 0h4m1 0h2m2 0h1m1 0h1m3 0h1m-69 1h2m2 0h5m2 0h1m1 0h2m1 0h2m2 0h3m1 0h5m2 0h1m1 0h1m1 0h3m3 0h1m1 0h6m2 0h4m1 0h3m2 0h1m2 0h7m-71 1h3m1 0h1m2 0h1m1 0h1m1 0h2m4 0h1m2 0h1m3 0h3m2 0h4m2 0h2m3 0h3m1 0h4m2 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m5 0h3m-71 1h1m1 0h2m2 0h1m3 0h1m1 0h1m4 0h1m1 0h2m3 0h1m1 0h1m6 0h1m3 0h2m3 0h1m7 0h2m6 0h1m1 0h3m1 0h1m2 0h1m3 0h2m-70 1h2m2 0h1m2 0h1m2 0h1m3 0h2m1 0h2m2 0h2m2 0h3m5 0h1m1 0h1m1 0h1m3 0h4m1 0h2m1 0h3m1 0h2m1 0h1m3 0h1m1 0h3m3 0h1m-71 1h1m1 0h2m1 0h2m3 0h3m2 0h1m3 0h4m1 0h1m1 0h3m1 0h1m3 0h2m2 0h1m3 0h1m1 0h4m2 0h2m1 0h1m2 0h1m3 0h1m2 0h1m2 0h1m1 0h2m1 0h1m-73 1h3m1 0h2m2 0h3m3 0h1m2 0h1m1 0h1m1 0h1m7 0h2m4 0h3m1 0h4m1 0h2m4 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m5 0h1m-69 1h1m1 0h6m2 0h1m3 0h1m2 0h1m3 0h7m1 0h5m1 0h1m2 0h1m1 0h2m1 0h3m2 0h2m2 0h1m1 0h5m1 0h1m2 0h1m1 0h2m3 0h2m-72 1h4m2 0h1m1 0h1m2 0h2m2 0h2m1 0h1m2 0h2m1 0h1m1 0h1m4 0h1m4 0h1m1 0h2m2 0h1m3 0h3m1 0h2m1 0h1m1 0h2m4 0h1m2 0h4m2 0h2m-72 1h1m3 0h2m1 0h1m2 0h4m2 0h2m3 0h1m1 0h3m1 0h1m1 0h2m1 0h4m6 0h4m1 0h1m2 0h3m4 0h1m2 0h1m5 0h1m1 0h2m1 0h1m-73 1h1m2 0h2m2 0h2m2 0h3m5 0h2m6 0h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h2m9 0h1m1 0h4m1 0h1m2 0h1m3 0h2m-70 1h3m1 0h2m2 0h2m1 0h1m1 0h1m5 0h2m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m3 0h2m1 0h1m3 0h1m3 0h1m1 0h3m1 0h3m1 0h2m2 0h5m1 0h3m-73 1h1m1 0h2m5 0h1m2 0h4m1 0h4m2 0h4m9 0h5m2 0h2m2 0h4m1 0h1m2 0h5m1 0h3m1 0h2m1 0h1m-67 1h3m1 0h3m2 0h1m2 0h1m1 0h1m1 0h2m3 0h1m1 0h4m2 0h1m3 0h2m7 0h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m1 0h2m-73 1h1m3 0h2m2 0h1m1 0h3m2 0h1m2 0h3m1 0h1m2 0h4m1 0h2m3 0h1m1 0h1m3 0h2m2 0h2m3 0h1m1 0h1m4 0h2m4 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-73 1h1m1 0h2m2 0h2m2 0h4m3 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h1m1 0h4m1 0h4m2 0h1m1 0h1m1 0h3m1 0h2m1 0h2m1 0h2m1 0h2m2 0h3m3 0h2m-70 1h1m5 0h5m1 0h1m2 0h1m7 0h1m2 0h3m1 0h2m1 0h10m1 0h1m1 0h2m1 0h3m1 0h2m1 0h3m3 0h5m1 0h2m-73 1h1m1 0h1m1 0h6m2 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h5m2 0h1m3 0h4m5 0h5m2 0h2m1 0h1m1 0h3m2 0h2m1 0h5m1 0h2m-69 1h2m3 0h1m1 0h2m2 0h1m3 0h2m2 0h3m3 0h3m6 0h1m1 0h6m3 0h1m2 0h1m3 0h6m1 0h3m3 0h1m3 0h1m-72 1h1m1 0h2m1 0h1m1 0h4m1 0h2m3 0h4m1 0h2m1 0h1m1 0h1m1 0h3m11 0h1m1 0h1m1 0h2m2 0h2m4 0h1m1 0h2m1 0h2m1 0h1m1 0h5m-69 1h1m3 0h2m1 0h1m1 0h1m1 0h2m1 0h3m3 0h1m3 0h3m2 0h1m4 0h4m1 0h2m3 0h2m1 0h4m1 0h4m3 0h2m3 0h1m2 0h2m-71 1h9m3 0h3m1 0h1m1 0h2m2 0h8m3 0h3m4 0h7m2 0h1m10 0h9m1 0h1m-72 1h1m6 0h1m6 0h2m1 0h2m1 0h2m1 0h2m3 0h2m1 0h1m2 0h1m1 0h1m2 0h6m6 0h1m3 0h3m3 0h1m1 0h1m1 0h2m1 0h4m-73 1h1m1 0h1m1 0h3m2 0h1m3 0h1m2 0h1m1 0h2m1 0h3m4 0h4m1 0h4m1 0h1m1 0h1m1 0h2m1 0h9m2 0h1m2 0h1m1 0h3m1 0h1m5 0h2m-73 1h1m1 0h2m3 0h2m3 0h1m2 0h4m1 0h2m2 0h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m4 0h1m1 0h1m2 0h2m4 0h1m-73 1h1m1 0h2m1 0h4m3 0h1m3 0h5m2 0h1m1 0h1m3 0h2m2 0h4m5 0h1m2 0h1m4 0h3m3 0h1m1 0h1m1 0h3m1 0h3m-67 1h1m1 0h3m5 0h1m1 0h2m2 0h3m1 0h2m1 0h4m3 0h4m1 0h3m2 0h3m1 0h1m1 0h3m8 0h1m1 0h1m4 0h1m2 0h1m1 0h3m-69 1h1m2 0h2m7 0h2m3 0h5m1 0h2m1 0h4m1 0h3m5 0h1m2 0h1m4 0h3m5 0h1m2 0h3m2 0h4m2 0h1m-71 1h2m3 0h5m4 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m6 0h1m2 0h2m4 0h1m-66 1h1m1 0h2m1 0h2m2 0h1m1 0h1m3 0h1m2 0h1m1 0h2m1 0h2m1 0h2m7 0h2m6 0h1m1 0h1m1 0h2m2 0h2m1 0h1m2 0h1m2 0h1m3 0h5m1 0h1m-71 1h2m3 0h1m1 0h1m3 0h7m1 0h2m2 0h2m3 0h3m4 0h3m3 0h2m1 0h3m1 0h1m1 0h2m2 0h2m1 0h4m1 0h1m1 0h1m4 0h1m-68 1h2m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h6m4 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m3 0h3m1 0h1m1 0h5m-71 1h2m3 0h3m1 0h1m1 0h1m3 0h1m1 0h3m3 0h2m3 0h3m1 0h1m4 0h1m3 0h1m2 0h1m2 0h2m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m5 0h1m-73 1h3m1 0h4m2 0h1m3 0h1m1 0h1m1 0h5m1 0h1m1 0h3m1 0h1m3 0h3m1 0h1m4 0h3m5 0h2m3 0h1m4 0h6m2 0h3m-72 1h1m1 0h1m2 0h1m1 0h2m3 0h2m3 0h2m3 0h1m2 0h2m2 0h3m5 0h1m2 0h5m1 0h3m2 0h2m2 0h3m4 0h4m1 0h1m2 0h1m-71 1h2m1 0h1m1 0h3m1 0h1m4 0h2m2 0h3m1 0h1m3 0h1m4 0h2m1 0h1m2 0h3m3 0h3m4 0h3m2 0h1m1 0h2m3 0h3m1 0h1m1 0h1m2 0h2m-70 1h2m2 0h1m1 0h1m1 0h1m1 0h3m7 0h1m1 0h1m1 0h1m3 0h1m6 0h1m6 0h2m2 0h2m2 0h1m1 0h5m3 0h1m3 0h1m-68 1h1m3 0h1m1 0h1m2 0h5m2 0h1m1 0h2m1 0h1m2 0h8m1 0h5m5 0h7m1 0h2m1 0h1m2 0h2m2 0h1m1 0h9m-64 1h1m2 0h3m1 0h1m1 0h1m4 0h1m1 0h1m3 0h3m1 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m2 0h5m4 0h1m3 0h1m1 0h1m-71 1h7m2 0h2m1 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m3 0h2m3 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h5m1 0h3m1 0h1m1 0h5m-73 1h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h2m3 0h3m2 0h2m2 0h8m3 0h2m1 0h4m1 0h2m6 0h1m3 0h1m-69 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m4 0h7m1 0h1m1 0h1m1 0h3m3 0h9m1 0h3m2 0h1m3 0h2m1 0h9m-72 1h1m1 0h3m1 0h1m1 0h1m2 0h1m5 0h2m3 0h4m3 0h3m4 0h2m1 0h4m1 0h1m3 0h1m2 0h1m2 0h1m2 0h2m3 0h1m2 0h4m1 0h1m1 0h1m-73 1h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h3m1 0h6m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m2 0h2m1 0h4m4 0h5m1 0h3m3 0h1m1 0h1m2 0h1m-73 1h1m5 0h1m6 0h1m2 0h1m2 0h2m1 0h1m1 0h4m1 0h1m1 0h4m2 0h2m1 0h1m1 0h2m1 0h3m4 0h1m1 0h4m1 0h2m2 0h1m1 0h2m1 0h1m3 0h1m-73 1h7m1 0h3m1 0h1m1 0h3m3 0h1m1 0h1m2 0h1m2 0h1m2 0h1m3 0h2m1 0h1m7 0h1m1 0h2m1 0h2m5 0h1m7 0h3m2 0h2"/></symbol>
+</defs></svg>
+
+<template id="panelTpl">
+  <div class="txt">
+    <img class="logo" alt="Booyah!" hidden><div class="word">BOOYAH!</div>
+    <div class="stripe"></div>
+    <p class="cta">Scan to request a song</p>
+  </div>
+  <div class="qr"><svg role="img" aria-label="QR code: Booyah! song request page"><use href="#qr"/></svg></div>
+  <div class="txt">
+    <p class="sub">Request a song · Tip the band · Follow Booyah!</p>
+    <p class="foot">Powered by <b>Encore</b></p>
+  </div>
+</template>
+
+<div class="wrap">
+  <section class="sheet p-cards" aria-label="Request cards, four per page">
+    <div class="panel"></div><div class="panel"></div><div class="panel"></div><div class="panel"></div>
+  </section>
+  <section class="sheet p-tent" aria-label="Table tent">
+    <div class="panel flip"></div><div class="panel"></div><div class="fold"></div>
+  </section>
+</div>
+
+<script>
+const LINK='https://stevesig718-cloud.github.io/encore-requests/?c=eyJhcGkiOiJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYndZaWdaVVlIaUU0STBIVEFoRzUybHMwMUhuNGJ1QlVxaVNwMnE2TE9MVUoxSGdlZjBzeDNmcV9ydHRHQkNyMEp3bC9leGVjIiwiZCI6IkJvb3lhaCEiLCJ0aCI6ImJvb3lhaCIsInNsIjoiYm9veWFoIiwiZSI6ImJvb3lhaC13ZWVrZW5kLXRlc3QiLCJuIjoiQm9veWFoISBsaXZlIiwiZHQiOiIyMDI2LTEyLTEyIn0';
+const a=document.getElementById('reqLink');a.href=LINK;a.textContent=LINK;
+const tpl=document.getElementById('panelTpl');
+document.querySelectorAll('.panel').forEach(p=>p.appendChild(tpl.content.cloneNode(true)));
+// Use the band logo from the theme when it loads; the BOOYAH! wordmark stays as the fallback.
+fetch('../themes/booyah.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{
+  if(!t||typeof t.logo!=='string'||!/^data:image\/(png|webp|jpeg|svg\+xml);base64,/.test(t.logo))return;
+  document.querySelectorAll('.logo').forEach(img=>{img.onload=()=>{img.hidden=false;img.nextElementSibling.remove()};img.src=t.logo});
+}).catch(()=>{});
+</script>
+</body>
+</html>

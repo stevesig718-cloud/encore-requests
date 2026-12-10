@@ -1,0 +1,52 @@
+{
+  "id": "school",
+  "title": "School dance planning form",
+  "intro": "This tells us everything we need for your dance. It saves as you type. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "School and contacts",
+      "fields": [
+        {"id": "school", "label": "School name", "type": "text", "required": true},
+        {"id": "dance", "label": "Which dance?", "type": "select", "options": ["Prom", "Homecoming", "Winter formal", "Sadie Hawkins", "Middle school dance", "Other"], "required": true},
+        {"id": "sponsor", "label": "Staff sponsor name", "type": "text", "required": true},
+        {"id": "phone", "label": "Sponsor phone", "type": "tel", "required": true},
+        {"id": "email", "label": "Sponsor email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact (if different)", "type": "text"},
+        {"id": "billing", "label": "PO or payment details", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "students", "label": "Expected number of students", "type": "number", "min": 0, "required": true},
+        {"id": "grades", "label": "Grades attending", "type": "checks", "options": ["6", "7", "8", "9", "10", "11", "12"]},
+        {"id": "startTime", "label": "Dance start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Dance end time", "type": "time", "required": true},
+        {"id": "loadIn", "label": "Load-in door, parking and earliest setup time", "type": "textarea"},
+        {"id": "theme", "label": "Theme", "type": "text"}
+      ]
+    },
+    {
+      "title": "Program",
+      "fields": [
+        {"id": "court", "label": "Court announcement (king, queen…)", "type": "moment", "whoPlaceholder": "Who announces, and roughly when"},
+        {"id": "courtDance", "label": "Court dance", "type": "moment"},
+        {"id": "seniorSong", "label": "Senior or class song", "type": "moment"},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherProgram", "label": "Anything else on the program", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music rules",
+      "note": "Specific songs to play or skip go on the Music tab.",
+      "fields": [
+        {"id": "explicit", "label": "Lyrics", "type": "radio", "options": ["Clean / radio edits only", "Approved list only"], "required": true},
+        {"id": "banned", "label": "Songs, artists or dances the school does not allow", "type": "textarea"},
+        {"id": "requests", "label": "Should we take student requests?", "type": "radio", "options": ["Yes", "Only if they are clean", "No"]},
+        {"id": "genres", "label": "What your students are into", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

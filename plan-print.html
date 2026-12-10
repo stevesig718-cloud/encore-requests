@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Event packet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eee;color:#111;font:13px/1.45 Inter,system-ui,Arial,sans-serif}
+.page{background:#fff;max-width:8.5in;margin:16px auto;padding:.5in;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+h1{font:800 24px/1.15 Arial,sans-serif;margin:0}
+h2{font:800 16px Arial,sans-serif;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #111;break-after:avoid}
+h3{font:700 13px Arial,sans-serif;margin:12px 0 4px;break-after:avoid}
+.sub{color:#555;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;vertical-align:top;padding:4px 6px;border-bottom:1px solid #ddd}
+th{width:38%;color:#444;font-weight:600}
+.etl-table th{width:auto;font-size:11px;text-transform:uppercase;color:#666;border-bottom:1px solid #999}
+.etl-table tr{break-inside:avoid}
+.etl-table .w{white-space:nowrap;font-weight:700;width:1%}
+.etl-table .d{color:#777;font-size:11px;font-weight:400}
+.etl-table .mc{margin-top:3px;background:#fff7d1;border-left:3px solid #e0b400;padding:2px 5px}
+.empty{color:#999}
+.qrbox{display:flex;gap:16px;align-items:center;break-inside:avoid}
+.qrbox svg{width:1.6in;height:1.6in}
+.bar{max-width:8.5in;margin:12px auto 0;display:flex;gap:8px;justify-content:flex-end;padding:0 4px}
+.bar button,.bar a{font:700 14px Arial,sans-serif;border:0;border-radius:999px;padding:8px 16px;background:#111;color:#fff;cursor:pointer;text-decoration:none}
+.bar a{background:#fff;color:#111;border:1px solid #bbb}
+.err{max-width:8.5in;margin:16px auto;background:#fee;border:1px solid #c00;padding:12px;border-radius:8px}
+.cols{columns:2;column-gap:24px}
+.cols>div{break-inside:avoid}
+li{margin:2px 0}
+.note{color:#555;font-style:italic}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;padding:0}.bar{display:none}@page{margin:.5in}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="plan-admin.html">← Admin</a><button onclick="print()">Print or save as PDF</button></div>
+<div class="err" id="err" hidden></div>
+<div class="page" id="page" hidden></div>
+<script src="plan/vendor/qrcode.js"></script>
+<script src="plan/form.js"></script>
+<script src="plan/timeline.js"></script>
+<script>
+{
+/* Same URL as in plan.html. */
+const API='';
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>e.append(k));return e};
+const P=new URLSearchParams(location.search);const KEY=(P.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
+let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
+const fail=m=>{$('#err').textContent=m;$('#err').hidden=false};
+function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+const blank=()=>el('span',{class:'empty'},'—');
+async function start(){
+  if(!API)return fail('Set the API URL in plan-print.html first (see plan/README.md).');
+  if(!ADMIN)return fail('Open this from the admin page after entering your admin key.');
+  if(!KEY)return fail('Missing event key.');
+  let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'admin.detail',k:KEY,admin:ADMIN})})).json()}catch(e){return fail('Could not reach the planner back end.')}
+  if(!r.ok)return fail(r.error||'Could not load this event.');
+  const ev=r.event,S=ev.sections||{};
+  const [ftpl,mcfg,ttpl]=await Promise.all([EncoreForm.loadTemplate(ev.type),...['plan/templates/music-lists.json','plan/templates/wedding-timeline.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json()))]);
+  const pg=$('#page');document.title=(ev.couple||'Event')+' · Event packet';
+  const status=s=>S[s]?(S[s].complete?'Complete':'In progress')+(S[s].updated?', last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Not started';
+  pg.append(el('h1',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue,ev.start?fmtTime(ev.start)+(ev.end?' to '+fmtTime(ev.end):''):''].filter(Boolean).join(' · ')));
+  const cover=el('table');[['Type',ev.type],['Status',ev.status],['Client email',ev.email],['Client phone',ev.phone],['Staff',ev.staff],['Planning locks',ev.lockout?fmtDate(ev.lockout):''],['Planning form',status('form')],['Timeline',status('timeline')],['Music',status('music')],['Private notes',ev.notes]]
+    .forEach(([k,v])=>cover.append(el('tr',{},el('th',{},k),el('td',{},v||blank()))));
+  pg.append(el('h2',{},'Cover sheet'),cover);
+  // timeline
+  pg.append(el('h2',{},'Timeline'));const tl=S.timeline&&S.timeline.data;
+  if(tl&&tl.items&&tl.items.length)pg.append(EncoreTimeline.table(EncoreTimeline.normalize(tl,ttpl,ev),{form:(S.form&&S.form.data)||{}}));else pg.append(el('p',{class:'empty'},'Not started'));
+  // form
+  const F=(S.form&&S.form.data)||{};
+  EncoreForm.printInto(pg,ftpl,F);
+  // music
+  pg.append(el('h2',{},'Music'));const M=(S.music&&S.music.data)||{lists:{}};const cols=el('div',{class:'cols'});
+  mcfg.lists.forEach(L=>{const arr=(M.lists||{})[L.id]||[];cols.append(el('div',{},el('h3',{},`${L.name} (${arr.length})`),arr.length?el('ol',{style:'margin:0;padding-left:18px'},arr.map(s=>el('li',{},el('strong',{},s.t),s.a?' – '+s.a:'',s.n?el('span',{class:'note'},' ('+s.n+')'):''))):el('div',{class:'empty'},'None')))});
+  pg.append(cols);if(M.playlist)pg.append(el('p',{},el('strong',{},'Playlist link: '),M.playlist));
+  // guest QR
+  if(/^https:\/\//.test(ev.guestLink||'')&&window.qrcode){const q=qrcode(0,'M');q.addData(ev.guestLink);q.make();const box=el('div',{class:'qrbox'});const holder=el('div');holder.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+    box.append(holder,el('div',{},el('strong',{},'Guest song requests'),el('div',{style:'word-break:break-all;color:#555'},ev.guestLink)));pg.append(el('h2',{},'Guest request QR'),box)}
+  pg.hidden=false;
+}
+start();
+}
+</script>
+</body>
+</html>

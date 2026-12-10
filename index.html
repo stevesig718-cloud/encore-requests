@@ -129,6 +129,7 @@ body.themed .done .big{color:var(--a4)}
     <label class="chk"><input type="checkbox" id="optEmail"> <span>Email me about upcoming shows and promotions. Unsubscribe anytime.</span></label>
     <label>Mobile number<input id="jPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
     <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</span></label>
+    <p class="small mute" id="privNote" style="margin:10px 0 0">We'll only use this to send you show news. Reply STOP or unsubscribe anytime.</p>
     <div class="err" id="jErr" role="alert"></div>
     <button class="btn ghost" id="joinBtn">Sign me up</button>
   </form>
@@ -137,7 +138,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-08a';
+const VER='2026-12-10m';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
@@ -152,6 +153,7 @@ if(C.n)$('#evName').textContent=C.n+(C.vn?' · '+C.vn:'')+(C.ct?' · '+C.ct:'');
 if(C.w)$('#welcome').textContent=C.w;
 $('#followName').textContent=act;document.title=(C.d?C.d+' · ':'')+'Request a Song';
 if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.`;
+if(C.d)$('#privNote').textContent=`We'll only use this to send you ${C.d} show news. Reply STOP or unsubscribe anytime.`;
 if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for coming out! Follow along below for the next show.</p>'}
 
 /* quick picks (used when no song list is set) */
@@ -171,7 +173,7 @@ const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');$('#pkNote').classList.toggle('hide',!!list||!SONGS.length);if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
 function unpick(){$('#picked').classList.add('hide');$('#song').value='';$('#artist').value='';fromList=false;if(SONGS.length){$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide')}else $('#otherBox').classList.remove('hide')}
 $('#unpick').onclick=unpick;
-function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>(q||!cat||g.split('|').some(x=>cat==='g:'+x)||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
+function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>!isDnp(t,a)&&(q||!cat||g.split('|').some(x=>cat==='g:'+x)||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
   const L=$('#list');L.innerHTML='';hits.slice(0,500).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
   $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}`:'No match on our list. Try another word, or request a different song below.'}
 let songsReq='';
@@ -181,6 +183,12 @@ function loadSongs(sl){if(!sl||!/^[a-z0-9-]+$/.test(sl)||songsReq)return;songsRe
   $('#cat').onchange=e=>{catTouched=true;cat=e.target.value;drawList()};
   drawList()}).catch(()=>{})}
 loadSongs(C.sl);
+/* wedding guest links (made by plan-admin.html): ask the Encore Plan back end for the couple's Do Not Play list and whether requests are closed */
+let DNP=[];
+function isDnp(t,a){const nt=norm(t||'').trim(),na=norm(a||'').trim();if(!nt)return false;return DNP.some(x=>x.t===nt&&(!x.a||!na||x.a===na||na.includes(x.a)||x.a.includes(na)))}
+if(C.g&&/^[A-Za-z0-9_-]{16}$/.test(C.g)&&/^https:\/\/script\.google\.com\//.test(C.pa||''))fetch(C.pa+'?a=guest&g='+encodeURIComponent(C.g)).then(r=>r.json()).then(r=>{if(!r||!r.ok)return;
+  if(r.closed){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for celebrating with us!</p>';return}
+  DNP=(r.dnp||[]).map(x=>({t:norm(String(x.t||'')).trim(),a:norm(String(x.a||'')).trim()})).filter(x=>x.t);if(SONGS.length)drawList()}).catch(()=>{});
 $('#q').addEventListener('input',drawList);
 $('#otherBtn').onclick=()=>{$('#listBox').classList.add('hide');$('#otherBox').classList.remove('hide');$('#otherNote').classList.remove('hide');fromList=false;$('#song').value=$('#q').value.trim();$('#song').focus()};
 
@@ -194,11 +202,11 @@ function itunes(term,entity,cb2){const id=++jp,cb='itcb'+id,sc=document.createEl
 function local(){const st=norm($('#song').value.trim()),ar=norm($('#artist').value.trim());const box=$('#look');
   if(st.length<2&&ar.length<2){box.classList.add('hide');return}
   const hits=SONGS.filter(([t,a])=>(!st||norm(t).includes(st))&&(!ar||norm(a).includes(ar))).slice(0,8);
-  box.classList.remove('hide');box.innerHTML='';hits.forEach(([t,a])=>addRow(box,t,a+' · on our list',()=>pick(t,a,true)));
+  box.classList.remove('hide');box.innerHTML='';hits.filter(([t,a])=>!isDnp(t,a)).forEach(([t,a])=>addRow(box,t,a+' · on our list',()=>pick(t,a,true)));
   if(!hits.length)msg(SONGS.length?'Not on our song list. You can still send it as a special request, or tap "Search all music".':'Tap "Search all music" to look it up.')}
 function songSearch(){const term=($('#song').value+' '+$('#artist').value).trim();if(term.length<2){$('#look').classList.add('hide');return}
   msg('Searching…');itunes(term,'song',rs=>{const box=$('#look');if(!rs){msg('Search is unavailable. Just send it as typed.');return}box.innerHTML=SONGS.length?'<p class="small mute" style="padding:8px 12px;margin:0">Not on our usual list. We\'ll try!</p>':'';const seen=new Set();
-    rs.forEach(r=>{const t=r.trackName,a=r.artistName;if(!t)return;const k=(t+'|'+a).toLowerCase();if(seen.has(k))return;seen.add(k);addRow(box,t,a,()=>pick(t,a,false))});
+    rs.forEach(r=>{const t=r.trackName,a=r.artistName;if(!t||isDnp(t,a))return;const k=(t+'|'+a).toLowerCase();if(seen.has(k))return;seen.add(k);addRow(box,t,a,()=>pick(t,a,false))});
     if(!box.querySelector('button'))msg('No matches. Just send it as typed.')})}
 $('#song').addEventListener('input',local);
 $('#artist').addEventListener('input',local);
@@ -206,7 +214,7 @@ $('#lookBtn').onclick=()=>{clearTimeout(tmr);if(!($('#song').value+$('#artist').
 
 /* tips */
 let methods=[];
-function setPay(){methods=[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
+function setPay(){methods=C.nt?[]:[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
 $('#pay').innerHTML='';methods.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;$('#pay').appendChild(o)});
 $('#tipBox').classList.toggle('hide',!methods.length)}
 setPay();
@@ -233,6 +241,7 @@ $('#reqForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('#err').textContent='';
   if($('#hp').value)return;
   const song=$('#song').value.trim();if(!song){$('#err').textContent=SONGS.length?'Pick a song from the list, or tap "Request a different song".':'Please enter a song title.';(SONGS.length&&!$('#listBox').classList.contains('hide')?$('#q'):$('#song')).focus();return}
+  if(isDnp(song,$('#artist').value)){$('#err').textContent='The couple asked us not to play that one. Pick another song?';return}
   const t=methods.length?tip:0;
   if(methods.length&&t<min){$('#err').textContent=`The minimum tip is $${min}.`;return}
   lastId=sub();const pay=methods.length&&t>0?$('#pay').selectedOptions[0].textContent:'';
@@ -275,6 +284,7 @@ if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).
   if(!C.sl&&typeof t.sl==='string')loadSongs(t.sl);if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);if(/^https:\/\//.test(t.book||'')){$('#bookBtn').href=t.book;$('#bookTxt').textContent=`Book ${act} for Your Event`;$('#bookBtn').classList.remove('hide')}drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
+if(C.nt)$('#foot').classList.add('hide');
 
 /* opt-in */
 $('#joinForm').addEventListener('submit',async ev=>{
