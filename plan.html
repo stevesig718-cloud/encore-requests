@@ -60,6 +60,17 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 .lock{background:#3a2a00;border:1px solid var(--a3);color:var(--a3);border-radius:12px;padding:10px 12px;margin-top:14px}
 .err{background:#3a0014;border:1px solid var(--a1);border-radius:12px;padding:12px;margin-top:14px}
 .hide{display:none!important}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:thin}
+.chips button{flex:0 0 auto;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:600 13px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:#000}
+.chips.sub button[aria-pressed=true]{background:var(--a3);border-color:var(--a3)}
+.pick{max-height:420px;overflow-y:auto}
+.pick li{grid-template-columns:1fr auto}
+.pick .btns{display:flex;gap:4px;align-items:center}
+.pick .btns button{width:auto;padding:0 8px;font-size:13px}
+.pick .btns button[aria-pressed=true]{background:var(--a4);border-color:var(--a4);color:#000}
+.pick .btns button.never[aria-pressed=true]{background:#ff5a5a;border-color:#ff5a5a}
+.pick .btns a{color:var(--mute);text-decoration:none;font-size:13px;padding:0 4px}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
 .foot a{color:var(--a2)}
 @media (max-width:520px){.row,.add{grid-template-columns:1fr}}
@@ -100,6 +111,10 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
   <section id="p-music" class="pane hide"><div class="card">
     <h2>Your music</h2><p class="mute small">Search our song list or type any song. Add a note to any song (for example "for Grandma" or "radio edit please").</p>
     <datalist id="songList"></datalist>
+    <div id="finder" class="hide"><h3>Need ideas?</h3><p class="mute small" style="margin:0">Pick a list, then tap Must, Maybe or Never on any song. Tap again to take it off.</p>
+      <div class="chips" id="fChips" role="group" aria-label="Song ideas"></div><div class="chips sub hide" id="fSub" role="group" aria-label="Narrow the set list"></div>
+      <input id="fSearch" placeholder="Filter these songs" aria-label="Filter song ideas" style="margin-top:8px">
+      <ul class="songs pick" id="fList"></ul></div>
     <div id="lists"></div>
     <h3>Spotify or Apple Music playlist</h3><input id="playlist" type="url" placeholder="Paste a playlist link (optional)">
     <div class="actions"><button class="btn done" data-complete="music">Mark music lists complete</button><span class="status" data-status="music"></span></div></div></section>
@@ -182,7 +197,7 @@ async function drawTimelineShare(){
 }
 
 /* ---------- music ---------- */
-let SONGS=[];
+let SONGS=[],SUG=null,MCFG=null;const REDRAW={},PICKS=['must','maybe','dnp'];
 function splitSong(v){const m=String(v).split(/\s+[—–-]\s+/);return m.length>1?{t:m[0].trim(),a:m.slice(1).join(' - ').trim()}:{t:String(v).trim(),a:''}}
 function drawMusic(cfg){
   const box=$('#lists');box.innerHTML='';const M=STATE.music;
@@ -199,10 +214,46 @@ function drawMusic(cfg){
       arr.push({t:title,a:artist,n:''});t.value='';a.value='';redraw();queueSave('music');t.focus()};
     const addRow=el('div',{class:'add'},t,a,el('button',{class:'btn sm',type:'button',onclick:add},'Add'));
     [t,a].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+    REDRAW[L.id]=redraw;
     box.append(el('div',{class:'listhead'},el('h3',{},L.name),cnt),L.id==='dnp'?el('p',{class:'mute small',style:'margin:2px 0 0'},'Guests using your guest request link can\'t request these.'):'',ul,addRow);redraw();
   });
+  MCFG=cfg;drawFinder();
   const pl=$('#playlist');pl.value=M.playlist||'';pl.disabled=LOCKED;pl.oninput=()=>{M.playlist=pl.value;queueSave('music')};
 }
+
+/* ---------- song ideas: Must / Maybe / Never ---------- */
+const same=(x,t,a)=>x.t.toLowerCase()===t.toLowerCase()&&(x.a||'').toLowerCase()===(a||'').toLowerCase();
+function whereIs(t,a){const L=(STATE.music&&STATE.music.lists)||{};return PICKS.find(id=>(L[id]||[]).some(x=>same(x,t,a)))||''}
+function capOf(id){const L=MCFG&&MCFG.lists.find(x=>x.id===id);return L?L.cap:999}
+function pickSong(id,t,a){if(LOCKED||!STATE.music)return;const L=STATE.music.lists,cur=whereIs(t,a);
+  if(cur===id){L[id]=L[id].filter(x=>!same(x,t,a))}
+  else{L[id]=L[id]||[];if(L[id].length>=capOf(id)){FMSG=`Your ${(MCFG.lists.find(x=>x.id===id)||{}).name||'list'} is full. Remove a song first.`;drawFinderList();return}
+    let note='';if(cur){const old=L[cur].find(x=>same(x,t,a));note=old&&old.n||'';L[cur]=L[cur].filter(x=>!same(x,t,a))}
+    L[id].push({t,a,n:note})}
+  FMSG='';rebindLists();[id,cur].forEach(k=>k&&REDRAW[k]&&REDRAW[k]());queueSave('music');drawFinderList()}
+/* drawMusic's redraw closures hold the old array; point them at the new ones by redrawing the whole music area */
+function rebindLists(){const y=window.scrollY;drawMusic(MCFG);window.scrollTo(0,y)}
+let FGROUP='',FSUB='',FMSG='';
+function finderGroups(){const g=[];if(SONGS.length)g.push({id:'set',name:'Our set list'});(SUG&&SUG.groups||[]).forEach(x=>g.push(x));return g}
+function drawFinder(){const groups=finderGroups(),box=$('#finder');if(!groups.length){box.classList.add('hide');return}box.classList.remove('hide');
+  if(!groups.some(x=>x.id===FGROUP))FGROUP=groups[0].id;
+  const ch=$('#fChips');ch.innerHTML='';groups.forEach(x=>ch.append(el('button',{type:'button','aria-pressed':String(x.id===FGROUP),onclick:()=>{FGROUP=x.id;FSUB='';drawFinder()}},x.name)));
+  const sub=$('#fSub');sub.innerHTML='';sub.classList.toggle('hide',FGROUP!=='set');
+  if(FGROUP==='set'){const dec=[...new Set(SONGS.map(r=>r[4]).filter(Boolean))].sort((a,b)=>decN(a)-decN(b)),sty=[...new Set(SONGS.flatMap(r=>String(r[3]||'').split('|')).filter(Boolean))].sort();
+    [['','All'],...sty.map(v=>['s:'+v,v]),...dec.map(v=>['d:'+v,v])].forEach(([v,lab])=>sub.append(el('button',{type:'button','aria-pressed':String(v===FSUB),onclick:()=>{FSUB=v;drawFinder()}},lab)))}
+  const q=$('#fSearch');q.oninput=drawFinderList;drawFinderList()}
+function decN(d){const n=parseInt(d,10);return isNaN(n)?9999:n<30?2000+n:n<100?1900+n:n}
+function finderSongs(){if(FGROUP==='set')return SONGS.filter(r=>!FSUB||(FSUB.startsWith('s:')?String(r[3]||'').split('|').includes(FSUB.slice(2)):r[4]===FSUB.slice(2))).map(r=>[r[0],r[1]||'']);
+  const g=(SUG&&SUG.groups||[]).find(x=>x.id===FGROUP);return g?g.songs:[]}
+function drawFinderList(){const ul=$('#fList');ul.innerHTML='';const q=$('#fSearch').value.trim().toLowerCase();
+  if(FMSG)ul.append(el('li',{},el('div',{class:'a'},FMSG),''));
+  const rows=finderSongs().filter(([t,a])=>!q||(t+' '+a).toLowerCase().includes(q));
+  if(!rows.length)ul.append(el('li',{},el('div',{class:'a'},'No songs match. You can still type any song in the lists below.'),''));
+  rows.slice(0,150).forEach(([t,a])=>{const cur=whereIs(t,a),b=(id,lab,cls)=>el('button',{type:'button',class:cls||'','aria-pressed':String(cur===id),disabled:LOCKED,'aria-label':`${lab}: ${t}`,onclick:()=>pickSong(id,t,a)},lab);
+    ul.append(el('li',{},el('div',{},el('div',{class:'s'},t),a?el('div',{class:'a'},a):''),
+      el('div',{class:'btns'},b('must','Must'),b('maybe','Maybe'),b('dnp','Never','never'),el('a',{href:'https://open.spotify.com/search/'+encodeURIComponent(t+' '+a),target:'_blank',rel:'noopener','aria-label':`Listen to ${t} on Spotify`,title:'Listen on Spotify'},'▶'))))});
+  if(rows.length>150)ul.append(el('li',{},el('div',{class:'a'},`Showing 150 of ${rows.length}. Type in the filter to find more.`),''))}
+function loadSuggestions(){fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){SUG=j;if(MCFG)drawFinder()}}).catch(()=>{})}
 
 /* ---------- theme ---------- */
 function theme(band){
@@ -215,7 +266,13 @@ function theme(band){
     if(t.sl)loadSongs(t.sl)}).catch(()=>{});
 }
 function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
-  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})))}).catch(()=>{})}
+  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));if(MCFG)drawFinder()}).catch(()=>{})}
+
+/* Fill what we already know (names, venue, times) so the couple doesn't type it twice. Only on a brand new form. */
+function prefillForm(tpl){const ids=new Set((JSON.stringify(tpl).match(/"id":"[A-Za-z0-9_]+"/g)||[]).map(x=>x.slice(6,-1))),F=STATE.form,put=(k,v)=>{if(v&&ids.has(k)&&!F[k])F[k]=v};
+  const names=String(EV.couple||'').replace(/\s*\(.*?\)\s*/g,' ').split(/\s*(?:&|\+|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+  if(names.length===2){put('couple1',names[0]);put('couple2',names[1])}
+  put('receptionVenue',EV.venue);put('receptionStart',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('receptionEnd',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'')}
 
 /* ---------- start ---------- */
 async function start(){
@@ -238,6 +295,7 @@ async function start(){
   const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
   TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
+  if(!S.form||!S.form.data)prefillForm(ftpl);loadSuggestions();
   drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
   $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 }
