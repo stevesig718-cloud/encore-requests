@@ -124,7 +124,7 @@ let EV=null,LOCKED=false;const STATE={form:{},timeline:null,music:null},DONE={fo
 /* ---------- back end (real or demo) ---------- */
 const DKEY='encore-plan-demo';
 function demoDB(){try{return JSON.parse(localStorage.getItem(DKEY))||null}catch(e){return null}}
-function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',guestLink:'',lockout:new Date(d.getTime()-14*864e5).toISOString().slice(0,10),locked:false,sections:{}}}
+function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',guestLink:'',lockout:d.toISOString().slice(0,10),locked:false,sections:{}}}
 async function api(body){
   if(DEMO){let db=demoDB()||demoEvent();
     if(body.a==='event')return{ok:true,event:db};

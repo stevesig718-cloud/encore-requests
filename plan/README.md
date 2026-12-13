@@ -43,8 +43,10 @@ change the live song request script.
 
 ## Lockout
 
-Each event locks `lockoutDays` (default 14) days before the date. After that the
-couple can still see everything but not change it.
+By default (`lockoutDays` 0) couples can make changes right up to the day of
+the event, the way Steve runs DJ Intelligence. Set `lockoutDays` on an event to
+lock it that many days before; after that the couple can still see everything
+but not change it.
 
 ## Emails (optional)
 
