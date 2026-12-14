@@ -87,6 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
+  if(!load.started){load.started=true;startQueue();loadSongs();offerImport()}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';
@@ -176,6 +177,112 @@ $('#hSave').onclick=async()=>{
   await save({handle:h},'Link changed');
 };
 const confirmChange={armed:false};
+
+/* ---------- live queue ---------- */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round(+n*100)/100).toFixed(+n%1?2:0);
+const PAYN={venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal',card:'Card',none:''};
+let reqs=[],chan=null,qTimer=null;
+async function loadQueue(){
+  if(!act)return;
+  const since=new Date(Date.now()-12*3600e3).toISOString();
+  const {data,error}=await sb.from('requests').select('*').eq('act_id',act.id).gte('created_at',since).order('created_at',{ascending:true}).limit(500);
+  if(error){$('#qList').innerHTML=`<p class="bad">${esc(error.message)}</p>`;return}
+  reqs=data;drawQueue();
+}
+function reqRow(r,done){
+  const who=[r.guest_name,r.message].filter(Boolean).map(esc).join(' · ');
+  const tip=r.tip>0?`<span class="tip">${money(r.tip)}</span>`:'';
+  const pay=r.tip>0?`<span class="pill">${PAYN[r.pay_method]||''}${r.status==='played'?(r.paid?' · paid':' · not paid yet'):''}</span>`:'';
+  const t=new Date(r.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const btns=done
+    ?`<div class="acts">${r.status==='played'&&r.tip>0?`<button class="ghost" data-r="${r.id}" data-paid="${r.paid?0:1}">${r.paid?'Undo paid':'Paid'}</button>`:''}<button class="ghost" data-r="${r.id}" data-st="new">Back to queue</button></div>`
+    :`<div class="acts"><button data-r="${r.id}" data-st="played">Played</button><button class="ghost" data-r="${r.id}" data-st="skipped">Skip</button></div>`;
+  return `<div class="req">${tip}<b>${esc(r.song)}</b>${r.artist?` <span class="mute">${esc(r.artist)}</span>`:''}${done?`<span class="pill">${r.status}</span>`:''}${pay}<div class="mute">${t}${who?' · '+who:''}</div>${btns}</div>`;
+}
+function drawQueue(){
+  const waiting=reqs.filter(r=>r.status==='new').sort((a,b)=>b.tip-a.tip||new Date(a.created_at)-new Date(b.created_at));
+  const done=reqs.filter(r=>r.status!=='new').sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+  const played=reqs.filter(r=>r.status==='played');
+  $('#qNew').textContent=waiting.length;$('#qPlayed').textContent=played.length;
+  $('#qTips').textContent=money(played.reduce((s,r)=>s+(+r.tip||0),0));
+  $('#qList').innerHTML=waiting.length?waiting.map(r=>reqRow(r,false)).join(''):'<p class="mute">No requests waiting.</p>';
+  $('#qDone').innerHTML=done.length?done.map(r=>reqRow(r,true)).join(''):'<p class="mute">Nothing yet.</p>';
+  const qb=$('#nav [data-go=queue]');if(qb)qb.textContent=waiting.length?`Queue (${waiting.length})`:'Queue';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-r]');if(!b)return;
+  const patch=b.dataset.st?{status:b.dataset.st}:{paid:b.dataset.paid==='1'};
+  b.disabled=true;
+  const {data,error}=await sb.from('requests').update(patch).eq('id',b.dataset.r).select().single();
+  b.disabled=false;
+  if(error){toast(error.message,true);return}
+  reqs=reqs.map(r=>r.id===data.id?data:r);drawQueue();
+});
+function startQueue(){
+  loadQueue();
+  if(chan)sb.removeChannel(chan);
+  chan=sb.channel('q-'+act.id).on('postgres_changes',{event:'*',schema:'public',table:'requests',filter:'act_id=eq.'+act.id},p=>{
+    const r=p.new;if(!r||!r.id)return;
+    const i=reqs.findIndex(x=>x.id===r.id);
+    if(i<0){reqs.push(r);if(r.status==='new')toast(`New request: ${r.song}${r.tip>0?' ('+money(r.tip)+')':''}`)}else reqs[i]=r;
+    drawQueue();
+  }).subscribe();
+  clearInterval(qTimer);qTimer=setInterval(loadQueue,30000);  // backup in case live updates drop
+}
+
+/* ---------- songs ---------- */
+let songs=[];
+async function loadSongs(){
+  const {data,error}=await sb.from('songs').select('id,title,artist,decade,styles').eq('act_id',act.id).order('title').limit(3000);
+  if(error){$('#sCount').textContent=error.message;return}
+  songs=data;drawSongs();
+}
+function drawSongs(){
+  $('#sCount').textContent=songs.length?`${songs.length} songs on your request page.`:'No songs yet. Add some below so guests can pick from your list.';
+  const f=$('#sFind').value.trim().toLowerCase();
+  const rows=(f?songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(f)):songs).slice(0,60);
+  $('#sList').innerHTML=rows.map(s=>`<div class="req"><b>${esc(s.title)}</b> <span class="mute">${esc(s.artist)}</span>${s.decade?`<span class="pill">${esc(s.decade)}</span>`:''}${s.styles?`<span class="pill">${esc(s.styles.replace(/\|/g,', '))}</span>`:''}<div class="acts"><button class="ghost" data-del="${s.id}">Remove</button></div></div>`).join('')+(songs.length>rows.length&&!f?`<p class="mute">Showing 60. Search to find others.</p>`:'');
+}
+$('#sFind').addEventListener('input',drawSongs);
+$('#sList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const {error}=await sb.from('songs').delete().eq('id',b.dataset.del);
+  if(error){toast(error.message,true);return}
+  songs=songs.filter(s=>String(s.id)!==b.dataset.del);drawSongs();
+});
+function parseSongs(text){
+  return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    let t,a='',d='',st='';
+    if(l.includes('\t')){[t,a='',d='',st='']=l.split('\t').map(x=>x.trim())}
+    else{const m=l.split(/\s+[-–—]\s+/);t=m[0];a=m.slice(1).join(' - ')}
+    return {title:(t||'').slice(0,120),artist:a.slice(0,120),decade:d.slice(0,20),styles:st.split(/[|,/]/).map(x=>x.trim()).filter(Boolean).join('|').slice(0,80)};
+  }).filter(s=>s.title&&!/^title$/i.test(s.title));
+}
+async function addSongs(list,msg){
+  const have=new Set(songs.map(s=>(s.title+'|'+s.artist).toLowerCase()));
+  const rows=list.filter(s=>{const k=(s.title+'|'+s.artist).toLowerCase();if(have.has(k))return false;have.add(k);return true}).map(s=>({...s,act_id:act.id}));
+  if(!rows.length){toast('Those songs are already on your list.');return}
+  for(let i=0;i<rows.length;i+=500){const {error}=await sb.from('songs').insert(rows.slice(i,i+500));if(error){toast(error.message,true);break}}
+  await loadSongs();toast(msg||`Added ${rows.length} songs`);
+}
+$('#sAdd').onclick=async()=>{const l=parseSongs($('#sPaste').value);if(!l.length){toast('Paste at least one song first.',true);return}
+  $('#sAdd').disabled=true;await addSongs(l);$('#sAdd').disabled=false;$('#sPaste').value=''};
+$('#sClear').onclick=async()=>{
+  if(!songs.length)return;
+  if(!$('#sClear').dataset.armed){$('#sClear').dataset.armed='1';$('#sClear').textContent='Tap again to delete all songs';setTimeout(()=>{delete $('#sClear').dataset.armed;$('#sClear').textContent='Delete all songs'},5000);return}
+  delete $('#sClear').dataset.armed;$('#sClear').textContent='Delete all songs';
+  const {error}=await sb.from('songs').delete().eq('act_id',act.id);if(error){toast(error.message,true);return}
+  songs=[];drawSongs();toast('Song list cleared');
+};
+// Acts that already have a list on the original request page (songs/<handle>.json) can bring it over in one tap.
+async function offerImport(){
+  try{const r=await fetch(`songs/${act.handle}.json`,{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    const rows=(Array.isArray(j)?j:j.songs||[]).filter(Array.isArray).map(x=>({title:String(x[0]||'').slice(0,120),artist:String(x[1]||'').slice(0,120),styles:String(x[3]||'').slice(0,80),decade:String(x[4]||'').slice(0,20)})).filter(s=>s.title);
+    if(!rows.length)return;const b=$('#sImport');b.textContent=`Bring over your current list (${rows.length} songs)`;b.classList.remove('hide');
+    b.onclick=async()=>{b.disabled=true;await addSongs(rows);b.disabled=false};
+  }catch(e){}
+}
 
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('vReset');$('#nav').classList.add('hide');return}if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')load()});
 load();
