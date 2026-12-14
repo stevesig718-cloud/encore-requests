@@ -182,6 +182,14 @@ create policy admins_self on public.admins for select using (user_id = auth.uid(
 drop policy if exists reserved_read on public.reserved_handles;
 create policy reserved_read on public.reserved_handles for select using (true);
 
+-- Table access for the API roles (RLS above still decides which rows)
+grant usage on schema public to anon, authenticated;
+grant select, update on public.acts to authenticated;
+grant insert, delete on public.acts to authenticated;          -- admin-only through RLS
+grant select, insert, update, delete on public.act_members to authenticated;  -- writes admin-only through RLS
+grant select, insert, update, delete on public.invites to authenticated;      -- admin-only through RLS
+grant select on public.admins to authenticated;
+grant select on public.reserved_handles to anon, authenticated;
 grant select on public.acts_public to anon, authenticated;
 grant execute on function public.handle_available(text) to anon, authenticated;
 grant execute on function public.claim_invite(text,text,text,text) to authenticated;
