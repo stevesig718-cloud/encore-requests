@@ -87,7 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
-  if(!load.started){load.started=true;startQueue();loadSongs();offerImport()}
+  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport()}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';

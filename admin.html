@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encore · Admin</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0b10;--card:#15151d;--ink:#fff;--mute:#b4b4c4;--line:#2b2b38;--accent:#ff2fb3;--ok:#3ddc84;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 60px}h1{font-size:1.5rem}h2{font-size:1.2rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.row{border-top:1px solid var(--line);padding:12px 0}.row:first-of-type{border-top:0}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.hide{display:none!important}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:46px;background:var(--accent);color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+input{width:100%;font:inherit;color:var(--ink);background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+.pill{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:6px;color:var(--mute)}
+code{background:#0f0f15;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:1.05rem}
+.stats{display:flex;gap:10px;text-align:center}.stats div{flex:1;background:#0f0f15;border-radius:12px;padding:10px}.stats b{display:block;font-size:1.4rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Encore admin</h1>
+  <p id="msg" class="mute">Loading...</p>
+  <div id="app" class="hide">
+    <div class="card stats"><div><b id="sActs">0</b>acts</div><div><b id="sOpen">0</b>open now</div><div><b id="sReq">0</b>requests (30 days)</div><div><b id="sTips">$0</b>tips played (30 days)</div></div>
+    <div class="card"><h2>New invite code</h2>
+      <input id="note" maxlength="80" placeholder="Who is it for? (for example: Jane, acoustic duo)">
+      <button id="mk">Make invite code</button>
+      <p id="mkOut" class="mute"></p></div>
+    <div class="card"><h2>Invite requests</h2><div id="reqs"><p class="mute">None yet.</p></div></div>
+    <div class="card"><h2>Bands and DJs</h2><div id="acts"></div></div>
+    <div class="card"><h2>Unused invite codes</h2><div id="codes"></div></div>
+  </div>
+</main>
+<script src="encore-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s),CFG=window.ENCORE||{};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(Math.round(+n*100)/100).toLocaleString();
+const msg=t=>{$('#msg').innerHTML=t;$('#msg').classList.remove('hide')};
+const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+const {data:{session}}=await sb.auth.getSession();
+if(!session)return msg('Please <a href="act.html" style="color:#ff6fcb">sign in</a> first, then come back to this page.');
+const {data:adm}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+if(!adm)return msg('This page is for Encore admins only.');
+$('#msg').classList.add('hide');$('#app').classList.remove('hide');
+
+async function acts(){
+  const {data,error}=await sb.rpc('admin_acts');if(error){$('#acts').textContent=error.message;return}
+  $('#sActs').textContent=data.length;$('#sOpen').textContent=data.filter(a=>a.is_open).length;
+  $('#sReq').textContent=data.reduce((s,a)=>s+ +a.requests_30d,0);$('#sTips').textContent=money(data.reduce((s,a)=>s+ +a.tips_played_30d,0));
+  $('#acts').innerHTML=data.map(a=>`<div class="row"><b>${esc(a.name)}</b><span class="pill">${esc(a.kind)}</span><span class="pill">${esc(a.plan)}</span>${a.is_open?'<span class="pill ok">open</span>':''}${a.status==='paused'?'<span class="pill bad">paused</span>':''}${a.has_stripe?'<span class="pill">stripe</span>':''}
+    <div class="mute"><a href="https://${esc(CFG.requestDomain)}/${esc(a.handle)}" target="_blank" rel="noopener" style="color:inherit">${esc(CFG.requestDomain)}/${esc(a.handle)}</a> · ${esc(a.owner_email||'no owner')} · ${a.songs} songs · ${a.requests_30d} requests, ${a.played_30d} played, ${money(a.tips_played_30d)} tips (30 days)</div>
+    <button class="ghost" data-pause="${a.id}" data-to="${a.status==='paused'?'active':'paused'}">${a.status==='paused'?'Un-pause':'Pause'}</button></div>`).join('')||'<p class="mute">No acts yet.</p>';
+}
+async function codes(){
+  const {data}=await sb.from('invites').select('code,note,created_at').is('used_by',null).order('created_at',{ascending:false});
+  $('#codes').innerHTML=(data||[]).map(c=>`<div class="row"><code>${esc(c.code)}</code> <span class="mute">${esc(c.note||'')}</span></div>`).join('')||'<p class="mute">None.</p>';
+}
+async function reqs(){
+  const {data}=await sb.from('invite_requests').select('*').order('created_at',{ascending:false}).limit(100);
+  $('#reqs').innerHTML=(data||[]).map(r=>`<div class="row"><b>${esc(r.name)}</b><span class="pill">${esc(r.kind)}</span><span class="pill">${esc(r.status)}</span>
+    <div class="mute">${esc(r.email)}${r.phone?' · '+esc(r.phone):''}${r.city?' · '+esc(r.city):''} · ${new Date(r.created_at).toLocaleDateString()}</div>
+    ${r.link?`<div class="mute">${esc(r.link)}</div>`:''}${r.note?`<div>${esc(r.note)}</div>`:''}
+    ${r.status==='invited'?`<div>Code: <code>${esc(r.invite_code||'')}</code> <a style="color:#ff6fcb" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Your Encore invite')}&body=${encodeURIComponent(`Hi ${r.name}!\n\nHere is your Encore invite code: ${r.invite_code}\n\n1. Go to ${CFG.siteUrl}/act.html\n2. Sign in with Google, or create an account with your email\n3. Enter the code and pick your request link\n\nSee you at the show!`)}">Email it</a></div>`
+      :r.status==='new'?`<button data-inv="${r.id}">Make invite</button><button class="ghost" data-dec="${r.id}">Decline</button>`:''}</div>`).join('')||'<p class="mute">None yet.</p>';
+}
+async function newCode(note){
+  const {data,error}=await sb.from('invites').insert({note}).select('code').single();
+  if(error)throw error;return data.code;
+}
+$('#mk').onclick=async()=>{try{const c=await newCode($('#note').value.trim()||null);$('#mkOut').innerHTML=`New code: <code>${esc(c)}</code>. Send it with the link ${esc(CFG.siteUrl)}/act.html`;$('#note').value='';codes()}catch(e){$('#mkOut').textContent=e.message}};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pause){b.disabled=true;const {error}=await sb.from('acts').update({status:b.dataset.to}).eq('id',b.dataset.pause);if(error){b.textContent=error.message;return}acts()}
+  if(b.dataset.inv){b.disabled=true;const {data:r}=await sb.from('invite_requests').select('name').eq('id',b.dataset.inv).single();
+    try{const c=await newCode('Request: '+r.name);await sb.from('invite_requests').update({status:'invited',invite_code:c}).eq('id',b.dataset.inv);reqs();codes()}catch(err){b.disabled=false}}
+  if(b.dataset.dec){await sb.from('invite_requests').update({status:'declined'}).eq('id',b.dataset.dec);reqs()}
+});
+acts();codes();reqs();
+})();
+</script>
+</body>
+</html>
