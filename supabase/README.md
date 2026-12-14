@@ -51,3 +51,12 @@ Setup (once):
 ## Phase 4: home page invite requests + admin screen
 
 Run `supabase/phase4.sql`. It adds `invite_requests` (the home page form, through `request_invite`) and `admin_acts()` (the admin screen's list). Then make Steve an admin with the commented line at the end of the file. The admin screen is at `/admin.html`, and admins also see an "Encore admin" button on the dashboard's QR tab.
+
+## Phase 5: membership levels (Stripe subscriptions)
+
+Proposed levels: Free (5% of card tips), Pro (2%), Premium (0%). Steve sets the prices.
+1. Run `supabase/phase5.sql`.
+2. In Stripe (test mode): Products > add "Encore Pro" and "Encore Premium", each with a monthly price. Turn on the customer portal (Settings > Billing > Customer portal).
+3. Supabase Edge Function secrets: `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` (price ids), `STRIPE_WEBHOOK_SECRET`.
+4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`, plus a Connect endpoint for `account.updated`.
+5. In `encore-config.js` set `plans: { pro: '$15/month', premium: '$35/month' }` (the text shown on the buttons). Until then the dashboard says "coming soon".

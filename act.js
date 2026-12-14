@@ -87,7 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
-  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}}
+  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';
@@ -110,6 +110,7 @@ function fill(){
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
+  drawPlan();
   $('#tvLink').href='tv.html?a='+encodeURIComponent(a.handle);
 }
 ['#dDecades','#dStyles'].forEach(i=>$(i).addEventListener('input',setOpenOptions));
@@ -226,6 +227,29 @@ document.addEventListener('click',async e=>{
     const x=reqs.find(q=>q.id===data.id);if(x){x.card_status=res.card_status;if(res.card_status==='charged')x.paid=true}drawQueue();
     if(res.card_status==='charged')toast(`Card tip of ${money(data.tip)} charged`);
   }
+});
+
+/* ---------- membership plan ---------- */
+const PLANS={free:{name:'Free',fee:5},pro:{name:'Pro',fee:2},premium:{name:'Premium',fee:0}};
+function drawPlan(){
+  const p=act.plan||'free',P=CFG.plans; // CFG.plans = {pro:'$15/month', premium:'$35/month'} once prices are set
+  $('#planTxt').innerHTML=`<b>${PLANS[p].name}</b>. Encore keeps ${PLANS[p].fee}% of card tips. Venmo, Cash App and PayPal tips are always 100% yours.`+(act.plan_renews_at&&p!=='free'?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'');
+  let h='';
+  if(!P)h='<p class="mute">Pro and Premium plans are coming soon.</p>';
+  else{
+    if(p!=='pro'&&P.pro&&p!=='premium')h+=`<button data-plan="pro">Go Pro: ${esc(P.pro)}, 2% card fee</button>`;
+    if(p!=='premium'&&P.premium)h+=`<button data-plan="premium" class="${p==='pro'?'':'ghost'}">Go Premium: ${esc(P.premium)}, no card fee</button>`;
+    if(p!=='free')h+='<button class="ghost" data-plan="portal">Change or cancel my plan</button>';
+  }
+  $('#planBtns').innerHTML=h;
+}
+$('#planBtns').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-plan]');if(!b)return;b.disabled=true;
+  const body=b.dataset.plan==='portal'?{action:'portal'}:{action:'checkout',plan:b.dataset.plan};
+  const {data,error}=await sb.functions.invoke('billing',{body});
+  b.disabled=false;
+  if(error||data?.error||!data?.url){toast(data?.error||'Plans are not available yet.',true);return}
+  location.href=data.url;
 });
 
 /* ---------- card payments (Stripe Connect) ---------- */
