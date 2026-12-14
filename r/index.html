@@ -13,6 +13,21 @@ h1{font-size:1.7rem;margin:.2em 0}.mute{color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;text-align:left}
 a.btn{display:block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
 a.btn.ghost{background:transparent;border:2px solid var(--line)}.hide{display:none}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:52px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;min-height:52px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}button:disabled{opacity:.5}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch}
+.chips button{flex:none;min-height:44px;padding:8px 16px;background:#0f0f15;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.chips button.on{background:var(--accent);border-color:var(--accent)}
+.song{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 4px;min-height:56px;font-weight:400;color:var(--ink)}
+.song b{display:block}.song span{color:var(--mute);font-size:.95rem}.song.on{background:#2a1230}
+#songs{max-height:52vh;overflow-y:auto}
+.tips{display:flex;flex-wrap:wrap;gap:8px}.tips button{flex:1 1 28%;min-width:80px;background:#0f0f15;border:1px solid var(--line)}.tips button.on{background:var(--accent);border-color:var(--accent)}
+.pick{font-size:1.15rem;font-weight:800}.big{display:block;width:100%;font-size:1.15rem;padding:18px;margin-top:16px}
+.mine{border-top:1px solid var(--line);padding:12px 0}.mine:first-child{border-top:0}.mine a.btn{margin:10px 0 0}
+.ok{color:#3ddc84}.bad{color:#ff6b6b}
 </style>
 </head>
 <body>
@@ -23,6 +38,33 @@ a.btn.ghost{background:transparent;border:2px solid var(--line)}.hide{display:no
     <h1 id="name"></h1>
     <p id="where" class="mute"></p>
     <div class="card" id="status"></div>
+    <div class="card hide" id="mineBox"><h2 style="margin:0 0 6px;font-size:1.2rem">Your requests</h2><div id="mine"></div></div>
+    <div class="card hide" id="reqBox">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">Pick a song</h2>
+      <input id="find" type="search" placeholder="Search songs or artists" autocomplete="off" aria-label="Search songs">
+      <div class="chips" id="chips"></div>
+      <div id="songs" role="list"></div>
+      <button class="ghost" id="other" style="width:100%;margin-top:10px">My song isn't listed</button>
+      <div id="otherBox" class="hide">
+        <label for="oSong">Song</label><input id="oSong" maxlength="120">
+        <label for="oArtist">Artist</label><input id="oArtist" maxlength="120">
+      </div>
+    </div>
+    <div class="card hide" id="sendBox">
+      <p class="mute" style="margin:0">Your request</p>
+      <p class="pick" id="pick" style="margin:.2em 0 0"></p>
+      <label for="gName">Your name <span class="mute">(optional)</span></label><input id="gName" maxlength="60" autocomplete="given-name">
+      <label for="gMsg">Shout-out or note <span class="mute">(optional)</span></label><input id="gMsg" maxlength="280">
+      <div id="tipArea">
+        <label>Tip</label>
+        <div class="tips" id="tips"></div>
+        <input id="tipOther" class="hide" type="number" inputmode="decimal" min="1" max="500" step="1" placeholder="Amount in dollars" style="margin-top:8px">
+        <div id="payArea"><label>Pay with</label><div class="tips" id="pays"></div></div>
+        <p class="mute" id="tipNote" style="margin:.6em 0 0">You only pay if your song gets played. Skipped songs are free.</p>
+      </div>
+      <button class="big" id="send">Send request</button>
+      <p id="sendMsg" role="status" style="margin:.6em 0 0"></p>
+    </div>
     <div class="card hide" id="aboutBox"><p id="about" style="white-space:pre-line;margin:0"></p></div>
     <div id="links"></div>
   </div>
@@ -47,7 +89,7 @@ document.title=`${a.name} · Request a song`;
 $('#name').textContent=a.name;
 if(a.logo_url&&/^https:\/\//.test(a.logo_url)){$('#logo').src=a.logo_url;$('#logo').alt=a.name+' logo';$('#logo').classList.remove('hide')}
 $('#where').textContent=a.is_open&&a.venue?`Live tonight at ${a.venue}`:(a.city||'');
-$('#status').innerHTML=a.is_open?'<strong>Song requests open soon on this page.</strong><p class="mute" style="margin:.4em 0 0">Encore is in testing. Thanks for your patience!</p>':'<strong>Requests are closed right now.</strong><p class="mute" style="margin:.4em 0 0">Follow along below for the next show.</p>';
+$('#status').innerHTML=a.is_open?`<strong>Requests are open${a.venue?' at '+esc(a.venue):''}!</strong><p class="mute" style="margin:.4em 0 0">Pick a song below and send it in.</p>`:'<strong>Requests are closed right now.</strong><p class="mute" style="margin:.4em 0 0">Follow along below for the next show.</p>';
 if(a.about){$('#about').textContent=a.about;$('#aboutBox').classList.remove('hide')}
 const L=$('#links'),add=(href,txt,ghost)=>{if(!href)return;const x=document.createElement('a');x.className='btn'+(ghost?' ghost':'');x.href=href;x.textContent=txt;x.target=/^https:/.test(href)?'_blank':'';x.rel='noopener';L.appendChild(x)};
 const s=a.socials||{};
@@ -56,7 +98,100 @@ if(/^https:\/\//.test(a.booking_url||''))add(a.booking_url,`Book ${a.name}`);
 else if(a.email)add('mailto:'+a.email,`Book ${a.name}`);
 if(a.phone)add('tel:'+a.phone.replace(/[^0-9+]/g,''),`Call ${a.phone}`,true);
 $('#msg').classList.add('hide');$('#act').classList.remove('hide');
+guest(sb,a,h);
 })();
+
+/* ---------- guest requests ---------- */
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function guest(sb,a,h){
+const $=s=>document.querySelector(s);
+const money=n=>'$'+(+n%1?(+n).toFixed(2):String(+n));
+let token=localStorage.getItem('encore_guest');
+if(!/^[0-9a-f-]{36}$/.test(token||'')){token=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('encore_guest',token)}
+const P=a.pay_handles||{};
+const payUrl=(m,amt,song)=>{const n=encodeURIComponent(`Song request: ${song}`.slice(0,80));
+  if(m==='venmo'&&P.venmo)return `https://venmo.com/${encodeURIComponent(P.venmo)}?txn=pay&amount=${amt}&note=${n}`;
+  if(m==='cashapp'&&P.cashapp)return `https://cash.app/$${encodeURIComponent(P.cashapp)}/${amt}`;
+  if(m==='paypal'&&P.paypal)return /@/.test(P.paypal)?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(P.paypal)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(P.paypal)}/${amt}`;
+  return ''};
+const PAYN={venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal'};
+
+/* your requests: checked every 20 seconds; Pay appears only after the song is played */
+async function mine(){
+  const {data}=await sb.rpc('my_requests',{p_token:token});
+  const rows=(data||[]).filter(r=>r.handle===h);
+  $('#mineBox').classList.toggle('hide',!rows.length);
+  $('#mine').innerHTML=rows.map(r=>{
+    let st;
+    if(r.status==='played'){const u=r.tip>0&&!r.paid?payUrl(r.pay_method,(+r.tip).toFixed(2).replace(/\.00$/,''),r.song):'';
+      st=r.tip>0?(r.paid?'<span class="ok">Played! Thank you for the tip.</span>':`<span class="ok">Played!</span> Your ${money(r.tip)} tip is now due.`+(u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Pay ${money(r.tip)} with ${PAYN[r.pay_method]}</a>`:''))
+        :'<span class="ok">Played! Enjoy.</span>'}
+    else if(r.status==='skipped')st='<span class="mute">Not played tonight. No charge.</span>';
+    else st='<span class="mute">In the queue'+(r.tip>0?` · ${money(r.tip)} tip, only if played`:'')+'</span>';
+    return `<div class="mine"><b>${esc(r.song)}</b>${r.artist?' <span class="mute">'+esc(r.artist)+'</span>':''}<div>${st}</div></div>`}).join('');
+}
+mine();setInterval(()=>{if(!document.hidden)mine()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mine()});
+if(!a.is_open)return;
+
+/* song list */
+const {data:list}=await sb.rpc('act_songs',{act_handle:h});
+const songs=list||[];
+const groups=[...new Set([...(a.decades||[]),...(a.styles||[])])].filter(g=>songs.some(s=>s.decade===g||(s.styles||'').split('|').includes(g)));
+let group=groups.includes(a.open_on)?a.open_on:'',pick=null;
+$('#reqBox').classList.remove('hide');
+if(!songs.length){$('#find').classList.add('hide');$('#other').classList.add('hide');$('#otherBox').classList.remove('hide');$('#songs').innerHTML='<p class="mute">Type your request below.</p>';showSend()}
+function chips(){$('#chips').innerHTML=['',...groups].map(g=>`<button type="button" data-g="${esc(g)}" class="${g===group?'on':''}">${g?esc(g):'All'}</button>`).join('');$('#chips').classList.toggle('hide',!groups.length)}
+function draw(){
+  const f=$('#find').value.trim().toLowerCase();
+  const rows=songs.filter(s=>(f||!group||s.decade===group||(s.styles||'').split('|').includes(group))&&(!f||(s.title+' '+s.artist).toLowerCase().includes(f))).slice(0,300);
+  $('#songs').innerHTML=rows.map((s,i)=>`<button type="button" class="song${pick&&pick.title===s.title&&pick.artist===s.artist?' on':''}" data-i="${songs.indexOf(s)}" role="listitem"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></button>`).join('')||'<p class="mute">No match. Tap "My song isn\'t listed".</p>';
+}
+if(songs.length){chips();draw()}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;group=b.dataset.g;$('#find').value='';chips();draw()};
+$('#find').oninput=draw;
+$('#songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pick=songs[+b.dataset.i];$('#otherBox').classList.add('hide');draw();showSend();$('#sendBox').scrollIntoView({behavior:'smooth'})};
+$('#other').onclick=()=>{pick=null;draw();$('#otherBox').classList.remove('hide');showSend();$('#oSong').focus()};
+['#oSong','#oArtist'].forEach(i=>$(i).oninput=showSend);
+
+/* tip + pay */
+const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>P[k]);
+const opts=[...new Set((a.tip_options||[]).map(Number).filter(n=>n>=Math.max(1,min)&&n<=500))];
+let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none';
+if(!pays.length){tip=0}
+function tips(){
+  const list=[...(min===0?[0]:[]),...opts];
+  $('#tips').innerHTML=list.map(n=>`<button type="button" data-t="${n}" class="${n===tip&&$('#tipOther').classList.contains('hide')?'on':''}">${n?money(n):'No tip'}</button>`).join('')+`<button type="button" data-t="other" class="${$('#tipOther').classList.contains('hide')?'':'on'}">Other</button>`;
+  $('#pays').innerHTML=pays.map(k=>`<button type="button" data-p="${k}" class="${k===pay?'on':''}">${PAYN[k]}</button>`).join('');
+  $('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2);
+  $('#tipNote').classList.toggle('hide',!(tip>0));
+}
+$('#tipArea').classList.toggle('hide',!pays.length);
+$('#tips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  if(b.dataset.t==='other'){$('#tipOther').classList.remove('hide');$('#tipOther').focus();tip=+$('#tipOther').value||0}else{$('#tipOther').classList.add('hide');tip=+b.dataset.t}tips()};
+$('#tipOther').oninput=()=>{tip=Math.round((+$('#tipOther').value||0)*100)/100;$('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2)};
+$('#pays').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pay=b.dataset.p;tips()};
+tips();
+function showSend(){
+  const s=pick?pick.title:$('#oSong').value.trim(),ar=pick?pick.artist:$('#oArtist').value.trim();
+  $('#pick').textContent=s?(s+(ar?' · '+ar:'')):'Pick a song above';
+  $('#sendBox').classList.remove('hide');
+}
+$('#send').onclick=async()=>{
+  const song=pick?pick.title:$('#oSong').value.trim(),artist=pick?pick.artist:$('#oArtist').value.trim();
+  const m=$('#sendMsg');m.className='';
+  if(!song){m.className='bad';m.textContent='Pick a song above or type one in.';return}
+  if(pays.length&&tip>0&&(tip<1||tip>500)){m.className='bad';m.textContent='Tips can be $1 to $500.';return}
+  if(pays.length&&tip<min){m.className='bad';m.textContent=`The minimum tip is ${money(min)}.`;return}
+  $('#send').disabled=true;m.textContent='Sending...';
+  const {error}=await sb.rpc('submit_request',{act_handle:h,p_song:song,p_artist:artist,p_name:$('#gName').value.trim(),p_message:$('#gMsg').value.trim(),p_tip:pays.length?tip:0,p_pay:tip>0?pay:'none',p_token:token});
+  $('#send').disabled=false;
+  if(error){m.className='bad';m.textContent=error.message;return}
+  m.className='ok';m.textContent=`Sent! ${a.name} has your request.`+(tip>0?' We\'ll show a Pay button here if it gets played.':'');
+  pick=null;$('#oSong').value='';$('#oArtist').value='';$('#gMsg').value='';draw();showSend();mine();
+  $('#mineBox').scrollIntoView({behavior:'smooth'});
+};
+}
 </script>
 </body>
 </html>
