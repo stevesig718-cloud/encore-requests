@@ -7,7 +7,7 @@
 -- Guests (not signed in) can only read the public profile of an act.
 -- New acts can only be created with an invite code from the Encore admin.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------- tables ----------
 
@@ -59,7 +59,7 @@ create table if not exists public.act_members (
 );
 
 create table if not exists public.invites (
-  code       text primary key default upper(substr(encode(gen_random_bytes(6),'hex'),1,8)),
+  code       text primary key default upper(substr(encode(extensions.gen_random_bytes(6),'hex'),1,8)),
   note       text,                         -- who it is for, e.g. 'Mike - acoustic duo'
   created_at timestamptz not null default now(),
   used_by    uuid references auth.users(id),
@@ -199,9 +199,9 @@ revoke execute on function public.claim_invite(text,text,text,text) from anon;
 -- Bucket "logos": anyone can view; a member can upload only into the folder named after their act id.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('logos', 'logos', true, 2097152, array['image/png','image/jpeg','image/webp','image/svg+xml'])
+values ('logos', 'logos', true, 2097152, array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update set public = true, file_size_limit = 2097152,
-  allowed_mime_types = array['image/png','image/jpeg','image/webp','image/svg+xml'];
+  allowed_mime_types = array['image/png','image/jpeg','image/webp'];
 
 drop policy if exists logos_member_insert on storage.objects;
 drop policy if exists logos_member_update on storage.objects;
