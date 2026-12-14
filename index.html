@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if(location.search)location.replace('/request.html'+location.search+location.hash)</script><!-- old request links (/?c=...) keep working -->
+<script>if(/[?&](c|b)=/.test(location.search))location.replace('/request.html'+location.search+location.hash)</script><!-- old request links (/?c=...) keep working -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Encore · Get requests tonight. Build your fans for the future.</title>
 <meta name="description" content="Encore gives every band and DJ a short request link and QR code. Guests request songs, tip only if the song gets played, and follow you for the next show.">
