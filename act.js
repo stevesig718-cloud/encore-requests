@@ -119,6 +119,8 @@ function fill(){
   $('#dTip').value=a.tip_default??5;$('#dMin').value=a.tip_min??0;$('#dOpts').value=(a.tip_options||[]).join(', ');
   $('#dDecades').value=(a.decades||[]).join(', ');$('#dStyles').value=(a.styles||[]).join(', ');setOpenOptions();
   $('#pV').value=p.venmo||'';$('#pCa').value=p.cashapp||'';$('#pPp').value=p.paypal||'';
+  const off=Array.isArray(p.off)?p.off:[];$$('[data-pay]').forEach(x=>x.checked=!off.includes(x.dataset.pay));
+  const st=a.settings||{};$('#dMode').value=['list','any','both'].includes(st.song_mode)?st.song_mode:'list';
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
@@ -150,7 +152,8 @@ $$('[data-save]').forEach(b=>b.onclick=async()=>{
     const opts=[...new Set(list($('#dOpts').value).map(n=>Math.round(+n)).filter(n=>n>0&&n<=500))].sort((x,y)=>x-y).slice(0,8);
     if(tip&&tip<min){toast('The suggested tip cannot be below the minimum.',true);b.disabled=false;return}
     patch={tip_default:tip,tip_min:min,tip_options:opts.length?opts:[2,5,10,20],decades:list($('#dDecades').value),styles:list($('#dStyles').value),open_on:$('#dOpen').value||null,
-      pay_handles:{venmo:$('#pV').value.trim().replace(/^@/,'')||undefined,cashapp:$('#pCa').value.trim().replace(/^\$/,'')||undefined,paypal:$('#pPp').value.trim()||undefined}};
+      pay_handles:{venmo:$('#pV').value.trim().replace(/^@/,'')||undefined,cashapp:$('#pCa').value.trim().replace(/^\$/,'')||undefined,paypal:$('#pPp').value.trim()||undefined,off:$$('[data-pay]').filter(x=>!x.checked).map(x=>x.dataset.pay)},
+      settings:Object.assign({},act.settings||{},{song_mode:$('#dMode').value})};
   }
   await save(patch);b.disabled=false;
 });
@@ -169,18 +172,41 @@ $('#logoFile').onchange=async e=>{
 };
 
 /* ---------- link, QR ---------- */
+// QR codes use the highest error correction (H), so they still scan when printed huge, scuffed or partly covered.
+let qrM=null;
 function drawQr(link){
   if(!window.qrcode){$('#qr').textContent='';return}
-  const q=qrcode(0,'M');q.addData(link);q.make();
-  $('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true});
+  const q=qrcode(0,'H');q.addData(link);q.make();
+  const n=q.getModuleCount();qrM=[];for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(q.isDark(r,c));qrM.push(row)}
+  $('#qr').innerHTML=qrSvg(false);
 }
-$('#dlQr').onclick=()=>{
-  const svg=$('#qr svg');if(!svg)return;
-  const img=new Image(),c=document.createElement('canvas');c.width=c.height=1200;
-  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.drawImage(img,0,0,1200,1200);
-    const a=document.createElement('a');a.download=`${act.handle}-request-qr.png`;a.href=c.toDataURL('image/png');a.click()};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-};
+function qrSvg(print){
+  const n=qrM.length,m=4,t=n+2*m;let d='';
+  qrM.forEach((row,r)=>row.forEach((on,c)=>{if(on)d+=`M${c+m} ${r+m}h1v1h-1z`}));
+  const size=print?' width="36in" height="36in"':'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}"${size} shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+function qrPdf(){
+  // One 36 x 36 inch page (2592 pt), black squares on white: vector, sharp at any size.
+  const n=qrM.length,m=4,t=n+2*m,P=2592,u=P/t;let ops='1 1 1 rg 0 0 '+P+' '+P+' re f\n0 0 0 rg\n';
+  qrM.forEach((row,r)=>row.forEach((on,c)=>{if(on)ops+=`${((c+m)*u).toFixed(3)} ${(P-(r+m+1)*u).toFixed(3)} ${u.toFixed(3)} ${u.toFixed(3)} re\n`}));ops+='f\n';
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${P} ${P}] /Contents 4 0 R /Resources << >> >>`,
+    `<< /Length ${ops.length} >>\nstream\n${ops}endstream`];
+  let out='%PDF-1.4\n';const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return out;
+}
+function dl(name,blob){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+$('#dlQr').onclick=()=>{if(!qrM)return;
+  const n=qrM.length,m=4,t=n+2*m,S=4000,u=Math.floor(S/t),W=u*t,c=document.createElement('canvas');c.width=c.height=W;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);x.fillStyle='#000';
+  qrM.forEach((row,r)=>row.forEach((on,k)=>{if(on)x.fillRect((k+m)*u,(r+m)*u,u,u)}));
+  c.toBlob(b=>dl(`${act.handle}-qr-${W}px.png`,b),'image/png')};
+$('#dlSvg').onclick=()=>{if(qrM)dl(`${act.handle}-qr-print.svg`,new Blob([qrSvg(true)],{type:'image/svg+xml'}))};
+$('#dlPdf').onclick=()=>{if(qrM)dl(`${act.handle}-qr-36in.pdf`,new Blob([qrPdf()],{type:'application/pdf'}))};
 const copy=async()=>{try{await navigator.clipboard.writeText(linkFor(act.handle));toast('Link copied')}catch(e){toast(linkFor(act.handle))}};
 $('#copyLink').onclick=copy;$('#copyLink2').onclick=copy;
 $('#hSave').onclick=async()=>{

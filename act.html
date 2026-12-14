@@ -238,6 +238,9 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <label for="dDecades">Decades you play <small>(commas)</small></label><input id="dDecades" placeholder="70s, 80s, 90s, 2000s">
         <label for="dStyles">Styles you play <small>(commas)</small></label><input id="dStyles" placeholder="Rock, Country, Dance, Slow">
         <label for="dOpen">Request page opens on</label><select id="dOpen"></select>
+        <label for="dMode">Songs guests can request</label>
+        <select id="dMode"><option value="list">Only songs on my list</option><option value="both">My list first, plus any song</option><option value="any">Any song (search a catalog of millions)</option></select>
+        <p class="mute" style="font-size:.9rem">"Any song" lets guests search Apple's public music catalog, great for DJs. Guests can always type in a song too.</p>
       </div>
       <div class="card">
         <h2>Card payments</h2>
@@ -247,6 +250,11 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
       </div>
       <div class="card">
         <h2>Venmo, Cash App and PayPal</h2>
+        <p class="mute" style="margin-top:0">Turn each one on or off. A method shows to guests only when it's on and its account is filled in.</p>
+        <div class="switch" style="font-size:1rem;margin-top:10px"><span>Card payments</span><input type="checkbox" data-pay="card" aria-label="Card payments on" checked></div>
+        <div class="switch" style="font-size:1rem;margin-top:10px"><span>Venmo</span><input type="checkbox" data-pay="venmo" aria-label="Venmo on" checked></div>
+        <div class="switch" style="font-size:1rem;margin-top:10px"><span>Cash App</span><input type="checkbox" data-pay="cashapp" aria-label="Cash App on" checked></div>
+        <div class="switch" style="font-size:1rem;margin-top:10px"><span>PayPal</span><input type="checkbox" data-pay="paypal" aria-label="PayPal on" checked></div>
         <label for="pV">Venmo username</label><input id="pV" autocapitalize="none" maxlength="40">
         <label for="pCa">Cash App $cashtag</label><input id="pCa" autocapitalize="none" maxlength="40">
         <label for="pPp">PayPal email or username</label><input id="pPp" autocapitalize="none" maxlength="60">
@@ -259,7 +267,10 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <h2>Your request link</h2>
         <div class="link" id="shareLink"></div>
         <div id="qr" aria-label="QR code for your request link"></div>
-        <button id="dlQr">Download QR code</button>
+        <p class="mute" style="font-size:.9rem;margin:4px 0 0">Print-ready for anything from a table card to a 3 ft banner. Send the PDF or SVG to your printer: they stay perfectly sharp at any size.</p>
+        <button id="dlPdf">Download for printing (PDF, 3 ft)</button>
+        <button class="ghost" id="dlSvg">Download vector (SVG)</button>
+        <button class="ghost" id="dlQr">Download image (PNG, 4000 px)</button>
         <button class="ghost" id="copyLink2">Copy link</button>
         <a class="btn ghost" id="tvLink" target="_blank" rel="noopener">Open the venue TV screen</a>
       </div>
