@@ -101,11 +101,15 @@
     ['#keyForm', '#adminKey'].forEach(function (sel) {
       var el = document.querySelector(sel);
       if (!el) return;
-      var box = el.tagName === 'FORM' ? el : el.parentElement;
-      var div = document.createElement('div');
-      div.innerHTML = '<p style="margin:0 0 10px">Sign in with your Encore account (the same one as your dashboard), then come back to this page.</p>' +
+      var html = '<p style="margin:0 0 10px">Sign in with your Encore account (the same one as your dashboard), then come back to this page.</p>' +
         '<a class="btn" href="' + link + '">Sign in to Encore</a>';
-      box.replaceWith(div);
+      if (el.tagName === 'FORM') {
+        var prev = el.previousElementSibling;
+        if (prev && prev.tagName === 'P') prev.remove();   // the old "enter your admin key" line
+        var div = document.createElement('div'); div.innerHTML = html; el.replaceWith(div);
+      } else {
+        el.parentElement.innerHTML = '<h2>Sign in</h2>' + html;
+      }
     });
     var t = document.querySelector('#keyCard h2, #signIn h2');
     if (t) t.textContent = 'Sign in';
@@ -117,7 +121,7 @@
     act = act || window.EncoreCloud.act;
     if (!act) return null;
     var c = act.colors || {};
-    return {name: act.name, logo: act.logo || '', bg: c.bg, accent: c.accent,
+    return {name: '', logo: act.logo || '', bg: c.bg, accent: c.accent,
       booking: {contacts: act.phone || act.email ? [{name: act.name, phone: act.phone, email: act.email}] : []}};
   }
 
