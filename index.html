@@ -34,6 +34,7 @@ input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);ba
 .chk input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--cor)}
 .mute{color:var(--mute)}.small{font-size:13px}
 .hide{display:none!important}.err{color:#ffb8a6;font-size:14px;margin-top:8px}
+.mine{display:grid;gap:8px;margin-top:10px}.mine .it{border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left}.mine .it b{display:block}.mine .it .btn{margin-top:8px;min-height:44px;font-size:15px}
 .done{text-align:center}.done .big{font:800 44px Archivo,sans-serif;color:var(--cor)}
 .hp{position:absolute;left:-9999px}
 .search{position:relative}.list{max-height:320px;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
@@ -116,6 +117,12 @@ body.themed .done .big{color:var(--a4)}
     <button class="btn ghost" id="again" type="button">Request another song</button>
   </section>
 
+  <section class="card hide" id="mineCard" aria-live="polite">
+    <h2>Your requests</h2>
+    <p class="small mute" style="margin:0" id="mineNote">You're only charged for songs we play. Skipped songs cost nothing.</p>
+    <div class="mine" id="mine"></div>
+  </section>
+
   <section class="card" id="followCard">
     <h2>Follow <span id="followName">us</span></h2>
     <div class="socials" id="socials"></div>
@@ -138,7 +145,7 @@ body.themed .done .big{color:var(--a4)}
 
 <script>
 {
-const VER='2026-12-10m';
+const VER='2026-12-14p';
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 const $=s=>document.querySelector(s);
 const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
@@ -214,8 +221,12 @@ $('#lookBtn').onclick=()=>{clearTimeout(tmr);if(!($('#song').value+$('#artist').
 
 /* tips */
 let methods=[];
-function setPay(){methods=C.nt?[]:[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
+/* PAY = the Encore Live Pay back end (live/apps-script/Pay.gs). With it, nobody pays for a song until it is played:
+   card tips are only held until the song is played; Venmo, Cash App and PayPal get a Pay button only after it is played. */
+let PAY=/^https:\/\/script\.google\.com\//.test(C.py||'')?C.py:'',CARDS=!!(PAY&&C.cd);
+function setPay(){const keep=$('#pay').value;methods=C.nt?[]:[...(CARDS?[['card','Card / Apple Pay']]:[]),['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>k==='card'||C[k]);
 $('#pay').innerHTML='';methods.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;$('#pay').appendChild(o)});
+if(methods.some(([k])=>k===keep))$('#pay').value=keep;
 $('#tipBox').classList.toggle('hide',!methods.length)}
 setPay();
 let amts=[];
@@ -233,6 +244,30 @@ function payUrl(k,amt,note){const n=encodeURIComponent(note);
   if(k==='ca')return`https://cash.app/$${encodeURIComponent(C.ca.replace(/^\$/,''))}/${amt}`;
   if(k==='pp')return C.pp.includes('@')?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(C.pp)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(C.pp)}/${amt}`;return'#'}
 
+/* your requests: remembered on this phone so the guest can pay after the song is played */
+const MK='encore-mine';
+function mine(){try{const a=JSON.parse(localStorage.getItem(MK)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^g[a-z0-9]{6,20}$/.test(x.id)&&Date.now()-x.at<36e5*12):[]}catch(e){return[]}}
+function saveMine(a){try{localStorage.setItem(MK,JSON.stringify(a.slice(-20)))}catch(e){}}
+function remember(x){const a=mine().filter(y=>y.id!==x.id);a.push(x);saveMine(a)}
+async function payPost(b){const r=await fetch(PAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});return r.json()}
+let mineSt={},mineT=0;
+function drawMine(){const a=mine();$('#mineCard').classList.toggle('hide',!PAY||!a.length);const box=$('#mine');box.innerHTML='';
+  a.slice().reverse().forEach(x=>{const s=mineSt[x.id]||{},d=document.createElement('div');d.className='it';const b=document.createElement('b');b.textContent=x.song;d.appendChild(b);
+    const p=document.createElement('span');p.className='small mute';let txt;
+    if(s.st==='skipped')txt=x.k==='card'?'Not played. Your card hold was released.':'Not played tonight. Nothing to pay.';
+    else if(s.st==='played')txt=x.k==='card'?(s.state==='charged'?`Played! $${x.amt} charged. Thank you!`:s.state==='not paid'?'Played! (No card hold was made, so nothing was charged.)':'Played!'):(x.paid?`Played! Thanks for the $${x.amt} tip.`:`Played! Your $${x.amt} tip:`);
+    else txt=x.k==='card'?(s.state==='held'?`Waiting to be played. $${x.amt} on hold, not charged.`:'Waiting to be played. Nothing charged.'):'Waiting to be played. Nothing to pay yet.';
+    p.textContent=txt;d.appendChild(p);
+    if(s.st==='played'&&x.k!=='card'&&!x.paid&&C[x.k]){const l=document.createElement('a');l.className='btn';l.href=payUrl(x.k,x.amt,`Song request: ${x.song}`);l.target='_blank';l.rel='noopener';l.textContent=`Pay $${x.amt} with ${x.pay}`;l.onclick=()=>{const all=mine();all.forEach(y=>{if(y.id===x.id)y.paid=1});saveMine(all);setTimeout(drawMine,500)};d.appendChild(l)}
+    box.appendChild(d)})}
+async function pollMine(){clearTimeout(mineT);const a=mine();drawMine();if(!PAY||!a.length)return;
+  const open=a.filter(x=>{const s=mineSt[x.id];return!(s&&s.st)||(x.k==='card'&&s.st==='played'&&s.state!=='charged'&&s.state!=='not paid')});
+  if(open.length&&!document.hidden){try{const r=await(await fetch(PAY+'?a=st&ids='+open.map(x=>x.id).join(',')+'&t='+Date.now(),{cache:'no-store'})).json();if(r&&r.ok)Object.assign(mineSt,r.items||{})}catch(e){}}
+  drawMine();if(open.length)mineT=setTimeout(pollMine,20000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollMine()});
+function startMine(){setPay();pollMine();if(new URLSearchParams(location.search).get('held'))setTimeout(()=>$('#mineCard').scrollIntoView({block:'start'}),300)}
+if(PAY)startMine();
+
 async function send(row){
   if(!C.api||!/^https:\/\/script\.google\.com\//.test(C.api))throw new Error('This request link is not set up yet. Please let the DJ know.');
   await fetch(C.api,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});
@@ -249,8 +284,15 @@ $('#reqForm').addEventListener('submit',async ev=>{
   try{await send({kind:'request',id:lastId,e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',song,artist:$('#artist').value.trim(),by:$('#by').value.trim(),msg:(SONGS.length&&!fromList?'[Special request] ':'')+$('#msg').value.trim(),tip:t,pay});
     $('#reqForm').classList.add('hide');$('#thanks').classList.remove('hide');
     $('#thanksMsg').textContent=`"${song}" is on its way to ${act}.`;
-    if(t>0){const k=$('#pay').value;$('#payBtn').classList.remove('hide');$('#payBtn').href=payUrl(k,t,`Song request: ${song}`);$('#payBtn').textContent=`Pay $${t} with ${pay}`;$('#payNote').textContent='Opens your payment app. Requests with tips are usually played first.'}
-    else{$('#payBtn').classList.add('hide');$('#payNote').textContent=''}
+    const k=$('#pay').value;$('#payBtn').classList.add('hide');$('#payNote').textContent='';
+    if(t>0&&PAY){remember({id:lastId,song,amt:t,k,pay,at:Date.now()});
+      if(k==='card'){try{const r=await payPost({a:'hold',id:lastId,amt:t,song,act,ev:C.n||'',back:location.href.split('#')[0].replace(/[?&](held|unheld)=[^&]*/g,'')});if(!r.ok||!r.url)throw new Error(r.error||'');
+          $('#payBtn').classList.remove('hide');$('#payBtn').href=r.url;$('#payBtn').textContent=`Hold $${t} on your card`;$('#payNote').textContent="Your card is only charged if we play your song. If it's skipped, the hold is released."}
+        catch(e){$('#payNote').textContent="Card payments aren't working right now. Your request is still in, and there's nothing to pay."}}
+      else{payPost({a:'reg',id:lastId,amt:t,pay,song,act,ev:C.n||''}).catch(()=>{});
+        $('#payNote').textContent=`Nothing to pay now. When we play your song, a "Pay $${t} with ${pay}" button shows up on this page. Skipped songs cost nothing.`}
+      pollMine()}
+    else if(t>0){$('#payBtn').classList.remove('hide');$('#payBtn').href=payUrl(k,t,`Song request: ${song}`);$('#payBtn').textContent=`Pay $${t} with ${pay}`;$('#payNote').textContent='Opens your payment app. Requests with tips are usually played first.'}
     $('#thanks').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){$('#err').textContent=e.message||'Could not send. Check your connection and try again.'}
   $('#sendBtn').disabled=false;$('#sendBtn').textContent='Send request';
@@ -281,7 +323,7 @@ const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test
 if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
-  if(!C.sl&&typeof t.sl==='string')loadSongs(t.sl);if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);if(/^https:\/\//.test(t.book||'')){$('#bookBtn').href=t.book;$('#bookTxt').textContent=`Book ${act} for Your Event`;$('#bookBtn').classList.remove('hide')}drawSocials()}).catch(()=>{});
+  if(!C.sl&&typeof t.sl==='string')loadSongs(t.sl);if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});if(!PAY&&/^https:\/\/script\.google\.com\//.test(t.payApi||'')){PAY=t.payApi;CARDS=t.cards===true;startMine()}if(PAY)$('#foot').textContent="You're only charged for songs that get played.";setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);if(/^https:\/\//.test(t.book||'')){$('#bookBtn').href=t.book;$('#bookTxt').textContent=`Book ${act} for Your Event`;$('#bookBtn').classList.remove('hide')}drawSocials()}).catch(()=>{});
 drawSocials();
 if(C.noj)$('#joinForm').classList.add('hide');
 if(C.nt)$('#foot').classList.add('hide');
