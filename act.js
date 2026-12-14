@@ -87,7 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
-  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide');if(data||CFG.planOn)$('#planLink').classList.remove('hide')});startQueue();loadSongs();offerImport();loadFans();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
+  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide');if(data||CFG.planOn){$('#planLink').classList.remove('hide');$('#planCardTop').classList.remove('hide')}});startQueue();loadSongs();offerImport();loadFans();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';
