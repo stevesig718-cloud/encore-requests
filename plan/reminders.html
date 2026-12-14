@@ -58,7 +58,7 @@ function draw(){
   const tok=(t)=>{const days=t.when==='before'?t.days:40;const lock=new Date(date-14*864e5);return{
     couple:$('#couple').value,firstNames:first($('#couple').value),eventDate:fmt(date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}),venue:$('#venue').value||'your venue',startTime:'5:00 PM',
     daysLeft:String(days),lockoutDate:fmt(lock,{weekday:'long',month:'long',day:'numeric'}),openItems:(t.onlyIfOpen.length?t.onlyIfOpen:['timeline','music']).map(s=>NAMES[s]).join(', '),
-    portalLink:base+'plan/event.html?event=SAMPLE',formLink:base+'plan/forms.html?event=SAMPLE',timelineLink:base+'plan/timeline.html?event=SAMPLE',musicLink:base+'plan/music.html?event=SAMPLE',
+    portalLink:base+'plan/event.html?event=SAMPLE',formLink:base+'plan.html?k=SAMPLE#form',timelineLink:base+'plan/timeline.html?event=SAMPLE',musicLink:base+'plan.html?k=SAMPLE#music',
     guestLink:base+'?b=booyah',djName:'Steve, Booyah!',djPhone:'(your phone)',fromName:'Booyah!',reviewLink:'(your review link)'}};
   const fill=(s,k)=>s.replace(/\{\{\s*(\w+)\s*\}\}/g,(m,x)=>x in k?k[x]:m);
   const when=t=>t.when==='booked'?'When the event is marked Booked':t.when==='before'?`${t.days} days before the wedding`:`${t.days} day${t.days==1?'':'s'} after the wedding`;

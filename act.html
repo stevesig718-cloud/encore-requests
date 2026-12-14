@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encore · Your act</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0b10;--card:#15151d;--ink:#fff;--mute:#b4b4c4;--line:#2b2b38;--accent:#ff2fb3;--ok:#3ddc84;--bad:#ff6b6b}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:.2em 0 .6em}h2{font-size:1.2rem;margin:0 0 .6em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
+label{display:block;font-weight:600;margin:14px 0 6px}label small{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:52px}
+textarea{min-height:120px}input:focus,textarea:focus,select:focus{outline:3px solid var(--accent);outline-offset:1px}
+button,.btn{display:block;width:100%;font:inherit;font-weight:700;border:0;border-radius:14px;padding:16px;min-height:56px;margin:12px 0 0;background:var(--accent);color:#fff;text-align:center;text-decoration:none;cursor:pointer}
+button.ghost,.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.5}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.hide{display:none!important}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.prefix{display:flex;align-items:center;background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding-left:12px}
+.prefix span{color:var(--mute);white-space:nowrap;font-size:.9rem}.prefix input{border:0;background:transparent;padding-left:4px}
+.logo{width:120px;height:120px;border-radius:16px;object-fit:contain;background:#000;border:1px solid var(--line);display:block;margin:8px 0}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:1.2rem}
+.switch input{width:64px;height:36px;min-height:0;appearance:none;background:var(--line);border-radius:36px;position:relative;cursor:pointer;flex:none}
+.switch input:checked{background:var(--ok)}.switch input::after{content:'';position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked::after{left:32px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101018;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{margin:0;border-radius:0;background:transparent;color:var(--mute);font-size:.85rem;padding:12px 4px;min-height:64px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+.link{font-size:1.3rem;font-weight:800;word-break:break-all}
+#qr svg{width:100%;max-width:320px;height:auto;background:#fff;border-radius:12px;display:block;margin:12px auto}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:528px;margin:0 auto;background:#222230;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<main>
+  <!-- not configured -->
+  <section id="vSetup" class="card hide"><h1>Almost ready</h1><p class="mute">Encore's database is not connected yet. Add the Supabase settings to <code>encore-config.js</code> (see supabase/README.md).</p></section>
+
+  <!-- sign in -->
+  <section id="vLogin" class="hide">
+    <h1>Encore for DJs &amp; bands</h1>
+    <div class="card">
+      <h2 id="loginTitle">Sign in</h2>
+      <button id="google">Continue with Google</button>
+      <p class="mute" style="text-align:center;margin:16px 0 0">or use your email</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+      <label for="pw">Password <small id="pwHint"></small></label>
+      <input id="pw" type="password" autocomplete="current-password" minlength="8">
+      <button id="pwGo" class="ghost">Sign in</button>
+      <button id="modeBtn" class="ghost" style="border:0;font-weight:600">New to Encore? Create an account</button>
+      <button id="forgot" class="ghost" style="border:0;font-weight:400">Forgot password?</button>
+      <p id="loginMsg" class="mute" role="status"></p>
+    </div>
+  </section>
+
+  <!-- set a new password (after a reset email) -->
+  <section id="vReset" class="hide">
+    <h1>Choose a new password</h1>
+    <div class="card">
+      <label for="pwNew">New password <small>(8 or more characters)</small></label>
+      <input id="pwNew" type="password" autocomplete="new-password" minlength="8">
+      <button id="pwNewGo">Save password</button>
+    </div>
+  </section>
+
+  <!-- first time: invite code + link name -->
+  <section id="vJoin" class="hide">
+    <h1>Set up your act</h1>
+    <div class="card">
+      <p class="mute">Encore is invite-only while we test. Enter the code you were given.</p>
+      <label for="jCode">Invite code</label>
+      <input id="jCode" autocapitalize="characters" autocomplete="off" placeholder="e.g. 7F3K9QAB">
+      <label for="jName">Band or DJ name</label>
+      <input id="jName" maxlength="60" placeholder="e.g. Booyah!">
+      <label for="jKind">You are a</label>
+      <select id="jKind"><option value="band">Band</option><option value="dj">DJ</option><option value="solo">Solo artist</option><option value="duo">Duo</option><option value="other">Other</option></select>
+      <label for="jHandle">Your request link <small>(short is best for QR codes)</small></label>
+      <div class="prefix"><span id="jDom">encorerequest.com/</span><input id="jHandle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="yourname"></div>
+      <p id="jAvail" class="mute" role="status"></p>
+      <button id="jGo">Create my act</button>
+      <p id="jMsg" class="bad" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- dashboard -->
+  <section id="vApp" class="hide">
+    <h1 id="hName">Your act</h1>
+
+    <div data-tab="tonight">
+      <div class="card">
+        <div class="switch"><span id="openTxt">Requests are OFF</span><input id="isOpen" type="checkbox" aria-label="Take requests tonight"></div>
+        <label for="venue">Where are you playing?</label>
+        <input id="venue" maxlength="80" placeholder="Venue name">
+        <label for="closes">Turn off automatically at <small>(optional)</small></label>
+        <input id="closes" type="datetime-local">
+        <button data-save="tonight">Save tonight</button>
+      </div>
+      <div class="card"><h2>Your request link</h2><div class="link" id="myLink"></div>
+        <button class="ghost" id="copyLink">Copy link</button></div>
+    </div>
+
+    <div data-tab="profile" class="hide">
+      <div class="card">
+        <h2>Logo</h2>
+        <img id="logoImg" class="logo hide" alt="Your logo">
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="mute">PNG, JPG or WEBP, up to 2 MB. Square works best.</p>
+      </div>
+      <div class="card">
+        <h2>About you</h2>
+        <label for="pName">Band or DJ name</label><input id="pName" maxlength="60">
+        <label for="pAbout">About <small>(shown on your page)</small></label><textarea id="pAbout" maxlength="2000"></textarea>
+        <label for="pCity">Home town</label><input id="pCity" maxlength="60" placeholder="Greensboro, NC">
+      </div>
+      <div class="card">
+        <h2>Contact <small class="mute">(shown to guests for bookings)</small></h2>
+        <label for="pEmail">Booking email</label><input id="pEmail" type="email" inputmode="email" maxlength="120">
+        <label for="pPhone">Phone</label><input id="pPhone" type="tel" inputmode="tel" maxlength="30">
+        <label for="pBook">Booking page link</label><input id="pBook" type="url" inputmode="url" placeholder="https://">
+      </div>
+      <div class="card">
+        <h2>Social links</h2>
+        <label for="sFb">Facebook</label><input id="sFb" type="url" inputmode="url" placeholder="https://facebook.com/...">
+        <label for="sIg">Instagram</label><input id="sIg" type="url" inputmode="url" placeholder="https://instagram.com/...">
+        <label for="sTt">TikTok</label><input id="sTt" type="url" inputmode="url" placeholder="https://tiktok.com/@...">
+        <label for="sYt">YouTube</label><input id="sYt" type="url" inputmode="url" placeholder="https://youtube.com/@...">
+        <label for="sSp">Spotify</label><input id="sSp" type="url" inputmode="url" placeholder="https://open.spotify.com/...">
+        <label for="sWeb">Website</label><input id="sWeb" type="url" inputmode="url" placeholder="https://">
+      </div>
+      <button data-save="profile">Save profile</button>
+    </div>
+
+    <div data-tab="defaults" class="hide">
+      <div class="card">
+        <h2>Tips</h2>
+        <div class="row">
+          <div><label for="dTip">Suggested tip ($)</label><input id="dTip" type="number" inputmode="decimal" min="0" step="1"></div>
+          <div><label for="dMin">Minimum tip ($)</label><input id="dMin" type="number" inputmode="decimal" min="0" step="1"></div>
+        </div>
+        <label for="dOpts">Tip buttons <small>(dollars, separated by commas)</small></label>
+        <input id="dOpts" inputmode="numeric" placeholder="2, 5, 10, 20">
+        <p class="mute">Set the minimum to 0 to allow free requests.</p>
+      </div>
+      <div class="card">
+        <h2>Song list</h2>
+        <label for="dDecades">Decades you play <small>(commas)</small></label><input id="dDecades" placeholder="70s, 80s, 90s, 2000s">
+        <label for="dStyles">Styles you play <small>(commas)</small></label><input id="dStyles" placeholder="Rock, Country, Dance, Slow">
+        <label for="dOpen">Request page opens on</label><select id="dOpen"></select>
+      </div>
+      <div class="card">
+        <h2>Payment handles <small class="mute">(until card payments are on)</small></h2>
+        <label for="pV">Venmo username</label><input id="pV" autocapitalize="none" maxlength="40">
+        <label for="pCa">Cash App $cashtag</label><input id="pCa" autocapitalize="none" maxlength="40">
+        <label for="pPp">PayPal email or username</label><input id="pPp" autocapitalize="none" maxlength="60">
+      </div>
+      <button data-save="defaults">Save defaults</button>
+    </div>
+
+    <div data-tab="share" class="hide">
+      <div class="card">
+        <h2>Your request link</h2>
+        <div class="link" id="shareLink"></div>
+        <div id="qr" aria-label="QR code for your request link"></div>
+        <button id="dlQr">Download QR code</button>
+        <button class="ghost" id="copyLink2">Copy link</button>
+      </div>
+      <div class="card">
+        <h2>Change your link name</h2>
+        <div class="prefix"><span class="dom">encorerequest.com/</span><input id="hNew" autocapitalize="none" autocomplete="off" maxlength="30"></div>
+        <p id="hAvail" class="mute" role="status"></p>
+        <p class="mute">Printed QR codes with your old link will stop working if you change it.</p>
+        <button id="hSave" class="ghost">Change link</button>
+      </div>
+      <button class="ghost" id="signOut">Sign out</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="hide">
+  <button data-go="tonight" class="on">Tonight</button>
+  <button data-go="profile">Profile</button>
+  <button data-go="defaults">Defaults</button>
+  <button data-go="share">Link &amp; QR</button>
+</nav>
+<div id="toast" class="toast hide" role="status"></div>
+
+<script src="encore-config.js"></script>
+<script src="plan/vendor/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="act.js"></script>
+</body>
+</html>
