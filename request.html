@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request a Song</title>
+<meta name="description" content="Request a song, tip the DJ or band, and follow them on social media.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b;--bg:#0b1718;--card:#122324;--ink:#eef3f1;--mute:#9fb2ae;--line:#24393a;--teal:#0f4446;--cor:#ff6b4d;--sand:#f2e8d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Archivo,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.hero{background:radial-gradient(120% 90% at 100% 0,#1d5e60 0,var(--teal) 55%);border-radius:20px;padding:24px 20px;position:relative;overflow:hidden}
+.hero h1{font-size:34px}.hero p{margin:6px 0 0;color:#d6e6e2}
+.hero::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;border:22px solid #ffffff12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.card h2{font-size:20px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;margin-top:4px}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;border:0;background:var(--cor);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer;margin-top:14px;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.amts{margin-top:4px}
+.amts button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.amts button[aria-pressed=true]{background:var(--sand);color:#13201f;border-color:var(--sand)}
+.picks{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scroll-snap-type:x mandatory}
+.picks button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px}
+.socials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.socials a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--mute);margin-top:12px}
+.chk input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--cor)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.hide{display:none!important}.err{color:#ffb8a6;font-size:14px;margin-top:8px}
+.done{text-align:center}.done .big{font:800 44px Archivo,sans-serif;color:var(--cor)}
+.hp{position:absolute;left:-9999px}
+.search{position:relative}.list{max-height:320px;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 12px;cursor:pointer;min-height:48px;font:inherit}
+.list button:last-child{border-bottom:0}.list button span{display:block;font-size:13px;color:var(--mute)}
+.list button[aria-pressed=true]{background:#ff6b4d22}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ff6b4d1f;border:1px solid var(--cor);border-radius:12px;padding:10px 12px;margin-top:10px}
+.picked button{background:none;border:0;color:var(--cor);font-weight:700;cursor:pointer;min-height:40px}
+.link{background:none;border:0;color:var(--cor);font-weight:600;cursor:pointer;padding:10px 0;min-height:44px;font:inherit;font-weight:600}
+.count{font-size:13px;color:var(--mute);margin-top:6px}
+.logo{display:none;width:100%;max-width:360px;margin:0 auto 6px;height:auto}
+.fbBtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:12px;border-radius:999px;background:#1877f2;color:#fff;font:700 16px Inter,sans-serif;text-decoration:none}
+.fbBtn svg{width:22px;height:22px;flex:none}
+.shareBtn{width:100%;border:2px solid var(--a2);background:transparent;color:var(--ink);cursor:pointer}
+.btnRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btnRow .fbBtn{font-size:15px;line-height:1.15;padding:6px 12px;text-align:center}
+.bookBtn{background:var(--a1,#ff2fb3);color:#fff}
+#shareNote a{color:var(--a2)}
+body.themed .hero{background:var(--bg);border:1px solid var(--line);text-align:center;padding:16px 16px 20px}
+body.themed .hero::after{display:none}
+body.themed .hero h1{font-size:28px;color:var(--ink)}
+body.themed .hero p{color:var(--mute)}
+body.themed .logo{display:block}
+body.themed .stripe{display:block}
+.stripe{display:none;height:5px;border-radius:99px;margin:12px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--cor),var(--a3),var(--a4))}
+body.themed .picks button[aria-pressed=true]{background:var(--a2);border-color:var(--a2);color:#000}
+body.themed .amts button[aria-pressed=true]{background:var(--a3);border-color:var(--a3);color:#000}
+body.themed .link{color:var(--a2)}
+body.themed .done .big{color:var(--a4)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><img class="logo" id="logo" alt=""><p id="evName" class="small">Live music</p><h1 id="actName">Request a song</h1><p id="welcome">Pick a song and we'll do our best to play it.</p><div class="stripe"></div></header>
+  <a class="fbBtn hide" id="fbTop" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><span id="fbTxt">Follow us on Facebook</span></a>
+  <div class="btnRow">
+  <button type="button" class="fbBtn shareBtn hide" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span id="shareTxt">Share photos &amp; videos</span></button>
+  <a class="fbBtn bookBtn hide" id="bookBtn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zm-8 2h2v2h2v2h-2v2h-2v-2H9v-2h2v-2z"/></svg><span id="bookTxt">Book us for your event</span></a>
+  </div>
+  <input type="file" id="sharePick" accept="image/*,video/*" multiple hidden>
+  <p class="small mute hide" id="shareNote" style="text-align:center;margin:8px 0 0"></p>
+
+  <form class="card" id="reqForm" novalidate>
+    <h2>Your request</h2>
+    <div id="listBox" class="hide">
+      <label>Search our song list<input id="q" type="search" autocomplete="off" placeholder="Song or artist"></label>
+      <label id="catLbl" class="hide">Browse by decade or style<select id="cat"></select></label>
+      <div class="list" id="list" role="listbox" aria-label="Songs we play"></div>
+      <div class="count" id="count"></div>
+      <button type="button" class="link" id="otherBtn">Don't see it? Request a different song</button>
+    </div>
+    <div class="picks" id="picks" aria-label="Popular picks"></div>
+    <div class="picked hide" id="picked"><div><b id="pkSong"></b><br><span class="small mute" id="pkArtist"></span><br><span class="small mute hide" id="pkNote">Not on our usual list. We'll try!</span></div><button type="button" id="unpick">Change</button></div>
+    <div id="otherBox">
+      <p class="small mute hide" id="otherNote" style="margin:10px 0 0">Special requests aren't guaranteed, but we'll try.</p>
+      <label>Song title<input id="song" required autocomplete="off" placeholder="Song name"></label>
+      <label>Artist<input id="artist" autocomplete="off" placeholder="Who sings it?"></label>
+      <button type="button" class="link" id="lookBtn">Search all music</button>
+      <div class="list hide" id="look"></div>
+    </div>
+    <label>Your name<input id="by" name="fname" autocomplete="given-name" placeholder="So we can shout you out"></label>
+    <label>Message (optional)<input id="msg" maxlength="140" placeholder="Birthday, anniversary, shout-out…"></label>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="tipBox">
+      <label id="tipLbl">Tip</label>
+      <div class="amts" id="amts"></div>
+      <input id="custom" type="number" inputmode="decimal" min="0" step="1" placeholder="Other amount" aria-label="Other tip amount" class="hide">
+      <label id="payLbl">Pay with<select id="pay"></select></label>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="sendBtn">Send request</button>
+  </form>
+
+  <section class="card done hide" id="thanks" aria-live="polite">
+    <div class="big">Got it!</div>
+    <p id="thanksMsg">Your request is in.</p>
+    <a class="btn" id="payBtn" href="#">Pay tip</a>
+    <p class="small mute" id="payNote"></p>
+    <button class="btn ghost" id="again" type="button">Request another song</button>
+  </section>
+
+  <section class="card" id="followCard">
+    <h2>Follow <span id="followName">us</span></h2>
+    <div class="socials" id="socials"></div>
+  </section>
+
+  <form class="card" id="joinForm" novalidate autocomplete="on">
+    <h2>Get first word on shows and promos</h2>
+    <p class="mute small" style="margin:0">Optional. Leave it blank if you just came for the music.</p>
+    <label>Name<input id="jName" name="name" autocomplete="name"></label>
+    <label>Email<input id="jEmail" name="email" type="email" autocomplete="email" inputmode="email"></label>
+    <label class="chk"><input type="checkbox" id="optEmail"> <span>Email me about upcoming shows and promotions. Unsubscribe anytime.</span></label>
+    <label>Mobile number<input id="jPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</span></label>
+    <p class="small mute" id="privNote" style="margin:10px 0 0">We'll only use this to send you show news. Reply STOP or unsubscribe anytime.</p>
+    <div class="err" id="jErr" role="alert"></div>
+    <button class="btn ghost" id="joinBtn">Sign me up</button>
+  </form>
+  <p class="small mute" style="text-align:center;margin-top:18px" id="foot">Tips go straight to the performer through the payment app you choose.</p>
+</div>
+
+<script>
+{
+const VER='2026-12-10m';
+fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;let k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
+const $=s=>document.querySelector(s);
+const PICKS=[['September','Earth, Wind & Fire'],['Mr. Brightside','The Killers'],['Uptown Funk','Mark Ronson ft. Bruno Mars'],["Don't Stop Believin'",'Journey'],['Sweet Caroline','Neil Diamond'],['Cupid Shuffle','Cupid'],['I Wanna Dance with Somebody','Whitney Houston'],['Wagon Wheel','Darius Rucker'],['Shut Up and Dance','Walk the Moon'],['Yeah!','Usher']];
+let C={};
+try{const raw=new URLSearchParams(location.search).get('c')||'';const b=raw.replace(/-/g,'+').replace(/_/g,'/');C=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}catch(e){C={}}
+const act=C.d||'the band';let min=Math.max(0,+C.min||0);
+const sub=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tip=min,lastId=null;
+
+$('#actName').textContent=C.d?('Request a song from '+C.d):'Request a song';
+if(C.n)$('#evName').textContent=C.n+(C.vn?' · '+C.vn:'')+(C.ct?' · '+C.ct:'');
+if(C.w)$('#welcome').textContent=C.w;
+$('#followName').textContent=act;document.title=(C.d?C.d+' · ':'')+'Request a Song';
+if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.`;
+if(C.d)$('#privNote').textContent=`We'll only use this to send you ${C.d} show news. Reply STOP or unsubscribe anytime.`;
+if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for coming out! Follow along below for the next show.</p>'}
+
+/* quick picks (used when no song list is set) */
+$('#picks').innerHTML='';PICKS.forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('#song').value=t;$('#artist').value=a};$('#picks').appendChild(b)});
+
+/* song list */
+let SONGS=[],cat='',fromList=false,TCFG={},catTouched=false;
+function buildCat(){const sel=$('#cat');if(!SONGS.length)return;const cnt=i=>{const m={};SONGS.forEach(r=>r[i].split('|').forEach(v=>{if(v)m[v]=(m[v]||0)+1}));return m};
+  const dec=cnt(3),gen=cnt(2);sel.innerHTML='';const opt=(p,v,l)=>{const o=document.createElement('option');o.value=v;o.textContent=l;p.appendChild(o)};
+  opt(sel,'',`Full set list (${SONGS.length})`);
+  const grp=(label,m,pre,keep)=>{let ks=Object.keys(m);if(Array.isArray(keep))ks=keep.filter(k=>m[k]);else ks.sort((a,b)=>pre==='d:'?(parseInt(a)<30?parseInt(a)+100:parseInt(a))-(parseInt(b)<30?parseInt(b)+100:parseInt(b)):m[b]-m[a]||a.localeCompare(b));if(ks.length<2)return;const g=document.createElement('optgroup');g.label=label;ks.forEach(k=>opt(g,pre+k,`${k} (${m[k]})`));sel.appendChild(g)};
+  grp('Decade',dec,'d:',TCFG.decades);grp('Category',gen,'g:',TCFG.cats);
+  const DEF=TCFG.def||'90s';if(!catTouched){const v=['g:','d:'].map(x=>x+DEF).find(v=>[...sel.options].some(o=>o.value===v));if(v)cat=v}
+  if(![...sel.options].some(o=>o.value===cat))cat='';sel.value=cat;
+  $('#catLbl').classList.toggle('hide',sel.options.length<2);drawList()}
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
+function pick(t,a,list){$('#song').value=t;$('#artist').value=a;fromList=list;$('#pkSong').textContent=t;$('#pkArtist').textContent=a;$('#picked').classList.remove('hide');$('#pkNote').classList.toggle('hide',!!list||!SONGS.length);if(list){$('#otherBox').classList.add('hide');$('#listBox').classList.add('hide')}$('#look').classList.add('hide')}
+function unpick(){$('#picked').classList.add('hide');$('#song').value='';$('#artist').value='';fromList=false;if(SONGS.length){$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide')}else $('#otherBox').classList.remove('hide')}
+$('#unpick').onclick=unpick;
+function drawList(){const q=norm($('#q').value.trim());const hits=SONGS.filter(([t,a,g,d])=>!isDnp(t,a)&&(q||!cat||g.split('|').some(x=>cat==='g:'+x)||cat==='d:'+d)&&(!q||norm(t+' '+a).includes(q)));
+  const L=$('#list');L.innerHTML='';hits.slice(0,500).forEach(([t,a])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.append(t);const sp=document.createElement('span');sp.textContent=a;b.append(sp);b.onclick=()=>pick(t,a,true);L.appendChild(b)});
+  $('#count').textContent=hits.length?`${hits.length} song${hits.length===1?'':'s'}`:'No match on our list. Try another word, or request a different song below.'}
+let songsReq='';
+function loadSongs(sl){if(!sl||!/^[a-z0-9-]+$/.test(sl)||songsReq)return;songsReq=sl;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]),String(r[1]||''),String(r[3]||r[2]||''),String(r[4]||'')]);
+  $('#picks').classList.add('hide');$('#listBox').classList.remove('hide');$('#otherBox').classList.add('hide');
+  buildCat();
+  $('#cat').onchange=e=>{catTouched=true;cat=e.target.value;drawList()};
+  drawList()}).catch(()=>{})}
+loadSongs(C.sl);
+/* wedding guest links (made by plan-admin.html): ask the Encore Plan back end for the couple's Do Not Play list and whether requests are closed */
+let DNP=[];
+function isDnp(t,a){const nt=norm(t||'').trim(),na=norm(a||'').trim();if(!nt)return false;return DNP.some(x=>x.t===nt&&(!x.a||!na||x.a===na||na.includes(x.a)||x.a.includes(na)))}
+if(C.g&&/^[A-Za-z0-9_-]{16}$/.test(C.g)&&/^https:\/\/script\.google\.com\//.test(C.pa||''))fetch(C.pa+'?a=guest&g='+encodeURIComponent(C.g)).then(r=>r.json()).then(r=>{if(!r||!r.ok)return;
+  if(r.closed){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for celebrating with us!</p>';return}
+  DNP=(r.dnp||[]).map(x=>({t:norm(String(x.t||'')).trim(),a:norm(String(x.a||'')).trim()})).filter(x=>x.t);if(SONGS.length)drawList()}).catch(()=>{});
+$('#q').addEventListener('input',drawList);
+$('#otherBtn').onclick=()=>{$('#listBox').classList.add('hide');$('#otherBox').classList.remove('hide');$('#otherNote').classList.remove('hide');fromList=false;$('#song').value=$('#q').value.trim();$('#song').focus()};
+
+/* public music search (iTunes Search API, JSONP) with suggestions as you type */
+let jp=0,tmr=0;
+const msg=t=>{const box=$('#look');box.classList.remove('hide');box.innerHTML='<p class="small mute" style="padding:10px 12px;margin:0">'+t+'</p>'};
+function addRow(box,t,a,fn){const b=document.createElement('button');b.type='button';b.append(t);if(a){const sp=document.createElement('span');sp.textContent=a;b.append(sp)}b.onclick=fn;box.appendChild(b)}
+function itunes(term,entity,cb2){const id=++jp,cb='itcb'+id,sc=document.createElement('script');const done=()=>{delete window[cb];sc.remove()};
+  window[cb]=d=>{done();if(id===jp)cb2(d.results||[])};sc.onerror=()=>{done();if(id===jp)cb2(null)};
+  sc.src='https://itunes.apple.com/search?media=music&entity='+entity+'&limit=8&term='+encodeURIComponent(term)+'&callback='+cb;document.body.appendChild(sc)}
+function local(){const st=norm($('#song').value.trim()),ar=norm($('#artist').value.trim());const box=$('#look');
+  if(st.length<2&&ar.length<2){box.classList.add('hide');return}
+  const hits=SONGS.filter(([t,a])=>(!st||norm(t).includes(st))&&(!ar||norm(a).includes(ar))).slice(0,8);
+  box.classList.remove('hide');box.innerHTML='';hits.filter(([t,a])=>!isDnp(t,a)).forEach(([t,a])=>addRow(box,t,a+' · on our list',()=>pick(t,a,true)));
+  if(!hits.length)msg(SONGS.length?'Not on our song list. You can still send it as a special request, or tap "Search all music".':'Tap "Search all music" to look it up.')}
+function songSearch(){const term=($('#song').value+' '+$('#artist').value).trim();if(term.length<2){$('#look').classList.add('hide');return}
+  msg('Searching…');itunes(term,'song',rs=>{const box=$('#look');if(!rs){msg('Search is unavailable. Just send it as typed.');return}box.innerHTML=SONGS.length?'<p class="small mute" style="padding:8px 12px;margin:0">Not on our usual list. We\'ll try!</p>':'';const seen=new Set();
+    rs.forEach(r=>{const t=r.trackName,a=r.artistName;if(!t||isDnp(t,a))return;const k=(t+'|'+a).toLowerCase();if(seen.has(k))return;seen.add(k);addRow(box,t,a,()=>pick(t,a,false))});
+    if(!box.querySelector('button'))msg('No matches. Just send it as typed.')})}
+$('#song').addEventListener('input',local);
+$('#artist').addEventListener('input',local);
+$('#lookBtn').onclick=()=>{clearTimeout(tmr);if(!($('#song').value+$('#artist').value).trim()){$('#song').focus();return}songSearch()};
+
+/* tips */
+let methods=[];
+function setPay(){methods=C.nt?[]:[['v','Venmo'],['ca','Cash App'],['pp','PayPal']].filter(([k])=>C[k]);
+$('#pay').innerHTML='';methods.forEach(([k,l])=>{const o=document.createElement('option');o.value=k;o.textContent=l;$('#pay').appendChild(o)});
+$('#tipBox').classList.toggle('hide',!methods.length)}
+setPay();
+let amts=[];
+function drawAmts(){const box=$('#amts');let sel=$('#amtSel');if(!sel){box.innerHTML='';sel=document.createElement('select');sel.id='amtSel';sel.setAttribute('aria-labelledby','tipLbl');box.appendChild(sel);sel.onchange=()=>{if(sel.value==='other'){$('#custom').classList.remove('hide');$('#custom').focus();tip=Math.max(0,+$('#custom').value||0)}else{tip=+sel.value;$('#custom').classList.add('hide');$('#custom').value=''}}}
+  sel.innerHTML='';amts.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a==='other'?'Other amount':a===0?'No tip':'$'+a;sel.appendChild(o)});
+  sel.value=$('#custom').classList.contains('hide')?String(tip):'other';if(sel.value==='')sel.value=String(amts[0])}
+function setTips(def){const ps=(C.tp&&C.tp.length?C.tp:[5,10,20]).map(Number).filter(n=>n>=min);const lo=Math.max(1,Math.ceil(min));amts=[...(min===0?[0]:[]),...[...Array(Math.max(0,21-lo)).keys()].map(k=>k+lo),...[25,30,40,50,75,100].filter(n=>n>=lo),'other'];
+  $('#tipLbl').textContent='Tips are appreciated';$('#custom').min=min;$('#custom').placeholder=min>0?`Other amount ($${min} or more)`:'Other amount';
+  tip=(def!=null&&amts.includes(def))?def:(amts.includes(tip)&&tip>0?tip:(amts.includes(5)?5:(ps[0]??min)));drawAmts()}
+setTips(null);
+$('#custom').addEventListener('input',()=>{tip=Math.max(0,Math.round((+$('#custom').value||0)*100)/100)});
+
+function payUrl(k,amt,note){const n=encodeURIComponent(note);
+  if(k==='v')return`https://venmo.com/${encodeURIComponent(C.v.replace(/^@/,''))}?txn=pay&amount=${amt}&note=${n}`;
+  if(k==='ca')return`https://cash.app/$${encodeURIComponent(C.ca.replace(/^\$/,''))}/${amt}`;
+  if(k==='pp')return C.pp.includes('@')?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(C.pp)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(C.pp)}/${amt}`;return'#'}
+
+async function send(row){
+  if(!C.api||!/^https:\/\/script\.google\.com\//.test(C.api))throw new Error('This request link is not set up yet. Please let the DJ know.');
+  await fetch(C.api,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(row)});
+}
+$('#reqForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#err').textContent='';
+  if($('#hp').value)return;
+  const song=$('#song').value.trim();if(!song){$('#err').textContent=SONGS.length?'Pick a song from the list, or tap "Request a different song".':'Please enter a song title.';(SONGS.length&&!$('#listBox').classList.contains('hide')?$('#q'):$('#song')).focus();return}
+  if(isDnp(song,$('#artist').value)){$('#err').textContent='The couple asked us not to play that one. Pick another song?';return}
+  const t=methods.length?tip:0;
+  if(methods.length&&t<min){$('#err').textContent=`The minimum tip is $${min}.`;return}
+  lastId=sub();const pay=methods.length&&t>0?$('#pay').selectedOptions[0].textContent:'';
+  $('#sendBtn').disabled=true;$('#sendBtn').textContent='Sending…';
+  try{await send({kind:'request',id:lastId,e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',song,artist:$('#artist').value.trim(),by:$('#by').value.trim(),msg:(SONGS.length&&!fromList?'[Special request] ':'')+$('#msg').value.trim(),tip:t,pay});
+    $('#reqForm').classList.add('hide');$('#thanks').classList.remove('hide');
+    $('#thanksMsg').textContent=`"${song}" is on its way to ${act}.`;
+    if(t>0){const k=$('#pay').value;$('#payBtn').classList.remove('hide');$('#payBtn').href=payUrl(k,t,`Song request: ${song}`);$('#payBtn').textContent=`Pay $${t} with ${pay}`;$('#payNote').textContent='Opens your payment app. Requests with tips are usually played first.'}
+    else{$('#payBtn').classList.add('hide');$('#payNote').textContent=''}
+    $('#thanks').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){$('#err').textContent=e.message||'Could not send. Check your connection and try again.'}
+  $('#sendBtn').disabled=false;$('#sendBtn').textContent='Send request';
+});
+$('#again').onclick=()=>{['msg','q'].forEach(i=>$('#'+i).value='');unpick();$('#thanks').classList.add('hide');$('#reqForm').classList.remove('hide');if(SONGS.length)drawList()};
+
+/* theme (logo, colors, social links). Chosen by the link's th value, or by the act's song list/name, so existing links keep working */
+const S=Object.assign({},C.s||{});
+function drawSocials(){$('#socials').innerHTML='';[['ig','Instagram'],['tt','TikTok'],['fb','Facebook'],['yt','YouTube'],['sp','Spotify'],['web','Website']].forEach(([k,l])=>{const u=S[k];if(!u||!/^https:\/\//.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;$('#socials').appendChild(a)});$('#followCard').classList.toggle('hide',!$('#socials').children.length);
+  if((S.fb||S.ig)&&!picked.length){$('#shareTxt').textContent=`Share photos & videos`;$('#shareBtn').classList.remove('hide')}if(/^https:\/\//.test(S.fb||'')){$('#fbTop').href=S.fb;$('#fbTxt').textContent=`Follow ${act} on Facebook`;$('#fbTop').classList.remove('hide')}}
+/* share photos: pick photos, then the phone's share menu (Facebook, Instagram...). Sites can't post to a Page or tag for people, so the caption is copied to paste */
+let picked=[];
+const cap=()=>S.cap||`Having a blast with ${act} tonight!`;
+function shareNote(msg,link){const n=$('#shareNote');n.classList.remove('hide');n.textContent=msg;if(link){n.append(' ');const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open our Facebook page';n.append(a)}}
+function resetShare(){picked=[];$('#shareTxt').textContent=`Share photos & videos`}
+$('#shareBtn').onclick=async()=>{
+  if(!picked.length){$('#sharePick').click();return}
+  const files=picked,text=cap();let copied=false;
+  const cp=navigator.clipboard?navigator.clipboard.writeText(text).then(()=>copied=true).catch(()=>{}):Promise.resolve();
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files,text});await cp;shareNote(copied?`Caption copied. Paste it into your post: "${text}"`:`Add this to your post: "${text}"`)}
+    catch(e){await cp;if(e&&e.name==='AbortError'){shareNote('No problem. Tap the button again whenever you\'re ready.')}else shareNote(`Your phone couldn't open the share menu. Post them with: "${text}"`,S.fb)}
+    resetShare();
+  }else{await cp;shareNote((copied?'Caption copied! ':'')+`Post your photos or videos and tag ${act}: "${text}"`,S.fb);resetShare()}
+};
+$('#sharePick').onchange=e=>{picked=[...e.target.files];e.target.value='';if(!picked.length)return;const nv=picked.filter(f=>/^video/.test(f.type)).length,np=picked.length-nv;$('#shareTxt').textContent='Tap to share '+[np?np+(np===1?' photo':' photos'):'',nv?nv+(nv===1?' video':' videos'):''].filter(Boolean).join(' & ');shareNote('Next: pick Facebook or Instagram. We\'ll copy a caption that tags us.')};
+const TH=(C.th&&/^[a-z0-9-]+$/.test(C.th))?C.th:(C.sl==='booyah'||/booyah/i.test((C.d||'')+' '+(C.n||''))?'booyah':'');
+if(TH)fetch(`themes/${TH}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style;const set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
+  set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--cor',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
+  if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||act)+' logo'}
+  if(!C.sl&&typeof t.sl==='string')loadSongs(t.sl);if(Array.isArray(t.decades))TCFG.decades=t.decades;if(Array.isArray(t.cats))TCFG.cats=t.cats;if(typeof t.defCat==='string')TCFG.def=t.defCat;if(typeof t.min==='number'&&t.min>min)min=t.min;if(Array.isArray(t.tp))C.tp=t.tp;setTips(typeof t.defTip==='number'?t.defTip:null);['v','ca','pp'].forEach(k=>{if(!C[k]&&typeof t[k]==='string'&&/^[A-Za-z0-9_.@$-]{1,40}$/.test(t[k]))C[k]=t[k]});setPay();buildCat();document.body.classList.add('themed');['fb','ig','tt','yt','sp','web'].forEach(k=>{if(!S[k]&&/^https:\/\//.test(t[k]||''))S[k]=t[k]});if(typeof t.cap==='string'&&!S.cap)S.cap=t.cap.slice(0,200);if(/^https:\/\//.test(t.book||'')){$('#bookBtn').href=t.book;$('#bookTxt').textContent=`Book ${act} for Your Event`;$('#bookBtn').classList.remove('hide')}drawSocials()}).catch(()=>{});
+drawSocials();
+if(C.noj)$('#joinForm').classList.add('hide');
+if(C.nt)$('#foot').classList.add('hide');
+
+/* opt-in */
+$('#joinForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#jErr').textContent='';
+  const email=$('#jEmail').value.trim(),phone=$('#jPhone').value.trim(),oe=$('#optEmail').checked,ot=$('#optText').checked;
+  if(!oe&&!ot){$('#jErr').textContent='Tick the box for email, text, or both.';return}
+  if(oe&&!/^\S+@\S+\.\S+$/.test(email)){$('#jErr').textContent='Please enter a valid email.';return}
+  if(ot&&phone.replace(/\D/g,'').length<10){$('#jErr').textContent='Please enter a valid mobile number.';return}
+  $('#joinBtn').disabled=true;
+  try{await send({kind:'signup',id:lastId||sub(),e:C.e||'',n:C.n||'',vn:C.vn||'',ct:C.ct||'',dt:C.dt||'',name:$('#jName').value.trim(),email:oe?email:'',phone:ot?phone:'',oe,ot,consent:(oe?'Email: '+$('#optEmail').nextElementSibling.textContent:'')+(ot?' | Text: '+$('#textConsent').textContent:'')});
+    $('#joinForm').innerHTML='<h2>You’re on the list</h2><p class="mute">Thanks! Watch for news about the next show.</p>'}
+  catch(e){$('#jErr').textContent=e.message;$('#joinBtn').disabled=false}
+});
+}
+</script>
+</body>
+</html>
