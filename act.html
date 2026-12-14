@@ -44,6 +44,12 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 .back{width:auto;min-height:44px;margin:0;padding:8px 14px;background:transparent;border:2px solid var(--line);color:var(--ink);font-size:.95rem}
 .hello{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.hello img{width:52px;height:52px;border-radius:12px;object-fit:contain;background:#000;border:1px solid var(--line)}
 .hello h1{margin:0}.hello small{color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:auto;flex:none;margin:0;min-height:0;padding:0;width:52px;height:52px;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg) inset}
+.pv{background:var(--pbg);border:1px solid var(--pline);border-radius:16px;padding:16px;text-align:center}.pv>b{display:block;font-size:1.3rem}
+.pvc{background:var(--pcard);border:1px solid var(--pline);border-radius:14px;padding:10px;margin-top:10px;text-align:left}
+.pvs{border-top:1px solid var(--pline);padding:8px 6px;border-radius:8px}.pvs:first-child{border:0}.pvs small{display:block;color:var(--mute)}.pvs.on{background:var(--psel)}
+.pvt{display:flex;gap:6px;margin-top:8px}.pvt i{flex:1;text-align:center;font-style:normal;font-weight:700;border:1px solid var(--pline);border-radius:10px;padding:8px 0;background:var(--pfield)}.pvt i.on{background:var(--pacc);color:var(--pon);border-color:var(--pacc)}
+.pvb{margin-top:10px;background:var(--pacc);color:var(--pon);font-weight:800;text-align:center;border-radius:12px;padding:12px}
 .toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:528px;margin:0 auto;background:#222230;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;text-align:center;z-index:9}
 </style>
 </head>
@@ -115,7 +121,8 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <button class="tile dim" id="tPlanSoon" type="button"><span class="ic">&#128197;</span><b>Events and planning<small>Coming soon</small></b></button>
         <button class="tile" data-go="fans"><span class="ic">&#11088;</span><b>Fans<small id="tFans">Your email and text list</small></b></button>
         <button class="tile" data-go="defaults"><span class="ic">&#128181;</span><b>Tips and payments<small>Venmo, Cash App, PayPal, cards</small></b></button>
-        <button class="tile" data-go="profile"><span class="ic">&#128100;</span><b>Profile<small>Logo, about, contact, socials</small></b></button>
+        <button class="tile" data-go="brand"><span class="ic">&#127912;</span><b>Look and logo<small>Your colors and logo for guests and clients</small></b></button>
+        <button class="tile" data-go="profile"><span class="ic">&#128100;</span><b>Profile<small>About, contact, socials</small></b></button>
         <button class="tile" data-go="account"><span class="ic">&#9881;&#65039;</span><b>Account<small>Membership, sign out</small></b></button>
         <a class="tile hide" id="tAdmin" href="admin.html"><span class="ic">&#128736;&#65039;</span><b>Encore admin<small>Invites and all acts</small></b></a>
       </div>
@@ -165,12 +172,6 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 
     <div data-tab="profile" class="hide">
       <div class="card">
-        <h2>Logo</h2>
-        <img id="logoImg" class="logo hide" alt="Your logo">
-        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
-        <p class="mute">PNG, JPG or WEBP, up to 2 MB. Square works best.</p>
-      </div>
-      <div class="card">
         <h2>About you</h2>
         <label for="pName">Band or DJ name</label><input id="pName" maxlength="60">
         <label for="pAbout">About <small>(shown on your page)</small></label><textarea id="pAbout" maxlength="2000"></textarea>
@@ -192,6 +193,33 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <label for="sWeb">Website</label><input id="sWeb" type="url" inputmode="url" placeholder="https://">
       </div>
       <button data-save="profile">Save profile</button>
+    </div>
+
+    <div data-tab="brand" class="hide">
+      <div class="card">
+        <h2>Logo</h2>
+        <img id="logoImg" class="logo hide" alt="Your logo">
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="mute">PNG, JPG or WEBP, up to 2 MB. Square works best.</p>
+      </div>
+      <div class="card">
+        <h2>Accent color</h2>
+        <p class="mute" style="margin-top:0">Used for buttons and highlights on your request page, song list, tips, TV screen and client planning pages.</p>
+        <div class="sw" id="bAcc"></div>
+        <label for="bAccC">Or pick any color</label><input id="bAccC" type="color" value="#f5b700" style="height:56px;padding:6px">
+      </div>
+      <div class="card">
+        <h2>Background</h2>
+        <div class="sw" id="bBg"></div>
+      </div>
+      <div class="card" id="bPrev">
+        <h2>Preview</h2>
+        <div class="pv"><b id="bpName">Your act</b><span class="mute" style="font-size:.9rem">Live tonight</span>
+          <div class="pvc"><div class="pvs"><b>Wonderwall</b><small>Oasis</small></div><div class="pvs on"><b>Mr. Brightside</b><small>The Killers</small></div>
+          <div class="pvt"><i>$2</i><i class="on">$5</i><i>$10</i></div><div class="pvb">Send my request</div></div></div>
+      </div>
+      <button id="bSave">Save my look</button>
+      <a class="btn ghost" id="bOpen" target="_blank" rel="noopener">See my request page</a>
     </div>
 
     <div data-tab="defaults" class="hide">
@@ -269,6 +297,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 <div id="toast" class="toast hide" role="status"></div>
 
 <script src="encore-config.js"></script>
+<script src="brand.js"></script>
 <script src="plan/vendor/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="act.js"></script>
