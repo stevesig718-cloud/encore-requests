@@ -136,7 +136,45 @@
       .catch(function () { return []; });
   }
 
-  window.EncoreCloud = {on: true, call: call, songs: songs, signedIn: signedIn, token: token, actTheme: actTheme, act: null,
+  // The act's own look (dashboard "Look and logo"): once an act has saved colours they win over
+  // themes/<act>.json. Colours come from /brand.js (EncoreBrand.vars), which keeps backgrounds dark and
+  // picks black or white text for the accent (--on).
+  var brandJs = null;
+  function loadBrand() {
+    if (window.EncoreBrand) return Promise.resolve(true);
+    if (!brandJs) brandJs = new Promise(function (res) {
+      var s = document.createElement('script'); s.src = new URL('/brand.js', location.href).href;
+      s.onload = function () { res(!!window.EncoreBrand); }; s.onerror = function () { res(false); };
+      document.head.appendChild(s);
+    });
+    return brandJs;
+  }
+  function fixAccentText() {
+    // Every rule that paints a background with the accent gets readable text (--on).
+    [].forEach.call(document.styleSheets, function (sh) {
+      var rules; try { rules = sh.cssRules; } catch (e) { return; }
+      [].forEach.call(rules || [], function (r) {
+        if (!r.style) return;
+        var bg = (r.style.background || '') + ' ' + (r.style.backgroundColor || '');
+        if (/var\(--a[12]\)/.test(bg) && !/gradient/.test(bg)) r.style.color = 'var(--on)';
+      });
+    });
+  }
+  function brand(act) {
+    act = act || window.EncoreCloud.act;
+    var c = act && act.colors;
+    if (!c || !/^#[0-9a-f]{6}$/i.test(c.accent || '')) return Promise.resolve(false);
+    return loadBrand().then(function (ok) {
+      if (!ok) return false;
+      var v = window.EncoreBrand.vars(c), st = document.documentElement.style;
+      var map = {'--a1': v['--accent'], '--a2': v['--accent'], '--bg': v['--bg'], '--card': v['--card'], '--line': v['--line'], '--on': v['--on']};
+      Object.keys(map).forEach(function (k) { if (map[k]) st.setProperty(k, map[k]); });
+      fixAccentText();
+      return true;
+    });
+  }
+
+  window.EncoreCloud = {on: true, call: call, songs: songs, brand: brand, signedIn: signedIn, token: token, actTheme: actTheme, act: null,
     setAct: function (h) { try { localStorage.setItem(ACT_KEY, h); } catch (e) {} },
     signOut: function () { try { localStorage.removeItem(SKEY); localStorage.removeItem(ACT_KEY); } catch (e) {} }};
 })();

@@ -321,6 +321,7 @@ function theme(band){
     if(!t)return;
     const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
     set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
+    if(window.EncoreCloud){const a=EncoreCloud.act;if(a&&/^https:\/\//.test(a.logo||''))t.logo=a.logo;EncoreCloud.brand(a)}
     if(/^data:image\/|^https:\/\//.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').style.display='block';$('#logo').alt=t.name||''}
     const cs=(t.booking&&t.booking.contacts)||[];if(cs.length){$('#contactCard').classList.remove('hide');const box=$('#contacts');
       cs.forEach(c=>{const p=el('p',{style:'margin:6px 0'},el('strong',{},c.name||''));if(c.phone)p.append(' · ',el('a',{href:'tel:'+String(c.phone).replace(/[^\d+]/g,''),style:'color:var(--ink)'},c.phone));if(c.email)p.append(' · ',el('a',{href:'mailto:'+c.email,style:'color:var(--ink)'},c.email));box.append(p)})}
