@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <script>if(/[?&](c|b)=/.test(location.search))location.replace('/request.html'+location.search+location.hash)</script><!-- old request links (/?c=...) keep working -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Encore · Get requests tonight. Build your fans for the future.</title>
-<meta name="description" content="Encore gives every band and DJ a short request link and QR code. Guests request songs, tip only if the song gets played, and follow you for the next show.">
-<meta property="og:title" content="Encore · Get requests tonight. Build your fans for the future.">
-<meta property="og:description" content="A short link and QR code for your shows. Guests only pay if their song gets played.">
+<title>Encore · Book it. Plan it. Play it. Build your fans for the future.</title>
+<meta name="description" content="Encore is the all-in-one platform for bands and DJs: quotes, contracts and payments, event planning forms and timelines, live song requests and tips, and a fan list that grows every show.">
+<meta property="og:title" content="Encore · Book it. Plan it. Play it. Build your fans for the future.">
+<meta property="og:description" content="The all-in-one platform for bands and DJs, from first call to last song.">
 <style>
 :root{--bg:#0b0b10;--card:#15151d;--ink:#fff;--mute:#b4b4c4;--line:#2b2b38;--accent:#ff2fb3;--ok:#3ddc84}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -29,6 +29,7 @@ section{padding:40px 0}h2{font-size:1.9rem;margin:0 0 18px}
 .grid{display:grid;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .card h3{margin:0 0 8px;font-size:1.2rem}.card p{margin:0;color:#d6d6e2}
 .num{display:inline-block;width:36px;height:36px;border-radius:50%;background:var(--accent);text-align:center;line-height:36px;font-weight:900;margin-bottom:10px}
+.kicker{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;margin:0 0 8px}.soon{display:inline-block;margin-left:8px;background:#2b2b38;color:#fff;border-radius:999px;padding:2px 10px;font-size:.75rem;letter-spacing:0;text-transform:none}.phone .tag{display:inline-block;color:var(--accent);font-weight:800;letter-spacing:.08em;font-size:.72rem}
 .price{font-size:2rem;font-weight:900}.mute{color:var(--mute)}.ok{color:var(--ok)}
 form label{display:block;font-weight:600;margin:14px 0 6px}
 form input,form select,form textarea{width:100%;font:inherit;color:var(--ink);background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:52px}
@@ -43,19 +44,17 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 
 <div class="hero">
   <div>
-    <h1>Get requests tonight. <em>Build your fans for the future.</em></h1>
-    <p class="lead">Give your crowd one short link and a bold QR code. They pick a song, add a tip, and <b>only pay if you play it.</b> Then they join your email list, sign up for show texts, and follow your pages, so tonight&rsquo;s crowd comes back next time.</p>
+    <p class="kicker">The all-in-one platform for bands and DJs</p>
+    <h1>Book it. Plan it. Play it. <em>Build your fans for the future.</em></h1>
+    <p class="lead">Encore runs your whole business in one place: quotes, contracts and payments, planning forms and timelines for every kind of event, live song requests and tips, and a fan list that grows at every show.</p>
     <span id="heroOut"><a class="cta" href="#join">Request an invite</a><a class="cta ghost" href="/act.html">Sign in</a></span><span id="heroIn" class="hide"><a class="cta" href="/act.html">Open my dashboard</a></span>
   </div>
   <div class="phone" aria-hidden="true">
-    <b style="font-size:1.3rem;text-align:center;margin-bottom:4px">Your Band</b>
-    <small style="display:block;text-align:center">Live tonight at The Station</small>
-    <div class="chips"><i>All</i><i>80s</i><i class="on">90s</i><i>Country</i></div>
-    <div class="s"><b>Wonderwall</b><small>Oasis</small></div>
-    <div class="s"><b>Wagon Wheel</b><small>Darius Rucker</small></div>
-    <div class="s"><b>Mr. Brightside</b><small>The Killers</small></div>
-    <div class="tipbtn"><i>$2</i><i class="on">$5</i><i>$10</i><i>$20</i></div>
-    <small style="display:block;margin-top:10px">You only pay if your song gets played.</small>
+    <b style="font-size:1.2rem;margin-bottom:6px">Your Encore</b>
+    <div class="s"><small class="tag">BOOK</small><b>Taylor &amp; Morgan wedding</b><small>Quote accepted &middot; contract signed &middot; deposit paid</small></div>
+    <div class="s"><small class="tag">PLAN</small><b>Planning form 80% done</b><small>Timeline, first dance, Do Not Play list</small></div>
+    <div class="s"><small class="tag">PLAY</small><b>12 requests in the queue</b><small>Top tip $20 &middot; guests pay only if you play it</small></div>
+    <div class="s"><small class="tag">FANS</small><b>+38 new fans tonight</b><small>Email list, show texts, socials</small></div>
   </div>
 </div>
 
@@ -71,40 +70,60 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);fo
 </section>
 
 <section>
-  <h2>How it works</h2>
+  <h2>One platform, from first call to last song</h2>
+  <div class="grid g3">
+    <a class="card" href="#plan" style="text-decoration:none"><div class="num">1</div><h3>Book and plan</h3><p>Instant quotes, contracts with e-sign, deposits and balances, and a private planning page for every client.</p></a>
+    <a class="card" href="#live" style="text-decoration:none"><div class="num">2</div><h3>Play live</h3><p>A short link and bold QR code for song requests and tips. Guests only pay if you play it.</p></a>
+    <a class="card" href="#fans" style="text-decoration:none"><div class="num">3</div><h3>Build your fans</h3><p>Every guest who requests a song can join your email list, sign up for show texts and follow your pages.</p></a>
+  </div>
+</section>
+
+<section id="plan">
+  <p class="kicker">Encore Plan <span class="soon">Rolling out to testers</span></p>
+  <h2>Every event, planned in one place</h2>
+  <p class="lead">Weddings, corporate events, private parties, school dances, holiday parties, theme nights and more. Each event type gets its own planning form, timeline and music lists, so you and your client always know what&rsquo;s next.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Instant Quote</h3><p>Clients check your date and get a price online, any time of day.</p></div>
+    <div class="card"><h3>Contracts and e-sign</h3><p>Send the contract, they sign on their phone, and both of you get a copy.</p></div>
+    <div class="card"><h3>Payments and balances</h3><p>Deposits, balances and payment reminders, with a clear running total for the client.</p></div>
+    <div class="card"><h3>Client portal</h3><p>One private link per event with everything at your client&rsquo;s fingertips: forms, timeline, music, files, messages and payments.</p></div>
+    <div class="card"><h3>Planning forms and timelines</h3><p>Ready-made forms and timelines for each event type. Clients can update them right up to the big day.</p></div>
+    <div class="card"><h3>Music lists</h3><p>Must play, Do Not Play and special-moment songs, plus a song idea finder by style, decade and moment.</p></div>
+    <div class="card"><h3>Guest request links</h3><p>Each event gets its own guest link and QR code. Do Not Play songs are blocked automatically.</p></div>
+    <div class="card"><h3>Messages, files and reminders</h3><p>A message box, shared files, and automatic reminders as forms come due.</p></div>
+    <div class="card"><h3>Surveys and reviews</h3><p>After the event, a thank-you survey and your review links go out for you.</p></div>
+  </div>
+</section>
+
+<section id="live">
+  <p class="kicker">Encore Live</p>
+  <h2>Get requests tonight.</h2>
   <div class="grid g3">
     <div class="card"><div class="num">1</div><h3>Set up in minutes</h3><p>Add your logo, song list, socials and tip settings. Pick your link, like encorerequest.com/yourband.</p></div>
-    <div class="card"><div class="num">2</div><h3>Flip on the night</h3><p>One switch opens requests. Put the QR code on the stage, the tables or the screen.</p></div>
+    <div class="card"><div class="num">2</div><h3>Flip on the night</h3><p>One switch opens requests. Put the QR code on the stage, the tables or the venue&rsquo;s TV.</p></div>
     <div class="card"><div class="num">3</div><h3>Play, skip, get paid</h3><p>Requests land in your live queue, biggest tip first. Tap Played and the guest pays. Tap Skip and they pay nothing.</p></div>
   </div>
-</section>
-
-<section>
-  <h2>Built for bands and DJs</h2>
-  <div class="grid g2">
-    <div class="card"><h3>Fair to your crowd</h3><p>No one pays for a song you didn't play. Guests see a Pay button only after you tap Played, and skipped songs cost them nothing.</p></div>
-    <div class="card"><h3>Every way to tip</h3><p>Venmo, Cash App and PayPal today. Card, Apple Pay and Google Pay through Stripe are coming soon. Tips go to you.</p></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Every way to tip</h3><p>Venmo, Cash App and PayPal today. Cards, Apple Pay and Google Pay through Stripe are coming soon. Tips go to you.</p></div>
     <div class="card"><h3>Your song list, your way</h3><p>Paste your list or copy it from a spreadsheet. Guests browse by decade or style, or ask for something new.</p></div>
-    <div class="card"><h3>Short link, bold QR</h3><p>Short links make big, easy-to-scan QR codes, even from across a dark room.</p></div>
-    <div class="card"><h3>Get booked</h3><p>Your page shows your logo, about, socials and booking contact, so tonight's crowd can hire you next.</p></div>
-    <div class="card"><h3>Phone first</h3><p>Big buttons and clear text for you and your guests. Nothing to download.</p></div>
   </div>
 </section>
 
-<section>
-  <h2>Every request is a new fan</h2>
+<section id="fans">
+  <p class="kicker">Encore Fans</p>
+  <h2>Build your fans for the future.</h2>
   <div class="grid g3">
     <div class="card"><h3>Email list</h3><p>Guests join your list right after they request a song. Download it any time.</p></div>
     <div class="card"><h3>Show texts</h3><p>Fans opt in to a text when you&rsquo;re playing nearby, with proper consent and STOP to opt out.</p></div>
-    <div class="card"><h3>Follow your pages</h3><p>Your Facebook, Instagram, TikTok, YouTube and Spotify are one tap away on your page.</p></div>
+    <div class="card"><h3>Get booked again</h3><p>Your page shows your logo, socials and booking contact, so tonight&rsquo;s crowd can hire you next.</p></div>
   </div>
 </section>
 
 <section id="pricing">
   <h2>Pricing</h2>
   <div class="grid g2">
-    <div class="card"><h3>Free</h3><div class="price">$0</div><p>Everything you need for a night. Encore keeps 5% of card tips. Venmo, Cash App and PayPal tips are 100% yours.</p></div>
-    <div class="card"><h3>Pro and Premium</h3><div class="price">Coming soon</div><p>Lower or no card fees, reports, custom colors, a venue TV screen, and band-member logins.</p></div>
+    <div class="card"><h3>Free</h3><div class="price">$0</div><p>Live requests, tips and your fan list. Encore keeps 5% of card tips. Venmo, Cash App and PayPal tips are 100% yours.</p></div>
+    <div class="card"><h3>Pro and Premium</h3><div class="price">Coming soon</div><p>Encore Plan for your events, lower or no card fees, reports, custom colors and band-member logins.</p></div>
   </div>
   <p class="mute">Encore is invite-only while we test with bands and DJs in North Carolina.</p>
 </section>
