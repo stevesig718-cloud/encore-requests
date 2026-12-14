@@ -61,6 +61,10 @@ Proposed levels: Free (5% of card tips), Pro (2%), Premium (0%). Steve sets the 
 4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`, plus a Connect endpoint for `account.updated`.
 5. In `encore-config.js` set `plans: { pro: '$15/month', premium: '$35/month' }` (the text shown on the buttons). Until then the dashboard says "coming soon".
 
+## Phase 6: fans (email list and text alerts)
+
+Run `supabase/phase6.sql`. Guests can follow an act from its request page (`follow_act`): email list and/or show texts. For texts, the exact consent wording is saved with each number. Acts see their fans on the Tonight tab and can download a CSV. Sending texts later goes through the texting provider chosen in the SMS thread (Twilio toll-free per act), and must honor STOP.
+
 ## Encore Plan (events and client planning, every act)
 
 Run `supabase/plan.sql`, then deploy `plan-files` and `plan-pay` with `--no-verify-jwt`. Details, the page list and what is still on Google: `plan/CLOUD.md`.
