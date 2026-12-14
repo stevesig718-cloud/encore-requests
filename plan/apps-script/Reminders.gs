@@ -59,7 +59,7 @@ var REM_MAX_PER_RUN = 60; // personal Gmail allows about 100 recipients a day fr
  *             "after"   = `days` days after the event
  * onlyIfOpen: send only while one of these sections is not marked complete
  *             (form, timeline, music). Empty = always send.
- * Tokens:     {{couple}} {{firstNames}} {{eventDate}} {{venue}} {{startTime}}
+ * Tokens:     {{couple}} {{eventWord}} {{firstNames}} {{eventDate}} {{venue}} {{startTime}}
  *             {{daysLeft}} {{lockoutDate}} {{openItems}} {{portalLink}}
  *             {{formLink}} {{timelineLink}} {{musicLink}} {{guestLink}}
  *             {{djName}} {{djPhone}} {{fromName}} {{reviewLink}}
@@ -73,8 +73,8 @@ var REMINDER_DEFAULTS = [
     "when": "booked",
     "days": 0,
     "onlyIfOpen": [],
-    "subject": "Your wedding planner is ready, {{firstNames}}!",
-    "body": "Hi {{firstNames}},\n\nWe are so excited to be part of your wedding on {{eventDate}} at {{venue}}!\n\nYour private planning page is ready. It has three short steps, and everything saves as you go so you can come back anytime:\n\n1. Planning form (names, vendors, introductions and special moments): {{formLink}}\n2. Reception timeline: {{timelineLink}}\n3. Music requests (must play, do not play, cocktail, dinner and ceremony): {{musicLink}}\n\nOr open everything from one place: {{portalLink}}\n\nPlease have it all finished by {{lockoutDate}}. Keep these links private, since anyone with them can see your plans.\n\nTalk soon,\n{{djName}}\n{{djPhone}}"
+    "subject": "Your {{eventWord}} planner is ready, {{firstNames}}!",
+    "body": "Hi {{firstNames}},\n\nWe are so excited to be part of your {{eventWord}} on {{eventDate}} at {{venue}}!\n\nYour private planning page is ready. It has three short steps, and everything saves as you go so you can come back anytime:\n\n1. Planning form (names, vendors and special moments): {{formLink}}\n2. Timeline: {{timelineLink}}\n3. Music requests (must play, do not play and more): {{musicLink}}\n\nOr open everything from one place: {{portalLink}}\n\nPlease have it all finished by {{lockoutDate}}. Keep these links private, since anyone with them can see your plans.\n\nTalk soon,\n{{djName}}\n{{djPhone}}"
   },
   {
     "id": "form-due",
@@ -84,7 +84,7 @@ var REMINDER_DEFAULTS = [
     "days": 45,
     "onlyIfOpen": ["form"],
     "subject": "Reminder: your planning form is due {{lockoutDate}}",
-    "body": "Hi {{firstNames}},\n\n{{daysLeft}} days to go! Just a friendly reminder to finish your planning form by {{lockoutDate}}. It covers your bridal party introductions, special dances and vendor contacts, so we can plan every moment with you.\n\nOpen your planning form: {{formLink}}\n\nStill open: {{openItems}}.\n\nThanks,\n{{djName}}\n{{djPhone}}"
+    "body": "Hi {{firstNames}},\n\n{{daysLeft}} days to go! Just a friendly reminder to finish your planning form by {{lockoutDate}}. It covers your special moments, introductions and vendor contacts, so we can plan every moment with you.\n\nOpen your planning form: {{formLink}}\n\nStill open: {{openItems}}.\n\nThanks,\n{{djName}}\n{{djPhone}}"
   },
   {
     "id": "music-final",
@@ -94,7 +94,7 @@ var REMINDER_DEFAULTS = [
     "days": 30,
     "onlyIfOpen": ["music"],
     "subject": "Time to finalize your music, {{firstNames}}",
-    "body": "Hi {{firstNames}},\n\nYour wedding is {{daysLeft}} days away, so now is a great time to finish your music: your must play and do not play songs, plus anything special for the ceremony, cocktail hour and dinner.\n\nOpen your music lists: {{musicLink}}\n\nCan't find a song? Type it in anyway, or paste a Spotify playlist link. Please finish by {{lockoutDate}}.\n\nThanks,\n{{djName}}\n{{djPhone}}"
+    "body": "Hi {{firstNames}},\n\nYour {{eventWord}} is {{daysLeft}} days away, so now is a great time to finish your music: your must play and do not play songs, plus anything special for your big moments.\n\nOpen your music lists: {{musicLink}}\n\nCan't find a song? Type it in anyway, or paste a Spotify playlist link. Please finish by {{lockoutDate}}.\n\nThanks,\n{{djName}}\n{{djPhone}}"
   },
   {
     "id": "timeline-confirm",
@@ -104,7 +104,7 @@ var REMINDER_DEFAULTS = [
     "days": 14,
     "onlyIfOpen": [],
     "subject": "Please confirm your final timeline for {{eventDate}}",
-    "body": "Hi {{firstNames}},\n\nTwo weeks to go! Please take one last look at your reception timeline and make sure the order and times match what your venue and planner have.\n\nReview and confirm your timeline: {{timelineLink}}\n\nStill open: {{openItems}}.\n\nYour plans lock on {{lockoutDate}}. After that, just reply to this email with any changes.\n\nSee you soon,\n{{djName}}\n{{djPhone}}"
+    "body": "Hi {{firstNames}},\n\nTwo weeks to go! Please take one last look at your timeline and make sure the order and times match what your venue and planner have.\n\nReview and confirm your timeline: {{timelineLink}}\n\nStill open: {{openItems}}.\n\nYour plans lock on {{lockoutDate}}. After that, just reply to this email with any changes.\n\nSee you soon,\n{{djName}}\n{{djPhone}}"
   },
   {
     "id": "final-week",
@@ -113,7 +113,7 @@ var REMINDER_DEFAULTS = [
     "when": "before",
     "days": 7,
     "onlyIfOpen": ["form", "timeline", "music"],
-    "subject": "Last call: a few wedding details are still open",
+    "subject": "Last call: a few {{eventWord}} details are still open",
     "body": "Hi {{firstNames}},\n\nOne week to go! A few things are still open in your planner: {{openItems}}.\n\nOpen your planner: {{portalLink}}\n\nIf it is easier, just reply with the details and we will fill them in for you.\n\nThanks,\n{{djName}}\n{{djPhone}}"
   },
   {
@@ -124,7 +124,7 @@ var REMINDER_DEFAULTS = [
     "days": 1,
     "onlyIfOpen": [],
     "subject": "Thank you, {{firstNames}}!",
-    "body": "Hi {{firstNames}},\n\nThank you for letting us be part of your wedding. We hope you had an amazing night!\n\nIf you have a minute, a quick review means the world to a small business like ours: {{reviewLink}}\n\nCongratulations again,\n{{djName}}"
+    "body": "Hi {{firstNames}},\n\nThank you for letting us be part of your {{eventWord}}. We hope you had an amazing time!\n\nIf you have a minute, a quick review means the world to a small business like ours: {{reviewLink}}\n\nCongratulations again,\n{{djName}}"
   }
 ]
 /*TEMPLATES-END*/
@@ -294,6 +294,7 @@ function remEvents_(ss) {
     return {
       key: String(o.key || o.id || o.eventId || '').trim(),
       couple: String(o.couple || [o.partner1, o.partner2].filter(String).join(' & ') || ''),
+      type: String(o.type || ''),
       email: String(o.email || '').trim(),
       date: remToDate_(o.date),
       venue: String(o.venue || ''),
@@ -341,6 +342,7 @@ function remTokens_(ev, toEvent, openList) {
   var lock = new Date(ev.date.getTime() - lockDays * 864e5);
   return {
     couple: ev.couple || 'there',
+    eventWord: remEventWord_(ev.type),
     firstNames: remFirstNames_(ev.couple),
     eventDate: Utilities.formatDate(ev.date, tz, 'EEEE, MMMM d, yyyy'),
     venue: ev.venue || 'your venue',
@@ -358,6 +360,16 @@ function remTokens_(ev, toEvent, openList) {
     fromName: remProp_('FROM_NAME') || 'Booyah!',
     reviewLink: remProp_('REVIEW_LINK') || ''
   };
+}
+
+/** Event type -> the word used in emails ("your wedding", "your party", "your show"). */
+function remEventWord_(type) {
+  var t = String(type || 'wedding').toLowerCase();
+  var words = [[/wedding|vow/, 'wedding'], [/mitzvah|quince|sweet|debut/, 'celebration'], [/memorial|celebration of life|remembrance/, 'gathering'],
+    [/holiday|christmas|new year|nye|hanukkah|halloween/, 'holiday party'], [/gala|fundraiser|benefit|auction/, 'gala'], [/reunion/, 'reunion'],
+    [/school|prom|homecoming|formal/, 'dance'], [/concert|festival|show|gig|club|bar|brewery|winery|fair/, 'show'], [/party|birthday|anniversary|graduation|retirement/, 'party']];
+  for (var i = 0; i < words.length; i++) if (words[i][0].test(t)) return words[i][1];
+  return 'event';
 }
 
 /** "Jordan Smith & Taylor Lee" -> "Jordan & Taylor". */

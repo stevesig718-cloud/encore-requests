@@ -29,6 +29,13 @@ th{color:var(--mute);font-weight:600;border-top:0}
 .pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;display:inline-block;margin:1px 0}
 .pill.no{background:#2a2a33;color:var(--mute)}.pill.go{background:var(--a3);color:#000}.pill.ok{background:var(--a4);color:#000}.pill.lk{background:var(--a1);color:#fff}
 .msg{margin-top:10px;font-size:14px}
+.files{list-style:none;padding:0;margin:8px 0 0}.files li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.pill.new{background:var(--a1);color:#000}
+.thread{list-style:none;padding:0;margin:8px 0 0;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.thread li{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.thread li.dj{align-self:flex-end;background:var(--a2);color:#000}
+.thread li.client{align-self:flex-start;background:var(--line)}
+.thread li small{display:block;opacity:.7;font-size:12px;margin-top:2px}
 .hide{display:none!important}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:700px){table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:3px 0}tr{border-top:1px solid var(--line);padding:10px 0}}
@@ -47,6 +54,15 @@ th{color:var(--mute);font-weight:600;border-top:0}
       <table><thead><tr><th>Date</th><th>Couple</th><th>Venue</th><th>Progress</th><th>Link</th></tr></thead><tbody id="rows"></tbody></table>
       <p class="mute small hide" id="none">No events yet. Add one below.</p></section>
 
+    <section class="card hide" id="msgPanel"><div class="top"><h2 id="msgTitle">Messages</h2><button class="btn ghost sm" id="msgClose" type="button">Close</button></div>
+      <p class="mute small" style="margin:0">Your reply shows up in the couple's planner. They also get an email when emails are turned on.</p>
+      <ul class="thread" id="thread"></ul><p class="mute small hide" id="noMsgs">No messages yet.</p>
+      <textarea id="replyText" rows="3" maxlength="2000" placeholder="Write a reply" aria-label="Reply" style="margin-top:8px"></textarea>
+      <div style="margin-top:8px"><button class="btn sm" id="replySend" type="button">Send reply</button></div><div class="msg" id="replyMsg"></div>
+      <h2 style="margin-top:18px">Shared files</h2><p class="mute small" style="margin:0">Files from the couple, and files you share with them (contract, timeline, song edits). Stored privately in your Google Drive, folder "Encore Plan Files".</p>
+      <ul class="files" id="files"></ul><p class="mute small hide" id="noFiles">No files yet.</p>
+      <div style="margin-top:8px"><label class="btn sm" for="fileIn" style="cursor:pointer">Share a file</label><input type="file" id="fileIn" class="hide"></div><div class="msg" id="fileMsg"></div></section>
+
     <section class="card"><h2>Add an event</h2>
       <div class="grid">
         <div><label for="couple">Couple (as shown to them)</label><input id="couple" placeholder="Alex & Jordan"></div>
@@ -56,7 +72,7 @@ th{color:var(--mute);font-weight:600;border-top:0}
         <div><label for="venue">Venue</label><input id="venue"></div>
         <div><label for="start">Start time</label><input id="start" type="time"></div>
         <div><label for="end">End time</label><input id="end" type="time"></div>
-        <div><label for="type">Type</label><select id="type"><option>Wedding</option><option>Corporate</option><option>Private party</option><option>School dance</option></select></div>
+        <div><label for="type">Type</label><select id="type"><option>Wedding</option><option>Corporate event</option><option>Holiday party</option><option>Gala or fundraiser</option><option>Birthday or private party</option><option>Bar or bat mitzvah</option><option>Quinceañera or sweet 16</option><option>School dance</option><option>Theme party</option><option>Reunion</option><option>Concert, festival or public show</option><option>Celebration of life</option></select></div>
         <div><label for="band">Act (theme)</label><input id="band" value="booyah"></div>
         <div><label for="lockoutDays">Lock planning this many days before (0 = open until the event)</label><input id="lockoutDays" type="number" min="0" value="0"></div>
         <div><label for="guestLink">Guest request link (optional)</label><input id="guestLink" type="url" placeholder="Leave blank to make one automatically"></div>
@@ -105,11 +121,39 @@ async function load(){
   evs.forEach(ev=>{const link=`${base}plan.html?k=${encodeURIComponent(ev.key)}${ev.band?'&b='+encodeURIComponent(ev.band):''}`;
     const copyBtn=(lbl,url)=>{const b=el('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(url);b.textContent='Copied'}catch(e){prompt('Copy this link',url)}setTimeout(()=>b.textContent=lbl,1500)}},lbl);return b};
     const copy=copyBtn('Copy link',link),music=copyBtn('Music link',link+'#music');
+    const msgs=el('button',{class:'btn ghost sm',onclick:()=>openMessages(ev)},'Messages & files',ev.unread?el('span',{class:'pill new',style:'margin-left:6px'},ev.unread+' new'):'');
     const songs=el('button',{class:'btn ghost sm',title:'Download the music lists as CSV and M3U',onclick:()=>musicFiles(ev).catch(e=>alert(e.message))},'Songs ⬇');
     rows.append(el('tr',{},el('td',{},fmt(ev.date)),el('td',{},el('strong',{},ev.couple||''),el('div',{class:'mute small'},ev.email||'')),el('td',{},ev.venue||''),
       el('td',{},pill('Form',ev.progress.form),' ',pill('Timeline',ev.progress.timeline),' ',pill('Music',ev.progress.music),ev.locked?el('div',{},el('span',{class:'pill lk'},'Locked')):el('div',{class:'mute small'},ev.lockout?'Locks '+fmt(ev.lockout):'')),
-      el('td',{},copy,' ',music,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'),' ',el('a',{class:'btn ghost sm',href:'plan-print.html?k='+encodeURIComponent(ev.key)},'Packet'),' ',songs)))});
+      el('td',{},copy,' ',music,' ',el('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Open'),' ',el('a',{class:'btn ghost sm',href:'plan-print.html?k='+encodeURIComponent(ev.key)},'Packet'),' ',songs,' ',msgs)))});
 }
+/* Messages with the couple */
+let MSGEV=null;
+function drawThread(list){const ul=$('#thread');ul.innerHTML='';(list||[]).forEach(m=>{const when=m.at?new Date(m.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  ul.append(el('li',{class:m.from==='dj'?'dj':'client'},m.text,el('small',{},(m.from==='dj'?'You':MSGEV.couple||'Couple')+(when?' · '+when:''))))});
+  $('#noMsgs').classList.toggle('hide',(list||[]).length>0);ul.scrollTop=ul.scrollHeight}
+async function openMessages(ev){MSGEV=ev;$('#msgPanel').classList.remove('hide');$('#msgTitle').textContent='Messages & files · '+(ev.couple||'');$('#replyMsg').textContent='Loading…';drawThread([]);drawFiles([]);
+  $('#msgPanel').scrollIntoView({behavior:'smooth'});
+  try{const r=await api({a:'admin.messages',k:ev.key});if(!r.ok)throw new Error(r.error);drawThread(r.messages);$('#replyMsg').textContent='';drawFiles(r.files);if(ev.unread)load().catch(()=>{})}catch(e){$('#replyMsg').textContent=e.message}}
+/* ---------- shared files ---------- */
+const EXT_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',txt:'text/plain',csv:'text/csv',
+  mp3:'audio/mpeg',m4a:'audio/x-m4a',wav:'audio/wav',aac:'audio/aac',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const fileMime=f=>EXT_MIME[(f.name.split('.').pop()||'').toLowerCase()]||f.type||'';
+const fileSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const readB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('Could not read the file'));r.readAsDataURL(f)});
+function saveB64(name,mime,b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const a=el('a',{href:URL.createObjectURL(new Blob([u],{type:mime||'application/octet-stream'})),download:name});document.body.append(a);a.click();a.remove()}
+function drawFiles(list){const ul=$('#files');ul.innerHTML='';(list||[]).forEach(f=>{const b=el('button',{class:'btn ghost sm',onclick:async()=>{b.textContent='…';
+    try{const r=await api({a:'admin.file.get',k:MSGEV.key,id:f.id});if(!r.ok)throw new Error(r.error);saveB64(r.name,r.mime,r.data);b.textContent='Download'}catch(e){b.textContent='Try again'}}},'Download');
+    ul.append(el('li',{},el('div',{},el('strong',{},f.name),el('div',{class:'mute small'},(f.from==='dj'?'You shared':'From the couple')+' · '+fileSize(f.size)+(f.at?' · '+new Date(f.at).toLocaleDateString():''))),b))});
+  $('#noFiles').classList.toggle('hide',(list||[]).length>0)}
+$('#fileIn').onchange=async()=>{const f=$('#fileIn').files[0];$('#fileIn').value='';if(!f||!MSGEV)return;
+  if(f.size>10485760){$('#fileMsg').textContent='Over 10 MB.';return}const mime=fileMime(f);
+  $('#fileMsg').textContent='Uploading…';try{const r=await api({a:'admin.file.upload',k:MSGEV.key,name:f.name,mime,data:await readB64(f)});if(!r.ok)throw new Error(r.error);drawFiles(r.files);$('#fileMsg').textContent='Shared.'}catch(e){$('#fileMsg').textContent='Not shared: '+e.message}};
+$('#msgClose').onclick=()=>{$('#msgPanel').classList.add('hide');MSGEV=null};
+$('#replySend').onclick=async()=>{const t=$('#replyText').value.trim();if(!t||!MSGEV)return;$('#replyMsg').textContent='Sending…';
+  try{const r=await api({a:'admin.reply',k:MSGEV.key,text:t});if(!r.ok)throw new Error(r.error);$('#replyText').value='';drawThread(r.messages);$('#replyMsg').textContent='Sent.'}catch(e){$('#replyMsg').textContent='Not sent: '+e.message}};
 async function signIn(){$('#signMsg').textContent='Checking…';try{await load();$('#signIn').classList.add('hide');$('#app').classList.remove('hide');$('#signOut').classList.remove('hide');try{sessionStorage.setItem('encore-plan-admin',ADMIN)}catch(e){}$('#signMsg').textContent=''}catch(e){$('#signMsg').textContent=e.message==='not allowed'?'That key did not work.':e.message}}
 $('#go').onclick=()=>{ADMIN=$('#adminKey').value.trim();signIn()};
 $('#adminKey').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};

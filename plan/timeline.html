@@ -200,12 +200,17 @@ function startView(ev,tpl,updated){
 }
 
 /* ---------- start ---------- */
+/* Event type -> its form, timeline and music lists (templates/forms.json). Same rules as typeInfo() in form.js. */
+async function typeEntry(t){try{const j=await(await fetch('templates/forms.json',{cache:'no-cache'})).json(),x=String(t||'').trim().toLowerCase();
+  let e=j.types.find(y=>y.type.toLowerCase()===x||(y.aliases||[]).some(a=>a.toLowerCase()===x));if(!e&&x)e=j.types.find(y=>y.form==='party');e=e||j.types[0];
+  const ok=v=>/^[a-z0-9-]+$/.test(v||'');return{form:ok(e.form)?e.form:'wedding',timeline:ok(e.timeline)?e.timeline:'wedding',music:Array.isArray(e.music)?e.music:null}}catch(err){return{form:'wedding',timeline:'wedding',music:null}}}
 async function start(){
   const fail=m=>{if(VIEW){document.body.classList.add('paper');$('#perr').textContent=m;$('#perr').hidden=false}else{$('#err').textContent=m;$('#err').classList.remove('hide')}};
   if(!DEMO&&!ID&&!VKEY)return fail('This link is missing its private key. Please use the exact link you were sent.');
   let r;try{r=await getEvent()}catch(e){return fail('Could not reach the planner. Check your connection and reload.')}
   if(!r||!r.ok)return fail(r&&r.error==='not found'?'We could not find this timeline. Please use the exact link you were sent.':(r&&r.error)||'Could not load this timeline.');
-  const tpl=await fetch('templates/wedding-timeline.json',{cache:'no-cache'}).then(x=>x.json()).catch(()=>({}));
+  const te=await typeEntry(r.event&&r.event.type),wt=()=>fetch('templates/wedding-timeline.json',{cache:'no-cache'}).then(x=>x.json()).catch(()=>({}));
+  const tpl=await fetch(`templates/${te.timeline}-timeline.json`,{cache:'no-cache'}).then(x=>{if(!x.ok)throw 0;return x.json()}).catch(wt);
   if(VIEW)startView(r.event,tpl);else startEdit(r.event,tpl);
 }
 start();

@@ -1,0 +1,76 @@
+{
+  "id": "show",
+  "title": "Show advance form",
+  "intro": "Everything we need for a concert, festival, bar or public show. It saves as you type. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "Show and contacts",
+      "fields": [
+        {"id": "eventName", "label": "Event or show name", "type": "text", "required": true},
+        {"id": "organization", "label": "Venue, promoter or organization", "type": "text", "required": true},
+        {"id": "host", "label": "Your name and role", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (stage manager, manager on duty…)", "type": "text"},
+        {"id": "billing", "label": "Payment or invoice details", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Stage, sound and schedule",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "public", "label": "Public or private show", "type": "radio", "options": ["Public, open to everyone", "Ticketed", "Private"]},
+        {"id": "guests", "label": "Expected crowd", "type": "number", "min": 0},
+        {"id": "stage", "label": "Where do we play?", "type": "radio", "options": ["Stage indoors", "Stage outdoors", "Floor or corner", "Tent or pavilion"]},
+        {"id": "stageSize", "label": "Stage size (if known)", "type": "text"},
+        {"id": "startTime", "label": "Performance start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Performance end time", "type": "time", "required": true},
+        {"id": "sets", "label": "Sets and breaks", "type": "textarea", "placeholder": "For example: 3 sets of 60 minutes with 20 minute breaks"},
+        {"id": "otherActs", "label": "Other acts and their set times", "type": "textarea"},
+        {"id": "loadInTime", "label": "Load-in time", "type": "time"},
+        {"id": "soundcheck", "label": "Soundcheck time", "type": "time"},
+        {"id": "pa", "label": "Who provides sound?", "type": "radio", "required": true, "options": ["We bring our own", "House sound system", "Festival or production company"]},
+        {"id": "engineer", "label": "Sound engineer or production contact", "type": "text", "showIf": {"field": "pa", "equals": ["House sound system", "Festival or production company"]}},
+        {"id": "backline", "label": "Backline or gear provided (drums, amps, keys)", "type": "textarea"},
+        {"id": "power", "label": "Power at the stage", "type": "text", "placeholder": "Number of circuits, generator, distance"},
+        {"id": "volume", "label": "Volume limits, curfew or noise rules", "type": "text"},
+        {"id": "parking", "label": "Parking and load-in for our vehicles", "type": "textarea"},
+        {"id": "rainPlan", "label": "Weather plan", "type": "text"}
+      ]
+    },
+    {
+      "title": "Hospitality and extras",
+      "fields": [
+        {"id": "greenRoom", "label": "Green room or dressing room?", "type": "yesno"},
+        {"id": "crewMeal", "label": "Meals or drinks for the band and crew", "type": "text"},
+        {"id": "merch", "label": "Can we sell merch?", "type": "yesno"},
+        {"id": "guestList", "label": "Guest list spots", "type": "number", "min": 0},
+        {"id": "tips", "label": "Tip jar and song requests allowed?", "type": "radio", "options": ["Both", "Tips only", "Requests only", "Neither"]},
+        {"id": "promo", "label": "Promotion: posters, social posts, tags or hashtags", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "On stage",
+      "note": "Tick what happens during the show.",
+      "fields": [
+        {"id": "intro", "label": "Band introduction", "type": "moment", "noSong": true, "whoPlaceholder": "Who introduces us"},
+        {"id": "announcements", "label": "Sponsor or venue announcements", "type": "moment", "noSong": true},
+        {"id": "raffle", "label": "Raffle, contest or giveaway", "type": "moment", "noSong": true},
+        {"id": "special", "label": "Special song, dedication or birthday", "type": "moment"},
+        {"id": "encore", "label": "Last song or encore", "type": "moment"},
+        {"id": "otherMoments", "label": "Anything else on stage", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music",
+      "note": "Songs you want or need us to skip go on the Music tab.",
+      "fields": [
+        {"id": "vibe", "label": "Who is the crowd, and what gets them going?", "type": "textarea"},
+        {"id": "genres", "label": "Styles or eras to lean into", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine", "Anything goes"], "required": true},
+        {"id": "avoid", "label": "Anything we should avoid?", "type": "textarea"},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

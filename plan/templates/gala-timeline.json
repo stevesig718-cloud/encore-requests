@@ -1,0 +1,25 @@
+{
+  "id": "gala",
+  "title": "Gala and fundraiser timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Cocktail reception and silent auction", "dur": 60, "form": "reception"},
+    {"name": "Guests seated", "dur": 10},
+    {"name": "Welcome remarks", "dur": 5, "form": "welcome"},
+    {"name": "Mission video", "dur": 5, "form": "video"},
+    {"name": "Dinner served", "dur": 60, "form": "dinner"},
+    {"name": "Keynote", "dur": 15, "form": "keynote"},
+    {"name": "Awards or honorees", "dur": 20, "form": "awards"},
+    {"name": "Live auction", "dur": 30, "form": "liveAuction"},
+    {"name": "Paddle raise", "dur": 15, "form": "paddleRaise"},
+    {"name": "Silent auction closes", "dur": 5, "form": "silentClose"},
+    {"name": "Dancing", "dur": 60, "form": "dancing"},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Sponsor recognition", "dur": 5, "form": "sponsors"},
+    {"name": "VIP reception", "dur": 30},
+    {"name": "Dessert", "dur": 15},
+    {"name": "Thank you and close", "dur": 5}
+  ]
+}

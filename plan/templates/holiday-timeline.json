@@ -1,0 +1,23 @@
+{
+  "id": "holiday",
+  "title": "Holiday party timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive, holiday music", "dur": 45},
+    {"name": "Welcome", "dur": 5, "form": "welcome"},
+    {"name": "Dinner served", "dur": 60, "form": "dinner"},
+    {"name": "Awards or recognition", "dur": 15, "form": "awards"},
+    {"name": "Gift exchange or white elephant", "dur": 20, "form": "giftExchange"},
+    {"name": "Open dancing", "dur": 90},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Santa or special guest arrives", "dur": 15, "form": "specialGuest"},
+    {"name": "Costume or ugly sweater contest", "dur": 15, "form": "contest"},
+    {"name": "Raffle or door prizes", "dur": 15, "form": "raffle"},
+    {"name": "Group photo", "dur": 10, "form": "groupPhoto"},
+    {"name": "Midnight countdown", "dur": 5, "form": "countdown"},
+    {"name": "Champagne toast", "dur": 5},
+    {"name": "Late-night snack", "dur": 15}
+  ]
+}

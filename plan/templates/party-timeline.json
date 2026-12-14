@@ -1,0 +1,24 @@
+{
+  "id": "party",
+  "title": "Party timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive", "dur": 30},
+    {"name": "Grand entrance", "dur": 5, "form": "entrance"},
+    {"name": "Welcome or speeches", "dur": 10, "form": "speeches"},
+    {"name": "Dinner or food", "dur": 60, "form": "dinner"},
+    {"name": "Special dance", "dur": 5, "form": "specialDance"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Cake and singing", "dur": 10, "form": "cake"},
+    {"name": "Open dancing", "dur": 45},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Slideshow or video", "dur": 10, "form": "slideshow"},
+    {"name": "Candle lighting or tributes", "dur": 15, "form": "candles"},
+    {"name": "Games or contests", "dur": 15, "form": "games"},
+    {"name": "Group photo", "dur": 10},
+    {"name": "Toast", "dur": 5},
+    {"name": "Late-night snack", "dur": 15}
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "quince",
+  "title": "Quinceañera and sweet 16 planning form",
+  "intro": "This tells us everything we need to run your celebration. It saves as you type, and you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The celebration",
+      "fields": [
+        {"id": "occasion", "label": "What are we celebrating?", "type": "select", "required": true, "options": ["Quinceañera", "Sweet 16", "Debut (18th)", "Other"]},
+        {"id": "honoree", "label": "Birthday girl or guy's name", "type": "text", "required": true},
+        {"id": "honoreeSay", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong"},
+        {"id": "parents", "label": "Parents (as they should be announced)", "type": "text", "required": true},
+        {"id": "padrinos", "label": "Padrinos, madrinas or sponsors to recognize", "type": "textarea"},
+        {"id": "language", "label": "Announcements in", "type": "radio", "options": ["English", "Spanish", "Both"]},
+        {"id": "host", "label": "Your name", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "ages", "label": "Ages of the crowd", "type": "checks", "options": ["Kids", "Teens", "20s and 30s", "40s and 50s", "60+"]},
+        {"id": "startTime", "label": "Party start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Party end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"},
+        {"id": "mass", "label": "Church service or ceremony before?", "type": "yesno"},
+        {"id": "massPlace", "label": "Church or ceremony place and time", "type": "text", "showIf": {"field": "mass", "equals": "Yes"}},
+        {"id": "court", "label": "How many in the court (damas and chambelanes)?", "type": "number", "min": 0},
+        {"id": "theme", "label": "Theme or colors", "type": "text"}
+      ]
+    },
+    {
+      "title": "Highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "entrance", "label": "Grand entrance with the court", "type": "moment", "whoPlaceholder": "Order of introductions"},
+        {"id": "dinner", "label": "Dinner service", "type": "moment", "noWho": true},
+        {"id": "crowning", "label": "Crowning (tiara)", "type": "moment"},
+        {"id": "shoes", "label": "Changing of the shoes", "type": "moment"},
+        {"id": "lastDoll", "label": "Last doll (última muñeca)", "type": "moment"},
+        {"id": "fatherDance", "label": "Father and daughter dance", "type": "moment"},
+        {"id": "waltz", "label": "Waltz (vals) with the court", "type": "moment"},
+        {"id": "surprise", "label": "Surprise dance (baile sorpresa)", "type": "moment"},
+        {"id": "candles", "label": "Candle lighting", "type": "moment", "help": "Usually 15 or 16 candles. List each one below."},
+        {"id": "candleList", "label": "Candle lighting order: who comes up and the song for each", "type": "textarea", "showIf": {"field": "candles", "on": true}},
+        {"id": "toast", "label": "Toast (brindis)", "type": "moment", "noSong": true},
+        {"id": "slideshow", "label": "Slideshow or video", "type": "moment", "noWho": true},
+        {"id": "cake", "label": "Cake and singing", "type": "moment"},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "latin", "label": "Styles you want", "type": "checks", "options": ["Reggaeton", "Cumbia", "Banda", "Bachata", "Salsa", "Merengue", "Corridos", "Top 40", "Hip hop", "Country", "Throwbacks"]},
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres, artists or eras your crowd loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"], "required": true},
+        {"id": "groupDances", "label": "Group dances you would like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Cotton Eye Joe", "Hora", "Conga line", "Limbo", "None, please"]},
+        {"id": "guestRequests", "label": "Should we take song requests from guests?", "type": "radio", "options": ["Yes", "Only if they fit the vibe", "No"]},
+        {"id": "announcements", "label": "Announcements, shout-outs or sponsors to mention", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (songs, topics, people on the mic)?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Event planner", "Caterer", "Photographer", "Videographer", "Choreographer", "Photo booth"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

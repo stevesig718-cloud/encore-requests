@@ -1,0 +1,71 @@
+{
+  "id": "theme",
+  "title": "Theme party planning form",
+  "intro": "This tells us everything we need to run your party. It saves as you type, and you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The party",
+      "fields": [
+        {"id": "theme", "label": "What is the theme?", "type": "text", "required": true, "placeholder": "80s prom, Great Gatsby, luau, Western, decades…"},
+        {"id": "occasion", "label": "Is it for an occasion?", "type": "text", "placeholder": "Birthday, fundraiser, company party…"},
+        {"id": "honoree", "label": "Guest(s) of honor (if any)", "type": "text"},
+        {"id": "host", "label": "Your name", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "ages", "label": "Ages of the crowd", "type": "checks", "options": ["Kids", "Teens", "20s and 30s", "40s and 50s", "60+"]},
+        {"id": "startTime", "label": "Party start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Party end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"},
+        {"id": "costumes", "label": "Are guests dressing up?", "type": "radio", "options": ["Yes, everyone", "Some will", "No"]},
+        {"id": "djCostume", "label": "Should we dress for the theme too?", "type": "yesno"},
+        {"id": "decor", "label": "Lighting or decor that should match the theme", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "entrance", "label": "Grand entrance", "type": "moment"},
+        {"id": "welcome", "label": "Welcome or speech", "type": "moment", "noSong": true},
+        {"id": "dinner", "label": "Dinner or food service", "type": "moment", "noWho": true},
+        {"id": "contest", "label": "Costume contest", "type": "moment"},
+        {"id": "games", "label": "Theme games or trivia", "type": "moment"},
+        {"id": "performance", "label": "Special performance or character appearance", "type": "moment"},
+        {"id": "cake", "label": "Cake and singing", "type": "moment"},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "strict", "label": "How closely should the music fit the theme?", "type": "radio", "required": true, "options": ["Only theme songs", "Mostly theme, some current hits", "Theme early, then anything"]},
+        {"id": "decades", "label": "Decades to focus on", "type": "checks", "options": ["50s", "60s", "70s", "80s", "90s", "2000s", "2010s", "Today"]},
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres, artists or eras your crowd loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"], "required": true},
+        {"id": "groupDances", "label": "Group dances you would like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Cotton Eye Joe", "Hora", "Conga line", "Limbo", "None, please"]},
+        {"id": "guestRequests", "label": "Should we take song requests from guests?", "type": "radio", "options": ["Yes", "Only if they fit the vibe", "No"]},
+        {"id": "announcements", "label": "Announcements, shout-outs or sponsors to mention", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (songs, topics, people on the mic)?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Caterer", "Photographer", "Videographer", "Photo booth"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

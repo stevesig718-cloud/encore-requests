@@ -1,10 +1,14 @@
 {
+  "note": "Every music list Encore offers. Each event type in forms.json picks which of these its planner shows.",
   "lists": [
     {"id": "must", "name": "Must play", "cap": 25},
     {"id": "maybe", "name": "Play if possible", "cap": 50},
     {"id": "dnp", "name": "Do not play", "cap": 50},
     {"id": "ceremony", "name": "Ceremony", "cap": 10},
     {"id": "cocktail", "name": "Cocktail hour", "cap": 30},
-    {"id": "dinner", "name": "Dinner", "cap": 30}
+    {"id": "dinner", "name": "Dinner", "cap": 30},
+    {"id": "walkup", "name": "Walk-up and award music", "cap": 20},
+    {"id": "candles", "name": "Candle lighting songs", "cap": 16},
+    {"id": "tribute", "name": "Favorite songs of your loved one", "cap": 30}
   ]
 }
