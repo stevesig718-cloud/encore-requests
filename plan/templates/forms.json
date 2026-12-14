@@ -1,9 +1,17 @@
 {
-  "note": "Which planning form each event type gets. 'type' is what the admin page offers; 'aliases' are other spellings that map to the same form.",
+  "note": "One entry per event type. 'type' is what the admin page offers; 'aliases' are other names that map to it. Each type picks its planning form (<form>-form.json), timeline (<timeline>-timeline.json), the music lists couples see (ids from music-lists.json) and which song idea lists show (song-suggestions.json groups tagged with 'ideas').",
   "types": [
-    {"type": "Wedding", "form": "wedding", "aliases": ["wedding reception", "vow renewal"]},
-    {"type": "Corporate", "form": "corporate", "aliases": ["corporate event", "company party", "holiday party", "gala", "fundraiser"]},
-    {"type": "Private party", "form": "party", "aliases": ["birthday", "anniversary", "graduation", "retirement", "sweet 16", "quinceanera", "bar mitzvah", "bat mitzvah", "party"]},
-    {"type": "School dance", "form": "school", "aliases": ["prom", "homecoming", "school", "formal"]}
+    {"type": "Wedding", "form": "wedding", "timeline": "wedding", "music": ["must", "maybe", "dnp", "ceremony", "cocktail", "dinner"], "ideas": "wedding", "aliases": ["wedding reception", "vow renewal", "elopement party"]},
+    {"type": "Corporate event", "form": "corporate", "timeline": "corporate", "music": ["must", "maybe", "dnp", "walkup", "cocktail", "dinner"], "ideas": "corporate", "aliases": ["corporate", "company party", "conference", "awards night", "awards banquet", "grand opening", "product launch", "team building", "trade show", "employee appreciation"]},
+    {"type": "Holiday party", "form": "holiday", "timeline": "holiday", "music": ["must", "maybe", "dnp", "cocktail", "dinner"], "ideas": "holiday", "aliases": ["christmas party", "office holiday party", "new year's eve", "new years eve", "nye", "hanukkah party", "halloween party", "friendsgiving", "holiday"]},
+    {"type": "Gala or fundraiser", "form": "gala", "timeline": "gala", "music": ["must", "maybe", "dnp", "walkup", "cocktail", "dinner"], "ideas": "gala", "aliases": ["gala", "fundraiser", "benefit", "auction", "charity event", "banquet"]},
+    {"type": "Birthday or private party", "form": "party", "timeline": "party", "music": ["must", "maybe", "dnp", "cocktail", "dinner"], "ideas": "party", "aliases": ["private party", "party", "birthday", "milestone birthday", "anniversary", "anniversary party", "graduation", "retirement", "engagement party", "rehearsal dinner", "backyard party", "house party", "kids party", "other"]},
+    {"type": "Bar or bat mitzvah", "form": "mitzvah", "timeline": "mitzvah", "music": ["must", "maybe", "dnp", "candles", "cocktail", "dinner"], "ideas": "mitzvah", "aliases": ["bar mitzvah", "bat mitzvah", "b'nai mitzvah", "mitzvah"]},
+    {"type": "Quinceañera or sweet 16", "form": "quince", "timeline": "quince", "music": ["must", "maybe", "dnp", "candles", "dinner"], "ideas": "quince", "aliases": ["quinceanera", "quinceañera", "quince", "sweet 16", "sweet sixteen", "debut"]},
+    {"type": "School dance", "form": "school", "timeline": "school", "music": ["must", "maybe", "dnp"], "ideas": "school", "aliases": ["prom", "homecoming", "school", "formal", "winter formal", "middle school dance", "father daughter dance", "after prom"]},
+    {"type": "Theme party", "form": "theme", "timeline": "theme", "music": ["must", "maybe", "dnp", "cocktail", "dinner"], "ideas": "theme", "aliases": ["theme", "decades party", "80s party", "costume party", "luau", "great gatsby party", "western party", "murder mystery"]},
+    {"type": "Reunion", "form": "reunion", "timeline": "reunion", "music": ["must", "maybe", "dnp", "cocktail", "dinner"], "ideas": "reunion", "aliases": ["class reunion", "family reunion", "high school reunion", "military reunion"]},
+    {"type": "Concert, festival or public show", "form": "show", "timeline": "show", "music": ["must", "dnp"], "ideas": "show", "aliases": ["festival", "concert", "public event", "community event", "fair", "block party", "bar gig", "club", "club night", "restaurant", "brewery", "winery", "private concert", "show", "gig"]},
+    {"type": "Celebration of life", "form": "memorial", "timeline": "memorial", "music": ["must", "dnp", "tribute"], "ideas": "memorial", "aliases": ["memorial", "celebration of life", "life celebration", "remembrance"]}
   ]
 }

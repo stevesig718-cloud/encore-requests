@@ -1,0 +1,68 @@
+{
+  "id": "reunion",
+  "title": "Reunion planning form",
+  "intro": "This tells us everything we need to run your reunion. It saves as you type, and you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The reunion",
+      "fields": [
+        {"id": "kind", "label": "What kind of reunion?", "type": "select", "required": true, "options": ["Class reunion", "Family reunion", "Military or unit reunion", "Team or club reunion", "Other"]},
+        {"id": "group", "label": "School, family or group name", "type": "text", "required": true},
+        {"id": "classYear", "label": "Class year (or years)", "type": "text", "placeholder": "For example: 1996"},
+        {"id": "host", "label": "Your name and role", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "ages", "label": "Ages of the crowd", "type": "checks", "options": ["Kids", "Teens", "20s and 30s", "40s and 50s", "60+"]},
+        {"id": "startTime", "label": "Event start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Event end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"},
+        {"id": "nametags", "label": "Name tags or check-in table we should know about?", "type": "text"}
+      ]
+    },
+    {
+      "title": "Highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "welcome", "label": "Welcome", "type": "moment", "noSong": true},
+        {"id": "dinner", "label": "Dinner or food service", "type": "moment", "noWho": true},
+        {"id": "slideshow", "label": "Slideshow (then and now)", "type": "moment", "noWho": true},
+        {"id": "memoriam", "label": "In memoriam", "type": "moment", "help": "Names to remember, and a song for the moment if you like."},
+        {"id": "groupPhoto", "label": "Group photo", "type": "moment", "noSong": true},
+        {"id": "awards", "label": "Fun awards (traveled farthest, most kids…)", "type": "moment"},
+        {"id": "classSong", "label": "Class song or family song", "type": "moment"},
+        {"id": "toast", "label": "Toast", "type": "moment", "noSong": true},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres, artists or eras your crowd loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"], "required": true},
+        {"id": "groupDances", "label": "Group dances you would like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Cotton Eye Joe", "Hora", "Conga line", "Limbo", "None, please"]},
+        {"id": "guestRequests", "label": "Should we take song requests from guests?", "type": "radio", "options": ["Yes", "Only if they fit the vibe", "No"]},
+        {"id": "announcements", "label": "Announcements, shout-outs or sponsors to mention", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (songs, topics, people on the mic)?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Caterer", "Photographer", "Videographer", "Photo booth"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "show",
+  "title": "Show day timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Load-in", "dur": 60},
+    {"name": "Soundcheck", "dur": 30},
+    {"name": "Doors open", "dur": 30},
+    {"name": "Set 1", "dur": 60},
+    {"name": "Break", "dur": 20},
+    {"name": "Set 2", "dur": 60},
+    {"name": "Break", "dur": 20},
+    {"name": "Set 3", "dur": 60},
+    {"name": "Load-out", "dur": 45}
+  ],
+  "suggestions": [
+    {"name": "Other act", "dur": 45},
+    {"name": "Announcements", "dur": 5, "form": "announcements"},
+    {"name": "Raffle or giveaway", "dur": 10, "form": "raffle"},
+    {"name": "Encore", "dur": 10, "form": "encore"},
+    {"name": "Meet and greet", "dur": 20}
+  ]
+}

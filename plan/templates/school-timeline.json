@@ -1,0 +1,20 @@
+{
+  "id": "school",
+  "title": "School dance timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Doors open", "dur": 15},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Court announcement", "dur": 10, "form": "court"},
+    {"name": "Court dance", "dur": 5, "form": "courtDance"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Senior or class song", "dur": 5, "form": "seniorSong"},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Grand march", "dur": 20},
+    {"name": "Photo time", "dur": 15},
+    {"name": "Contest or games", "dur": 15},
+    {"name": "Food break", "dur": 15}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_about": "Post-event survey for plan/survey.html. The overall 1-5 star rating is always asked first and is not listed here. Field types: stars (1-5), text (multi-line), yesno. Keep each id the same once surveys come in so old answers still line up.",
+  "title": "How did we do?",
+  "intro": "Thank you for having us! Four quick questions help us keep getting better.",
+  "questions": [
+    {"id": "dancefloor", "type": "stars", "label": "Dance floor energy"},
+    {"id": "mc", "type": "stars", "label": "MC and announcements"},
+    {"id": "planning", "type": "stars", "label": "How easy was planning with us?"},
+    {"id": "keep", "type": "text", "label": "What should we keep doing?"},
+    {"id": "better", "type": "text", "label": "What could we do better?"},
+    {"id": "quoteOk", "type": "yesno", "label": "May we quote you on our website?"},
+    {"id": "testimonial", "type": "text", "label": "Anything you'd like us to share? A sentence or two is perfect.", "showIf": {"quoteOk": "yes"}}
+  ],
+  "reviews": {
+    "_note": "Steve: replace these placeholder links with your real review pages (Google: Business Profile > Ask for reviews > copy link). Remove any you don't use.",
+    "intro": "If you have a minute, a public review helps a small business like ours more than anything.",
+    "links": [
+      {"name": "Google", "url": "https://g.page/r/REPLACE-ME/review"},
+      {"name": "The Knot", "url": "https://www.theknot.com/marketplace/REPLACE-ME"},
+      {"name": "WeddingWire", "url": "https://www.weddingwire.com/biz/REPLACE-ME"}
+    ]
+  }
+}

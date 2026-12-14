@@ -43,14 +43,17 @@ li{margin:2px 0}
 <script src="plan/vendor/qrcode.js"></script>
 <script src="plan/form.js"></script>
 <script src="plan/timeline.js"></script>
+<script src="plan/config.js"></script>
+<script src="encore-config.js"></script>
+<script src="plan/cloud.js"></script>
 <script>
 {
-/* Same URL as in plan.html. */
-const API='';
+/* Back end from plan/config.js (same as plan.html): 'cloud' = encoremix.com sign-in, or an Apps Script /exec URL. */
+const API=(window.ENCORE_PLAN_CONFIG||{}).API||'';
 const $=s=>document.querySelector(s);
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>e.append(k));return e};
 const P=new URLSearchParams(location.search);const KEY=(P.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
-let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
+let ADMIN='';try{ADMIN=window.EncoreCloud?(EncoreCloud.signedIn()?'cloud':''):(sessionStorage.getItem('encore-plan-admin')||'')}catch(e){}
 const fail=m=>{$('#err').textContent=m;$('#err').hidden=false};
 function fmtDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
@@ -62,7 +65,10 @@ async function start(){
   let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'admin.detail',k:KEY,admin:ADMIN})})).json()}catch(e){return fail('Could not reach the planner back end.')}
   if(!r.ok)return fail(r.error||'Could not load this event.');
   const ev=r.event,S=ev.sections||{};
-  const [ftpl,mcfg,ttpl]=await Promise.all([EncoreForm.loadTemplate(ev.type),...['plan/templates/music-lists.json','plan/templates/wedding-timeline.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json()))]);
+  const TI=await EncoreForm.typeInfo(ev.type),getJ=u=>fetch(u,{cache:'no-cache'}).then(x=>{if(!x.ok)throw new Error(u);return x.json()});
+  const [ftpl,mcfg,ttpl]=await Promise.all([EncoreForm.loadTemplate(ev.type),getJ('plan/templates/music-lists.json'),getJ(`plan/templates/${TI.timeline}-timeline.json`).catch(()=>getJ('plan/templates/wedding-timeline.json'))]);
+  /* Show the lists this event type uses, plus any other list that already has songs in it. */
+  {const M=(S.music&&S.music.data&&S.music.data.lists)||{};if(TI.music)mcfg.lists=mcfg.lists.filter(L=>TI.music.includes(L.id)||(M[L.id]||[]).length)}
   const pg=$('#page');document.title=(ev.couple||'Event')+' · Event packet';
   const status=s=>S[s]?(S[s].complete?'Complete':'In progress')+(S[s].updated?', last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Not started';
   pg.append(el('h1',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue,ev.start?fmtTime(ev.start)+(ev.end?' to '+fmtTime(ev.end):''):''].filter(Boolean).join(' · ')));

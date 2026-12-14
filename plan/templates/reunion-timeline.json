@@ -1,0 +1,22 @@
+{
+  "id": "reunion",
+  "title": "Reunion timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Check-in and mingling", "dur": 60},
+    {"name": "Welcome", "dur": 5, "form": "welcome"},
+    {"name": "Dinner served", "dur": 60, "form": "dinner"},
+    {"name": "Slideshow", "dur": 10, "form": "slideshow"},
+    {"name": "In memoriam", "dur": 5, "form": "memoriam"},
+    {"name": "Group photo", "dur": 15, "form": "groupPhoto"},
+    {"name": "Fun awards", "dur": 15, "form": "awards"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Class or family song", "dur": 5, "form": "classSong"},
+    {"name": "Toast", "dur": 5, "form": "toast"},
+    {"name": "Tour or walk-through", "dur": 30},
+    {"name": "Dessert", "dur": 15}
+  ]
+}

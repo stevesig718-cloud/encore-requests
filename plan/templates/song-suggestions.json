@@ -1,0 +1,117 @@
+{
+  "note": "Encore's own wedding suggestion lists. Edit freely: each song is [title, artist]. Steve can reorder, add or remove songs; the planner shows them in this order. \"fields\" lists the planning form song boxes that offer these songs first.",
+  "groups": [
+    {"id": "firstDance", "name": "First dance", "for": ["wedding"], "fields": ["firstDance"], "songs": [
+      ["Can't Help Falling in Love", "Elvis Presley"], ["Perfect", "Ed Sheeran"], ["At Last", "Etta James"], ["All of Me", "John Legend"],
+      ["Thinking Out Loud", "Ed Sheeran"], ["A Thousand Years", "Christina Perri"], ["Make You Feel My Love", "Adele"], ["Die With A Smile", "Lady Gaga & Bruno Mars"],
+      ["Tennessee Whiskey", "Chris Stapleton"], ["Lover", "Taylor Swift"], ["I Get to Love You", "Ruelle"], ["Unchained Melody", "The Righteous Brothers"],
+      ["Speechless", "Dan + Shay"], ["The Way You Look Tonight", "Frank Sinatra"], ["Bless the Broken Road", "Rascal Flatts"]]},
+    {"id": "fatherDaughter", "name": "Father / daughter", "for": ["wedding", "quince"], "fields": ["parentDance1"], "songs": [
+      ["My Little Girl", "Tim McGraw"], ["Butterfly Kisses", "Bob Carlisle"], ["My Girl", "The Temptations"], ["I Loved Her First", "Heartland"],
+      ["Isn't She Lovely", "Stevie Wonder"], ["The Way You Look Tonight", "Frank Sinatra"], ["Daddy's Angel", "T. Carter Music"], ["What a Wonderful World", "Louis Armstrong"],
+      ["Landslide", "Fleetwood Mac"], ["Father and Daughter", "Paul Simon"]]},
+    {"id": "motherSon", "name": "Mother / son", "for": ["wedding"], "fields": ["parentDance2"], "songs": [
+      ["A Song for Mama", "Boyz II Men"], ["Simple Man", "Lynyrd Skynyrd"], ["You Raise Me Up", "Josh Groban"], ["Wonderful World", "Sam Cooke"],
+      ["The Mother", "Brandi Carlile"], ["Mama Liked the Roses", "Elvis Presley"], ["Forever Young", "Rod Stewart"], ["Because You Loved Me", "Celine Dion"],
+      ["I Hope You Dance", "Lee Ann Womack"], ["Stand by Me", "Ben E. King"]]},
+    {"id": "partyEntrance", "name": "Grand entrance", "for": ["wedding", "party", "mitzvah", "quince", "school", "theme"], "fields": ["introSong", "introductions", "entrance"], "songs": [
+      ["Crazy in Love", "Beyoncé"], ["Uptown Funk", "Mark Ronson ft. Bruno Mars"], ["Shut Up and Dance", "Walk the Moon"], ["Can't Stop the Feeling!", "Justin Timberlake"],
+      ["Party Rock Anthem", "LMFAO"], ["Turn Down for What", "DJ Snake & Lil Jon"], ["Let's Get It Started", "Black Eyed Peas"], ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"],
+      ["Celebration", "Kool & The Gang"], ["Happy", "Pharrell Williams"]]},
+    {"id": "coupleEntrance", "name": "Couple's entrance", "for": ["wedding"], "fields": ["coupleIntroSong"], "songs": [
+      ["Marry You", "Bruno Mars"], ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"], ["Best Day of My Life", "American Authors"], ["Love on Top", "Beyoncé"],
+      ["You Make My Dreams", "Daryl Hall & John Oates"], ["September", "Earth, Wind & Fire"], ["Mr. Brightside", "The Killers"], ["I Gotta Feeling", "Black Eyed Peas"]]},
+    {"id": "cake", "name": "Cake cutting", "for": ["wedding", "party", "mitzvah", "quince", "theme"], "fields": ["cakeCutting", "cake"], "songs": [
+      ["Sugar, Sugar", "The Archies"], ["Cake by the Ocean", "DNCE"], ["How Sweet It Is (To Be Loved by You)", "James Taylor"], ["Sugar", "Maroon 5"],
+      ["I Got You Babe", "Sonny & Cher"], ["Pour Some Sugar on Me", "Def Leppard"], ["Happy Together", "The Turtles"], ["Ain't Too Proud to Beg", "The Temptations"]]},
+    {"id": "bouquet", "name": "Bouquet toss", "for": ["wedding"], "fields": ["bouquetToss"], "songs": [
+      ["Single Ladies (Put a Ring on It)", "Beyoncé"], ["Girls Just Want to Have Fun", "Cyndi Lauper"], ["Man! I Feel Like a Woman!", "Shania Twain"], ["Wannabe", "Spice Girls"],
+      ["Respect", "Aretha Franklin"], ["Dancing Queen", "ABBA"]]},
+    {"id": "garter", "name": "Garter toss", "for": ["wedding"], "fields": ["garterToss"], "songs": [
+      ["Another One Bites the Dust", "Queen"], ["Legs", "ZZ Top"], ["Pour Some Sugar on Me", "Def Leppard"], ["Bad to the Bone", "George Thorogood"],
+      ["You Shook Me All Night Long", "AC/DC"], ["Mission: Impossible Theme", "Lalo Schifrin"]]},
+    {"id": "moneyDance", "name": "Money / dollar dance", "for": ["wedding"], "fields": ["moneyDance"], "songs": [
+      ["Money (That's What I Want)", "Barrett Strong"], ["Bills, Bills, Bills", "Destiny's Child"], ["Rich Girl", "Daryl Hall & John Oates"], ["Billionaire", "Travie McCoy ft. Bruno Mars"]]},
+    {"id": "anniversary", "name": "Anniversary dance", "for": ["wedding", "party"], "fields": ["anniversaryDance"], "songs": [
+      ["Unchained Melody", "The Righteous Brothers"], ["Wonderful Tonight", "Eric Clapton"], ["The Way You Look Tonight", "Frank Sinatra"], ["Can't Help Falling in Love", "Elvis Presley"],
+      ["Forever and Ever, Amen", "Randy Travis"], ["Stand by Me", "Ben E. King"]]},
+    {"id": "lastDance", "name": "Last dance", "for": ["wedding", "corporate", "holiday", "gala", "party", "mitzvah", "quince", "school", "theme", "reunion", "show"], "fields": ["lastDance", "sendOff", "lastSong"], "songs": [
+      ["Don't Stop Believin'", "Journey"], ["Sweet Caroline", "Neil Diamond"], ["Closing Time", "Semisonic"], ["Shout", "The Isley Brothers"],
+      ["Mr. Brightside", "The Killers"], ["Livin' on a Prayer", "Bon Jovi"], ["I Wanna Dance with Somebody", "Whitney Houston"], ["Time of My Life", "Bill Medley & Jennifer Warnes"]]},
+    {"id": "processional", "name": "Ceremony processional", "for": ["wedding"], "fields": ["processional", "familySeating", "flowerRingWalk", "brideEntrance"], "songs": [
+      ["Canon in D", "Johann Pachelbel"], ["A Thousand Years", "Christina Perri"], ["Can't Help Falling in Love", "Elvis Presley"], ["Bridal Chorus (Here Comes the Bride)", "Richard Wagner"],
+      ["Marry Me", "Train"], ["Somewhere Over the Rainbow", "Israel Kamakawiwo'ole"], ["Air on the G String", "J.S. Bach"]]},
+    {"id": "recessional", "name": "Ceremony recessional", "for": ["wedding"], "fields": ["recessional"], "songs": [
+      ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"], ["Wedding March", "Felix Mendelssohn"], ["Happy Together", "The Turtles"], ["Home", "Edward Sharpe & The Magnetic Zeros"],
+      ["Best Day of My Life", "American Authors"], ["You Make My Dreams", "Daryl Hall & John Oates"], ["Ode to Joy", "Ludwig van Beethoven"]]},
+    {"id": "cocktail", "name": "Cocktail hour", "for": ["wedding", "corporate", "holiday", "gala", "party", "mitzvah", "reunion", "theme"], "fields": ["cocktailMusic"], "songs": [
+      ["Fly Me to the Moon", "Frank Sinatra"], ["Sunday Morning", "Maroon 5"], ["Banana Pancakes", "Jack Johnson"], ["Valerie", "Amy Winehouse"],
+      ["Golden Hour", "JVKE"], ["Put Your Records On", "Corinne Bailey Rae"], ["Riptide", "Vance Joy"], ["L-O-V-E", "Nat King Cole"]]},
+    {"id": "dinner", "name": "Dinner", "for": ["wedding", "corporate", "holiday", "gala", "party", "mitzvah", "quince", "reunion", "theme"], "fields": ["dinnerMusic", "dinner"], "songs": [
+      ["Sea of Love", "Cat Power"], ["La Vie en Rose", "Louis Armstrong"], ["Lovely Day", "Bill Withers"], ["Better Together", "Jack Johnson"],
+      ["Come Away with Me", "Norah Jones"], ["Everlong (Acoustic)", "Foo Fighters"], ["Moon River", "Andy Williams"], ["Ho Hey", "The Lumineers"]]},
+    {"id": "dancefloor", "name": "Dance floor favorites", "for": ["wedding", "corporate", "holiday", "gala", "party", "mitzvah", "quince", "school", "theme", "reunion", "show"], "fields": ["partyDance", "dancing", "specialDance", "courtDance"], "songs": [
+      ["September", "Earth, Wind & Fire"], ["Mr. Brightside", "The Killers"], ["I Wanna Dance with Somebody", "Whitney Houston"], ["Dancing Queen", "ABBA"],
+      ["Uptown Funk", "Mark Ronson ft. Bruno Mars"], ["Yeah!", "Usher"], ["Shut Up and Dance", "Walk the Moon"], ["I Gotta Feeling", "Black Eyed Peas"],
+      ["Don't Stop Believin'", "Journey"], ["Sweet Caroline", "Neil Diamond"], ["Cupid Shuffle", "Cupid"], ["Wagon Wheel", "Darius Rucker"]]},
+    {"id": "groupDances", "name": "Group dances", "for": ["wedding", "corporate", "holiday", "party", "mitzvah", "quince", "school", "theme", "reunion"], "songs": [
+      ["Cupid Shuffle", "Cupid"], ["Wobble", "V.I.C."], ["Cha Cha Slide", "DJ Casper"], ["Electric Boogie", "Marcia Griffiths"],
+      ["Copperhead Road", "Steve Earle"], ["Y.M.C.A.", "Village People"], ["Shout", "The Isley Brothers"], ["Macarena", "Los del Río"]]},
+    {"id": "partyStarters", "name": "Party starters", "for": ["corporate", "holiday", "gala", "party", "mitzvah", "quince", "school", "theme", "reunion", "show", "wedding"], "songs": [
+      ["Uptown Funk", "Mark Ronson ft. Bruno Mars"], ["September", "Earth, Wind & Fire"], ["Shut Up and Dance", "Walk the Moon"], ["I Wanna Dance with Somebody (Who Loves Me)", "Whitney Houston"],
+      ["Mr. Brightside", "The Killers"], ["Don't Stop Believin'", "Journey"], ["Dancing Queen", "ABBA"], ["Livin' on a Prayer", "Bon Jovi"],
+      ["Hey Ya!", "OutKast"], ["Yeah!", "Usher ft. Lil Jon & Ludacris"], ["Levitating", "Dua Lipa"], ["Get Lucky", "Daft Punk ft. Pharrell Williams"],
+      ["Sweet Caroline", "Neil Diamond"], ["Party in the U.S.A.", "Miley Cyrus"]]},
+    {"id": "walkup", "name": "Walk-up and awards", "for": ["corporate", "gala", "school", "reunion"], "fields": ["walkUp", "awards", "keynote", "sponsors"], "songs": [
+      ["Eye of the Tiger", "Survivor"], ["Lose Yourself", "Eminem"], ["We Are the Champions", "Queen"], ["Celebration", "Kool & The Gang"],
+      ["Simply the Best", "Tina Turner"], ["Hall of Fame", "The Script ft. will.i.am"], ["Unstoppable", "Sia"], ["Can't Hold Us", "Macklemore & Ryan Lewis"],
+      ["Remember the Name", "Fort Minor"], ["Fanfare for the Common Man", "Aaron Copland"], ["Gonna Fly Now", "Bill Conti"], ["Good Feeling", "Flo Rida"]]},
+    {"id": "holidayClassics", "name": "Holiday classics", "for": ["holiday"], "fields": ["specialGuest", "giftExchange"], "songs": [
+      ["All I Want for Christmas Is You", "Mariah Carey"], ["Rockin' Around the Christmas Tree", "Brenda Lee"], ["Jingle Bell Rock", "Bobby Helms"], ["It's the Most Wonderful Time of the Year", "Andy Williams"],
+      ["Holly Jolly Christmas", "Burl Ives"], ["Feliz Navidad", "José Feliciano"], ["Last Christmas", "Wham!"], ["Underneath the Tree", "Kelly Clarkson"],
+      ["Run Rudolph Run", "Chuck Berry"], ["Santa Tell Me", "Ariana Grande"], ["Let It Snow! Let It Snow! Let It Snow!", "Dean Martin"], ["Christmas (Baby Please Come Home)", "Darlene Love"],
+      ["Happy Xmas (War Is Over)", "John Lennon & Yoko Ono"], ["Blue Christmas", "Elvis Presley"]]},
+    {"id": "newYears", "name": "New Year's Eve", "for": ["holiday"], "fields": ["countdown"], "songs": [
+      ["Auld Lang Syne", "Traditional"], ["Celebration", "Kool & The Gang"], ["Happy New Year", "ABBA"], ["1999", "Prince"],
+      ["I Gotta Feeling", "Black Eyed Peas"], ["Tonight Tonight", "Hot Chelle Rae"], ["Raise Your Glass", "P!nk"], ["Let's Go Crazy", "Prince"],
+      ["Party Rock Anthem", "LMFAO ft. Lauren Bennett & GoonRock"], ["Good Time", "Owl City & Carly Rae Jepsen"]]},
+    {"id": "halloween", "name": "Halloween", "for": ["holiday", "theme"], "fields": ["contest"], "songs": [
+      ["Thriller", "Michael Jackson"], ["Monster Mash", "Bobby \"Boris\" Pickett"], ["Ghostbusters", "Ray Parker Jr."], ["Time Warp", "The Rocky Horror Picture Show cast"],
+      ["Somebody's Watching Me", "Rockwell"], ["Superstition", "Stevie Wonder"], ["Bad Moon Rising", "Creedence Clearwater Revival"], ["Disturbia", "Rihanna"],
+      ["Witchy Woman", "Eagles"], ["Werewolves of London", "Warren Zevon"]]},
+    {"id": "birthday", "name": "Birthday", "for": ["party", "quince", "mitzvah", "theme"], "fields": ["cake"], "songs": [
+      ["Birthday", "The Beatles"], ["Happy Birthday", "Stevie Wonder"], ["In Da Club", "50 Cent"], ["Birthday", "Katy Perry"],
+      ["22", "Taylor Swift"], ["Celebration", "Kool & The Gang"], ["Forever Young", "Alphaville"], ["Good as Hell", "Lizzo"]]},
+    {"id": "hora", "name": "Hora and Jewish celebration", "for": ["mitzvah"], "fields": ["hora"], "songs": [
+      ["Hava Nagila", "Traditional"], ["Siman Tov Mazel Tov", "Traditional"], ["Od Yishama", "Traditional"], ["Am Yisrael Chai", "Traditional"],
+      ["To Life (L'Chaim)", "Fiddler on the Roof cast"]]},
+    {"id": "candleLighting", "name": "Candle lighting", "for": ["mitzvah", "quince", "party"], "fields": ["candleLighting", "candles"], "songs": [
+      ["We Are Family", "Sister Sledge"], ["Grandpa (Tell Me 'Bout the Good Old Days)", "The Judds"], ["Lean on Me", "Bill Withers"], ["Count on Me", "Bruno Mars"],
+      ["You've Got a Friend in Me", "Randy Newman"], ["My Girl", "The Temptations"], ["Wind Beneath My Wings", "Bette Midler"], ["Isn't She Lovely", "Stevie Wonder"],
+      ["Three Little Birds", "Bob Marley & The Wailers"], ["Stand by Me", "Ben E. King"], ["Thank You for Being a Friend", "Andrew Gold"], ["The Way You Look Tonight", "Frank Sinatra"]]},
+    {"id": "quinceMoments", "name": "Quinceañera moments", "for": ["quince"], "fields": ["waltz", "shoes", "crowning", "lastDoll", "surprise", "entrance"], "songs": [
+      ["Tiempo de Vals", "Chayanne"], ["Mi Niña Bonita", "Chino & Nacho"], ["De Niña a Mujer", "Julio Iglesias"],
+      ["Cumpleaños Feliz", "Traditional"], ["Las Mañanitas", "Traditional"], ["Despacito", "Luis Fonsi ft. Daddy Yankee"], ["Gasolina", "Daddy Yankee"]]},
+    {"id": "prom", "name": "School dance favorites", "for": ["school"], "fields": ["courtDance", "seniorSong"], "songs": [
+      ["Mr. Brightside", "The Killers"], ["Cha Cha Slide", "DJ Casper"], ["Cupid Shuffle", "Cupid"], ["Wobble", "V.I.C."],
+      ["Teenage Dream", "Katy Perry"], ["Shut Up and Dance", "Walk the Moon"], ["Time of Our Lives", "Pitbull & Ne-Yo"], ["Good Time", "Owl City & Carly Rae Jepsen"],
+      ["Graduation (Friends Forever)", "Vitamin C"], ["I Gotta Feeling", "Black Eyed Peas"]]},
+    {"id": "decades80s", "name": "80s party", "for": ["theme", "reunion", "party"], "songs": [
+      ["Don't Stop Believin'", "Journey"], ["Girls Just Want to Have Fun", "Cyndi Lauper"], ["Billie Jean", "Michael Jackson"], ["Livin' on a Prayer", "Bon Jovi"],
+      ["Take On Me", "a-ha"], ["You Shook Me All Night Long", "AC/DC"], ["Footloose", "Kenny Loggins"], ["Jessie's Girl", "Rick Springfield"],
+      ["Come On Eileen", "Dexys Midnight Runners"], ["Pour Some Sugar on Me", "Def Leppard"], ["Material Girl", "Madonna"], ["867-5309/Jenny", "Tommy Tutone"]]},
+    {"id": "decades70s", "name": "70s and disco", "for": ["theme", "reunion", "party"], "songs": [
+      ["Stayin' Alive", "Bee Gees"], ["Dancing Queen", "ABBA"], ["September", "Earth, Wind & Fire"], ["Le Freak", "Chic"],
+      ["I Will Survive", "Gloria Gaynor"], ["Super Freak", "Rick James"], ["Brick House", "Commodores"], ["Y.M.C.A.", "Village People"],
+      ["Boogie Wonderland", "Earth, Wind & Fire"], ["Car Wash", "Rose Royce"]]},
+    {"id": "decades90s", "name": "90s and 2000s", "for": ["theme", "reunion", "party", "school"], "songs": [
+      ["Wannabe", "Spice Girls"], ["...Baby One More Time", "Britney Spears"], ["No Diggity", "Blackstreet ft. Dr. Dre"], ["Gonna Make You Sweat (Everybody Dance Now)", "C+C Music Factory"],
+      ["Hey Ya!", "OutKast"], ["Yeah!", "Usher ft. Lil Jon & Ludacris"], ["Crazy in Love", "Beyoncé ft. Jay-Z"], ["Bye Bye Bye", "*NSYNC"],
+      ["Smells Like Teen Spirit", "Nirvana"], ["Ice Ice Baby", "Vanilla Ice"]]},
+    {"id": "memorialSongs", "name": "Celebration of life", "for": ["memorial"], "fields": ["tribute", "closing", "slideshow", "arrival", "release"], "songs": [
+      ["What a Wonderful World", "Louis Armstrong"], ["Somewhere Over the Rainbow / What a Wonderful World", "Israel Kamakawiwo'ole"], ["Amazing Grace", "Traditional"], ["Hallelujah", "Jeff Buckley"],
+      ["Tears in Heaven", "Eric Clapton"], ["Over the Rainbow", "Judy Garland"], ["My Way", "Frank Sinatra"], ["Wind Beneath My Wings", "Bette Midler"],
+      ["Go Rest High on That Mountain", "Vince Gill"], ["I Can Only Imagine", "MercyMe"], ["See You Again", "Wiz Khalifa ft. Charlie Puth"], ["Three Little Birds", "Bob Marley & The Wailers"],
+      ["Here Comes the Sun", "The Beatles"], ["Free Bird", "Lynyrd Skynyrd"]]}
+  ]
+}
