@@ -230,7 +230,7 @@ function adminCreate_(e) {
       if (c === 'created') return new Date();
       if (c === 'status') return e.status || 'Booked';
       if (c === 'type') return e.type || 'Wedding';
-      if (c === 'lockoutDays') return e.lockoutDays === undefined || e.lockoutDays === '' ? 14 : Number(e.lockoutDays);
+      if (c === 'lockoutDays') return e.lockoutDays === undefined || e.lockoutDays === '' ? 0 : Number(e.lockoutDays);
       if (c === 'guestCloseDays') return Math.max(0, Number(e.guestCloseDays) || 0);
       return clean_(e[c]);
     });
@@ -429,7 +429,7 @@ function dataRows_(key) {
 function lockoutDate_(ev) {
   var d = toDate_(ev.date);
   if (!d) return '';
-  var days = ev.lockoutDays === '' || ev.lockoutDays === null || ev.lockoutDays === undefined ? 14 : Number(ev.lockoutDays);
+  var days = ev.lockoutDays === '' || ev.lockoutDays === null || ev.lockoutDays === undefined ? 0 : Number(ev.lockoutDays);
   d.setDate(d.getDate() - days);
   return ymd_(d);
 }
