@@ -179,7 +179,13 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <label for="dOpen">Request page opens on</label><select id="dOpen"></select>
       </div>
       <div class="card">
-        <h2>Payment handles <small class="mute">(until card payments are on)</small></h2>
+        <h2>Card payments</h2>
+        <p id="cardTxt" class="mute">Checking...</p>
+        <button id="cardGo" class="ghost hide">Set up card payments</button>
+        <p class="mute">Guests' cards are only held when they send a request. They're charged when you tap Played, and the hold is released when you tap Skip. Stripe's card fee and Encore's 5% come out of card tips.</p>
+      </div>
+      <div class="card">
+        <h2>Venmo, Cash App and PayPal</h2>
         <label for="pV">Venmo username</label><input id="pV" autocapitalize="none" maxlength="40">
         <label for="pCa">Cash App $cashtag</label><input id="pCa" autocapitalize="none" maxlength="40">
         <label for="pPp">PayPal email or username</label><input id="pPp" autocapitalize="none" maxlength="60">

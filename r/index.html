@@ -62,6 +62,11 @@ label{display:block;font-weight:600;margin:14px 0 6px}
         <div id="payArea"><label>Pay with</label><div class="tips" id="pays"></div></div>
         <p class="mute" id="tipNote" style="margin:.6em 0 0">You only pay if your song gets played. Skipped songs are free.</p>
       </div>
+      <div id="cardBox" class="hide">
+        <label>Card</label>
+        <div id="payEl" style="background:#fff;border-radius:12px;padding:12px"></div>
+        <p class="mute" style="margin:.6em 0 0">Your card is only <b>held</b> now. It is charged only if the song is played. If it's skipped, the hold is released.</p>
+      </div>
       <button class="big" id="send">Send request</button>
       <p id="sendMsg" role="status" style="margin:.6em 0 0"></p>
     </div>
@@ -104,7 +109,7 @@ guest(sb,a,h);
 /* ---------- guest requests ---------- */
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function guest(sb,a,h){
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),CFG=window.ENCORE||{};
 const money=n=>'$'+(+n%1?(+n).toFixed(2):String(+n));
 let token=localStorage.getItem('encore_guest');
 if(!/^[0-9a-f-]{36}$/.test(token||'')){token=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('encore_guest',token)}
@@ -114,7 +119,7 @@ const payUrl=(m,amt,song)=>{const n=encodeURIComponent(`Song request: ${song}`.s
   if(m==='cashapp'&&P.cashapp)return `https://cash.app/$${encodeURIComponent(P.cashapp)}/${amt}`;
   if(m==='paypal'&&P.paypal)return /@/.test(P.paypal)?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(P.paypal)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(P.paypal)}/${amt}`;
   return ''};
-const PAYN={venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal'};
+const PAYN={card:'Card',venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal'};
 
 /* your requests: checked every 20 seconds; Pay appears only after the song is played */
 async function mine(){
@@ -123,6 +128,12 @@ async function mine(){
   $('#mineBox').classList.toggle('hide',!rows.length);
   $('#mine').innerHTML=rows.map(r=>{
     let st;
+    if(r.pay_method==='card'){
+      st=r.status==='played'?(r.card_status==='charged'?`<span class="ok">Played! Your ${money(r.tip)} card tip went through. Thank you!</span>`:'<span class="ok">Played!</span>')
+        :r.status==='skipped'?'<span class="mute">Not played tonight. Your card hold was released. No charge.</span>'
+        :r.card_status==='held'?`<span class="mute">In the queue · ${money(r.tip)} held on your card, charged only if played</span>`
+        :'<span class="mute">In the queue · card not added, so no tip will be charged</span>';
+      return `<div class="mine"><b>${esc(r.song)}</b>${r.artist?' <span class="mute">'+esc(r.artist)+'</span>':''}<div>${st}</div></div>`}
     if(r.status==='played'){const u=r.tip>0&&!r.paid?payUrl(r.pay_method,(+r.tip).toFixed(2).replace(/\.00$/,''),r.song):'';
       st=r.tip>0?(r.paid?'<span class="ok">Played! Thank you for the tip.</span>':`<span class="ok">Played!</span> Your ${money(r.tip)} tip is now due.`+(u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Pay ${money(r.tip)} with ${PAYN[r.pay_method]}</a>`:''))
         :'<span class="ok">Played! Enjoy.</span>'}
@@ -155,7 +166,8 @@ $('#other').onclick=()=>{pick=null;draw();$('#otherBox').classList.remove('hide'
 ['#oSong','#oArtist'].forEach(i=>$(i).oninput=showSend);
 
 /* tip + pay */
-const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>P[k]);
+const CARD=!!(a.card_ready&&a.stripe_account&&CFG.stripePublishableKey);
+const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>k==='card'?CARD:P[k]);
 const opts=[...new Set((a.tip_options||[]).map(Number).filter(n=>n>=Math.max(1,min)&&n<=500))];
 let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none';
 if(!pays.length){tip=0}
@@ -165,11 +177,27 @@ function tips(){
   $('#pays').innerHTML=pays.map(k=>`<button type="button" data-p="${k}" class="${k===pay?'on':''}">${PAYN[k]}</button>`).join('');
   $('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2);
   $('#tipNote').classList.toggle('hide',!(tip>0));
+  cardUI();
+}
+let stripeJs=null,elements=null;
+function cardUI(){
+  const on=tip>0&&pay==='card';
+  $('#cardBox').classList.toggle('hide',!on);
+  if(on&&tip<3){$('#tipNote').textContent='Card tips start at $3.'}else $('#tipNote').textContent='You only pay if your song gets played. Skipped songs are free.';
+  if(!on)return;
+  const cents=Math.round(tip*100);
+  if(cents<300)return;
+  const go=()=>{
+    if(!stripeJs)stripeJs=Stripe(CFG.stripePublishableKey,{stripeAccount:a.stripe_account});
+    if(!elements){elements=stripeJs.elements({mode:'payment',amount:cents,currency:'usd',captureMethod:'manual',appearance:{theme:'stripe'}});elements.create('payment',{layout:'tabs'}).mount('#payEl')}
+    else elements.update({amount:cents});
+  };
+  if(window.Stripe)go();else if(!document.getElementById('stripejs')){const sc=document.createElement('script');sc.id='stripejs';sc.src='https://js.stripe.com/v3/';sc.onload=go;document.head.appendChild(sc)}
 }
 $('#tipArea').classList.toggle('hide',!pays.length);
 $('#tips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
   if(b.dataset.t==='other'){$('#tipOther').classList.remove('hide');$('#tipOther').focus();tip=+$('#tipOther').value||0}else{$('#tipOther').classList.add('hide');tip=+b.dataset.t}tips()};
-$('#tipOther').oninput=()=>{tip=Math.round((+$('#tipOther').value||0)*100)/100;$('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2)};
+$('#tipOther').oninput=()=>{tip=Math.round((+$('#tipOther').value||0)*100)/100;$('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2);cardUI()};
 $('#pays').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pay=b.dataset.p;tips()};
 tips();
 function showSend(){
@@ -183,11 +211,24 @@ $('#send').onclick=async()=>{
   if(!song){m.className='bad';m.textContent='Pick a song above or type one in.';return}
   if(pays.length&&tip>0&&(tip<1||tip>500)){m.className='bad';m.textContent='Tips can be $1 to $500.';return}
   if(pays.length&&tip<min){m.className='bad';m.textContent=`The minimum tip is ${money(min)}.`;return}
+  const card=tip>0&&pay==='card';
+  if(card&&tip<3){m.className='bad';m.textContent='Card tips start at $3.';return}
+  if(card){if(!elements){m.className='bad';m.textContent='Card form is still loading. Try again in a moment.';return}
+    const v=await elements.submit();if(v.error){m.className='bad';m.textContent=v.error.message;return}}
   $('#send').disabled=true;m.textContent='Sending...';
-  const {error}=await sb.rpc('submit_request',{act_handle:h,p_song:song,p_artist:artist,p_name:$('#gName').value.trim(),p_message:$('#gMsg').value.trim(),p_tip:pays.length?tip:0,p_pay:tip>0?pay:'none',p_token:token});
+  const {data:rid,error}=await sb.rpc('submit_request',{act_handle:h,p_song:song,p_artist:artist,p_name:$('#gName').value.trim(),p_message:$('#gMsg').value.trim(),p_tip:pays.length?tip:0,p_pay:tip>0?pay:'none',p_token:token});
+  if(error){$('#send').disabled=false;m.className='bad';m.textContent=error.message;return}
+  if(card){
+    m.textContent='Holding your card...';
+    const fn=(body)=>fetch(`${CFG.supabaseUrl}/functions/v1/card-hold`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},body:JSON.stringify(body)}).then(r=>r.json());
+    const h1=await fn({request_id:rid,token});
+    if(h1.error||!h1.client_secret){$('#send').disabled=false;m.className='bad';m.textContent=(h1.error||'Card hold failed.')+' Your request was still sent, with no tip charged.';mine();return}
+    const c=await stripeJs.confirmPayment({elements,clientSecret:h1.client_secret,redirect:'if_required',confirmParams:{return_url:location.href}});
+    if(c.error){$('#send').disabled=false;m.className='bad';m.textContent=c.error.message+' Your request was still sent, with no tip charged.';mine();return}
+    await fn({request_id:rid,token,check:true});
+  }
   $('#send').disabled=false;
-  if(error){m.className='bad';m.textContent=error.message;return}
-  m.className='ok';m.textContent=`Sent! ${a.name} has your request.`+(tip>0?' We\'ll show a Pay button here if it gets played.':'');
+  m.className='ok';m.textContent=`Sent! ${a.name} has your request.`+(card?' Your card is held and only charged if it gets played.':tip>0?' We\'ll show a Pay button here if it gets played.':'');
   pick=null;$('#oSong').value='';$('#oArtist').value='';$('#gMsg').value='';draw();showSend();mine();
   $('#mineBox').scrollIntoView({behavior:'smooth'});
 };
