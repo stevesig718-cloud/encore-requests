@@ -1,0 +1,21 @@
+{
+  "id": "memorial",
+  "title": "Celebration of life timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive, quiet music", "dur": 30, "form": "arrival"},
+    {"name": "Welcome", "dur": 5, "form": "welcome"},
+    {"name": "Remembrances", "dur": 30, "form": "remembrances"},
+    {"name": "Slideshow", "dur": 10, "form": "slideshow"},
+    {"name": "Moment of silence", "dur": 2, "form": "silence"},
+    {"name": "Meal and visiting", "dur": 60},
+    {"name": "Raise a glass", "dur": 5, "form": "toast"},
+    {"name": "Closing song", "dur": 5, "form": "closing"}
+  ],
+  "suggestions": [
+    {"name": "Open mic for stories", "dur": 20, "form": "openMic"},
+    {"name": "Special song or tribute", "dur": 5, "form": "tribute"},
+    {"name": "Release", "dur": 10, "form": "release"},
+    {"name": "Prayer or reading", "dur": 5}
+  ]
+}

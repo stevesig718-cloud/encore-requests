@@ -152,9 +152,9 @@ const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[
 let EV=null,LOCKED=false;const STATE={form:{},timeline:null,music:null},DONE={form:false,timeline:false,music:false},STARTED={};
 
 /* ---------- back end (real or demo) ---------- */
-const DKEY='encore-plan-demo';
+const DKEY='encore-plan-demo'+(P.get('type')?'-'+P.get('type').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40):'');
 function demoDB(){try{return JSON.parse(localStorage.getItem(DKEY))||null}catch(e){return null}}
-function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',guestLink:'',lockout:new Date(d.getTime()-14*864e5).toISOString().slice(0,10),locked:false,sections:{}}}
+function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:P.get('type')?'Sample event (demo)':'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:(P.get('type')||'Wedding').slice(0,60),band:'booyah',guestLink:'',lockout:new Date(d.getTime()-14*864e5).toISOString().slice(0,10),locked:false,sections:{}}}
 async function api(body){
   if(DEMO){let db=demoDB()||demoEvent();
     if(body.a==='event')return{ok:true,event:db};
@@ -247,7 +247,7 @@ async function drawTimelineShare(){
 }
 
 /* ---------- music ---------- */
-let SONGS=[],SUG=null,MCFG=null,TOP=[];const REDRAW={},PICKS=['must','maybe','dnp'];
+let SONGS=[],SUG=null,MCFG=null,TOP=[],TI={ideas:'wedding'};const REDRAW={},PICKS=['must','maybe','dnp'];
 function splitSong(v){const m=String(v).split(/\s+[—–-]\s+/);return m.length>1?{t:m[0].trim(),a:m.slice(1).join(' - ').trim()}:{t:String(v).trim(),a:''}}
 function drawMusic(cfg){
   const box=$('#lists');box.innerHTML='';const M=STATE.music;
@@ -303,7 +303,7 @@ function drawFinderList(){const ul=$('#fList');ul.innerHTML='';const q=$('#fSear
     ul.append(el('li',{},el('div',{},el('div',{class:'s'},t),a?el('div',{class:'a'},a):''),
       el('div',{class:'btns'},b('must','Must'),b('maybe','Maybe'),b('dnp','Never','never'),el('a',{href:'https://open.spotify.com/search/'+encodeURIComponent(t+' '+a),target:'_blank',rel:'noopener','aria-label':`Listen to ${t} on Spotify`,title:'Listen on Spotify'},'▶'))))});
   if(rows.length>150)ul.append(el('li',{},el('div',{class:'a'},`Showing 150 of ${rows.length}. Type in the filter to find more.`),''))}
-function loadSuggestions(){return fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){SUG=j;fillSugLists();if(MCFG)drawFinder()}}).catch(()=>{})}
+function loadSuggestions(){return fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){j.groups=j.groups.filter(g=>!Array.isArray(g.for)||g.for.includes(TI.ideas)).map((g,i)=>[g,i]).sort((x,y)=>((x[0].for||[]).length||99)-((y[0].for||[]).length||99)||x[1]-y[1]).map(x=>x[0]);/* lists made for this type come first */SUG=j;fillSugLists();if(MCFG)drawFinder()}}).catch(()=>{})}
 /* Planning form song boxes: a moment with an idea list (first dance, cake…) shows those songs first, then the whole set list. */
 function sugGroupFor(fieldId){return SUG&&SUG.groups.find(g=>Array.isArray(g.fields)&&g.fields.includes(fieldId))}
 function songListFor(fieldId){const g=sugGroupFor(fieldId);return g&&SAFE(g.id.toLowerCase())?'sug-'+g.id.toLowerCase():'songList'}
@@ -328,7 +328,7 @@ function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-c
 function prefillForm(tpl){const ids=new Set((JSON.stringify(tpl).match(/"id":"[A-Za-z0-9_]+"/g)||[]).map(x=>x.slice(6,-1))),F=STATE.form,put=(k,v)=>{if(v&&ids.has(k)&&!F[k])F[k]=v};
   const names=String(EV.couple||'').replace(/\s*\(.*?\)\s*/g,' ').split(/\s*(?:&|\+|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
   if(names.length===2){put('couple1',names[0]);put('couple2',names[1])}
-  put('receptionVenue',EV.venue);put('receptionStart',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('receptionEnd',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'')}
+  put('receptionVenue',EV.venue);put('venue',EV.venue);put('startTime',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('endTime',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'');put('receptionStart',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('receptionEnd',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'')}
 
 /* ---------- start ---------- */
 async function start(){
@@ -348,8 +348,11 @@ async function start(){
   const S=EV.sections||{};
   for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
   STATE.form=(S.form&&S.form.data)||{};
-  const type=(EV.type||'wedding').toLowerCase()==='wedding'?'wedding':'wedding';
-  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
+  /* Each event type has its own form, timeline, music lists and song ideas (plan/templates/forms.json). */
+  TI=await EncoreForm.typeInfo(EV.type);
+  const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),getJ(`plan/templates/${TI.timeline}-timeline.json`).catch(()=>getJ('plan/templates/wedding-timeline.json')),getJ('plan/templates/music-lists.json')]);
+  if(TI.music){const all=mcfg.lists;mcfg.lists=TI.music.map(id=>all.find(l=>l.id===id)).filter(Boolean);if(!mcfg.lists.length)mcfg.lists=all}
   TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
   if(!S.form||!S.form.data)prefillForm(ftpl);await loadSuggestions();

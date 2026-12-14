@@ -1,0 +1,22 @@
+{
+  "id": "theme",
+  "title": "Theme party timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive", "dur": 30},
+    {"name": "Grand entrance", "dur": 5, "form": "entrance"},
+    {"name": "Welcome", "dur": 5, "form": "welcome"},
+    {"name": "Dinner or food", "dur": 45, "form": "dinner"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Costume contest", "dur": 15, "form": "contest"},
+    {"name": "Theme games or trivia", "dur": 15, "form": "games"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Special performance", "dur": 10, "form": "performance"},
+    {"name": "Cake and singing", "dur": 10, "form": "cake"},
+    {"name": "Group photo", "dur": 10},
+    {"name": "Late-night snack", "dur": 15}
+  ]
+}

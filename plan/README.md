@@ -98,6 +98,31 @@ Artist column); if it picks the wrong one, set script property `REQUESTS_TAB` to
 the tab's name. Results are cached for 6 hours. The live request handler itself
 is not touched.
 
+## Event types
+
+`plan/templates/forms.json` lists every event type Encore Plan offers. Each one
+picks its own planning form, timeline, music lists and song idea lists:
+
+| Type | Form | Music lists |
+|---|---|---|
+| Wedding | wedding | must, maybe, do not play, ceremony, cocktail, dinner |
+| Corporate event | corporate | must, maybe, do not play, walk-up, cocktail, dinner |
+| Holiday party (incl. New Year's Eve, Halloween) | holiday | must, maybe, do not play, cocktail, dinner |
+| Gala or fundraiser | gala | must, maybe, do not play, walk-up, cocktail, dinner |
+| Birthday or private party | party | must, maybe, do not play, cocktail, dinner |
+| Bar or bat mitzvah | mitzvah | must, maybe, do not play, candle lighting, cocktail, dinner |
+| Quinceañera or sweet 16 | quince | must, maybe, do not play, candle lighting, dinner |
+| School dance | school | must, maybe, do not play |
+| Theme party | theme | must, maybe, do not play, cocktail, dinner |
+| Reunion | reunion | must, maybe, do not play, cocktail, dinner |
+| Concert, festival or public show (bars, breweries, fairs) | show | must, do not play |
+| Celebration of life | memorial | must, do not play, favorite songs |
+
+Older names still work through `aliases` ("Private party", "Corporate", "prom",
+"NYE", "Festival"…). A type it doesn't know gets the party form. To preview any
+type, open `plan.html?demo=1&type=Holiday%20party` (any type name). Reminder
+emails use `{{eventWord}}` ("your wedding", "your party", "your show").
+
 ## Planning forms
 
 `plan/form.js` draws the planning form from a JSON template and is shared by

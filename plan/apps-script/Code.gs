@@ -518,7 +518,7 @@ function sendClient_(ev, kind, toLock) {
   var subj, lines;
   if (kind === 'welcome') {
     subj = 'Your event planner is ready';
-    lines = ['Hi ' + name + ',', 'We are so excited for ' + fmtLong_(ymd_(ev.date)) + '! Your private event planner is ready. It has three short steps: the planning form, your reception timeline and your music.',
+    lines = ['Hi ' + name + ',', 'We are so excited for ' + fmtLong_(ymd_(ev.date)) + '! Your private event planner is ready. It has three short steps: the planning form, your timeline and your music.',
       'Open your planner: ' + link, 'It saves as you go, so you can come back anytime. Please finish by ' + by + '.', 'Keep this link private; anyone with it can see your plans.'];
   } else if (kind === 'thanks') {
     subj = 'Thank you!';

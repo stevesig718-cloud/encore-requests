@@ -1,0 +1,66 @@
+{
+  "id": "memorial",
+  "title": "Celebration of life planning form",
+  "intro": "We are honored to help. This tells us how you would like the gathering to feel. Take your time; it saves as you type.",
+  "sections": [
+    {
+      "title": "Your loved one",
+      "fields": [
+        {"id": "honoree", "label": "Name of your loved one", "type": "text", "required": true},
+        {"id": "honoreeSay", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong"},
+        {"id": "lifeDates", "label": "Years (optional)", "type": "text", "placeholder": "1948 to 2026"},
+        {"id": "host", "label": "Your name and relationship", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "startTime", "label": "Gathering start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Gathering end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"}
+      ]
+    },
+    {
+      "title": "The gathering",
+      "note": "Tick what you would like, who is involved and any song.",
+      "fields": [
+        {"id": "arrival", "label": "Music as guests arrive", "type": "moment", "noWho": true},
+        {"id": "welcome", "label": "Welcome", "type": "moment", "noSong": true},
+        {"id": "remembrances", "label": "Remembrances or eulogies", "type": "moment", "noSong": true, "whoPlaceholder": "Who speaks, in order"},
+        {"id": "openMic", "label": "Open mic for stories", "type": "moment", "noSong": true},
+        {"id": "slideshow", "label": "Slideshow or video", "type": "moment", "noWho": true},
+        {"id": "silence", "label": "Moment of silence", "type": "moment", "noSong": true},
+        {"id": "tribute", "label": "Special song or tribute", "type": "moment"},
+        {"id": "toast", "label": "Raise a glass", "type": "moment", "noSong": true},
+        {"id": "release", "label": "Release (balloons, candles, butterflies…)", "type": "moment"},
+        {"id": "closing", "label": "Closing song", "type": "moment"},
+        {"id": "religious", "label": "Prayers, readings or religious elements", "type": "textarea"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Favorite songs go on the Music tab.",
+      "fields": [
+        {"id": "tone", "label": "How should it feel?", "type": "radio", "required": true, "options": ["Quiet and reflective", "An uplifting celebration", "Starts quiet, ends upbeat"]},
+        {"id": "favorites", "label": "Favorite artists, styles or eras of your loved one", "type": "textarea"},
+        {"id": "dancing", "label": "Will there be dancing?", "type": "yesno"},
+        {"id": "mics", "label": "Microphones needed", "type": "checks", "options": ["One handheld", "Two or more", "Podium mic"]},
+        {"id": "sensitive", "label": "Anything sensitive we should know?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Funeral home", "Caterer", "Photographer", "Florist"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

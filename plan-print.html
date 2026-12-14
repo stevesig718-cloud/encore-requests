@@ -62,7 +62,10 @@ async function start(){
   let r;try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'admin.detail',k:KEY,admin:ADMIN})})).json()}catch(e){return fail('Could not reach the planner back end.')}
   if(!r.ok)return fail(r.error||'Could not load this event.');
   const ev=r.event,S=ev.sections||{};
-  const [ftpl,mcfg,ttpl]=await Promise.all([EncoreForm.loadTemplate(ev.type),...['plan/templates/music-lists.json','plan/templates/wedding-timeline.json'].map(u=>fetch(u,{cache:'no-cache'}).then(x=>x.json()))]);
+  const TI=await EncoreForm.typeInfo(ev.type),getJ=u=>fetch(u,{cache:'no-cache'}).then(x=>{if(!x.ok)throw new Error(u);return x.json()});
+  const [ftpl,mcfg,ttpl]=await Promise.all([EncoreForm.loadTemplate(ev.type),getJ('plan/templates/music-lists.json'),getJ(`plan/templates/${TI.timeline}-timeline.json`).catch(()=>getJ('plan/templates/wedding-timeline.json'))]);
+  /* Show the lists this event type uses, plus any other list that already has songs in it. */
+  {const M=(S.music&&S.music.data&&S.music.data.lists)||{};if(TI.music)mcfg.lists=mcfg.lists.filter(L=>TI.music.includes(L.id)||(M[L.id]||[]).length)}
   const pg=$('#page');document.title=(ev.couple||'Event')+' · Event packet';
   const status=s=>S[s]?(S[s].complete?'Complete':'In progress')+(S[s].updated?', last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):'Not started';
   pg.append(el('h1',{},ev.couple||'Event'),el('div',{class:'sub'},[fmtDate(ev.date),ev.venue,ev.start?fmtTime(ev.start)+(ev.end?' to '+fmtTime(ev.end):''):''].filter(Boolean).join(' · ')));

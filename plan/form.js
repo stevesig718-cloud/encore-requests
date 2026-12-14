@@ -67,12 +67,26 @@
       });
   }
   /* Event type as typed on the admin page ("Wedding", "corporate event", ...) -> template id. */
-  function templateId(type, types) {
+  /* Blank type -> the first entry (Wedding); a type we don't know -> the private party entry. */
+  function typeEntry(type, types) {
     var t = String(type || '').trim().toLowerCase();
     var hit = types.filter(function (x) {
       return x.type.toLowerCase() === t || (x.aliases || []).some(function (a) { return a.toLowerCase() === t; });
     })[0];
-    return /^[a-z0-9-]+$/.test((hit || types[0]).form) ? (hit || types[0]).form : 'wedding';
+    if (!hit && t) hit = types.filter(function (x) { return x.form === 'party'; })[0];
+    return hit || types[0];
+  }
+  function templateId(type, types) {
+    var e = typeEntry(type, types);
+    return /^[a-z0-9-]+$/.test(e.form) ? e.form : 'wedding';
+  }
+  /* Everything a page needs for one event type: form, timeline and music list ids, and the idea-list tag. */
+  function typeInfo(type) {
+    return loadTypes().then(function (types) {
+      var e = typeEntry(type, types), ok = function (v, d) { return /^[a-z0-9-]+$/.test(v || '') ? v : d; };
+      return {type: e.type, form: ok(e.form, 'wedding'), timeline: ok(e.timeline, ok(e.form, 'wedding')),
+        music: Array.isArray(e.music) && e.music.length ? e.music : null, ideas: ok(e.ideas, ok(e.form, 'wedding'))};
+    });
   }
   function loadTemplate(type) {
     return loadTypes().then(function (types) {
@@ -374,7 +388,7 @@
   }
 
   global.EncoreForm = {
-    loadTypes: loadTypes, templateId: templateId, loadTemplate: loadTemplate,
+    loadTypes: loadTypes, templateId: templateId, typeInfo: typeInfo, loadTemplate: loadTemplate,
     render: render, progress: progress, visible: visible, isFilled: isFilled,
     value: value, printInto: printInto
   };
