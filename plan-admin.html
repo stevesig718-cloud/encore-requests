@@ -83,15 +83,18 @@ th{color:var(--mute);font-weight:600;border-top:0}
       <div style="margin-top:12px"><button class="btn" id="create">Create event</button></div><div class="msg" id="createMsg"></div></section>
   </div>
 </div>
+<script src="plan/config.js"></script>
+<script src="encore-config.js"></script>
+<script src="plan/cloud.js"></script>
 <script>
 {
-/* Same URL as in plan.html. */
-const API='https://script.google.com/macros/s/AKfycbyo-rTKIfjbTdGj1azXdxGuivHTaENFkInX2ifsepVwbz0TijUdvPR3ZJ-qWS4yiZDgng/exec';
+/* Back end from plan/config.js (same as plan.html): 'cloud' = encoremix.com sign-in, or an Apps Script /exec URL. */
+const API=(window.ENCORE_PLAN_CONFIG||{}).API||'';
 /* The live song request back end (same as index.html / stage.html), used to build each wedding's guest request link. */
 const LIVE_API='https://script.google.com/macros/s/AKfycbwYigZUYHiE4I0HTAhG52ls01Hn4buBUqiSp2q6LOLUJ1Hgef0sx3fq_rttGBCr0Jwl/exec';
 const $=s=>document.querySelector(s);
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v)}kids.flat().forEach(k=>e.append(k));return e};
-let ADMIN='';try{ADMIN=sessionStorage.getItem('encore-plan-admin')||''}catch(e){}
+let ADMIN='';try{ADMIN=window.EncoreCloud?(EncoreCloud.signedIn()?'cloud':''):(sessionStorage.getItem('encore-plan-admin')||'')}catch(e){}
 const base=location.href.replace(/plan-admin\.html.*$/,'');
 const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 /* Guest link: requests go to the live back end as usual (event id w-<guestId>); pa+g let the page ask the Plan back end
@@ -162,7 +165,7 @@ $('#reload').onclick=()=>load().catch(e=>alert(e.message));
 $('#create').onclick=async()=>{const ids=['couple','date','email','phone','venue','start','end','type','band','lockoutDays','guestCloseDays','guestLink','staff','notes'];const ev={};ids.forEach(i=>ev[i]=$('#'+i).value.trim());
   if(!ev.couple||!ev.date){$('#createMsg').textContent='Couple and date are required.';return}
   $('#createMsg').textContent='Creating…';try{const r=await api({a:'admin.create',event:ev});if(!r.ok)throw new Error(r.error);
-    if(!ev.guestLink){const gl=await guestLinkFor(r.guestId,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
+    if(!ev.guestLink&&!r.guestLink){const gl=await guestLinkFor(r.guestId,ev);await api({a:'admin.update',k:r.key,event:{guestLink:gl}})}
     ids.forEach(i=>{if(!['type','band','lockoutDays','guestCloseDays'].includes(i))$('#'+i).value=''});$('#createMsg').textContent='Created. Use Copy link in the list above to send the couple their planner.';await load()}catch(e){$('#createMsg').textContent='Not created: '+e.message}};
 if(ADMIN)signIn();
 }

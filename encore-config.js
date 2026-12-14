@@ -7,5 +7,6 @@ window.ENCORE = {
   requestDomain: 'encorerequest.com',
   siteUrl: 'https://encoremix.com',
   googleSignIn: true
+  ,planOn: false   // true = every act sees "Events and planning" (Encore Plan) on its dashboard. Encore admins always see it.
   ,stripePublishableKey: ''   // pk_test_... or pk_live_... from Stripe (safe in a browser). Empty = card tips hidden.
 };

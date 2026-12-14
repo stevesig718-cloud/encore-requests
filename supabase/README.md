@@ -60,3 +60,7 @@ Proposed levels: Free (5% of card tips), Pro (2%), Premium (0%). Steve sets the 
 3. Supabase Edge Function secrets: `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` (price ids), `STRIPE_WEBHOOK_SECRET`.
 4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`, plus a Connect endpoint for `account.updated`.
 5. In `encore-config.js` set `plans: { pro: '$15/month', premium: '$35/month' }` (the text shown on the buttons). Until then the dashboard says "coming soon".
+
+## Encore Plan (events and client planning, every act)
+
+Run `supabase/plan.sql`, then deploy `plan-files` and `plan-pay` with `--no-verify-jwt`. Details, the page list and what is still on Google: `plan/CLOUD.md`.

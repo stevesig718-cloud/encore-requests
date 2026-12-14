@@ -66,6 +66,8 @@ th{width:34%;font-weight:600;color:#333}
 
 <!-- Optional: plan/config.js may set window.ENCORE_PLAN_API (the Apps Script /exec URL). -->
 <script src="config.js" onerror="void 0"></script>
+<script src="../encore-config.js"></script>
+<script src="cloud.js"></script>
 <!-- Optional: QR code generator for the guest request link, if present. -->
 <script src="vendor/qrcode.js" onerror="void 0"></script>
 <script>
@@ -90,7 +92,7 @@ const Q=new URLSearchParams(location.search);
 const KEY=Q.get('event')||Q.get('k')||'';
 const DEMO=Q.has('demo')||(!KEY);
 const API=window.ENCORE_PLAN_API||(window.ENCORE_PLAN_CONFIG&&window.ENCORE_PLAN_CONFIG.API)||'';
-const ADMIN=Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'';
+const ADMIN=window.EncoreCloud?(EncoreCloud.signedIn()?'cloud':''):(Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'');
 
 const $=s=>document.querySelector(s);
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v===false||v==null)continue;if(k==='class')e.className=v;else e.setAttribute(k,v)}

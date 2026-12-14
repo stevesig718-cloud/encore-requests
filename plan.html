@@ -136,12 +136,15 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 
   <p class="foot">Powered by Encore</p>
 </div>
+<script src="plan/config.js"></script>
+<script src="encore-config.js"></script>
+<script src="plan/cloud.js"></script>
 <script src="plan/form.js"></script>
 <script src="plan/timeline.js"></script>
 <script>
 {
-/* Set this to the Encore Plan web app /exec URL after deploying plan/apps-script/Code.gs. Empty = demo mode. */
-const API='https://script.google.com/macros/s/AKfycbyo-rTKIfjbTdGj1azXdxGuivHTaENFkInX2ifsepVwbz0TijUdvPR3ZJ-qWS4yiZDgng/exec';
+/* Back end: plan/config.js API ('cloud' = encoremix.com via plan/cloud.js, an Apps Script /exec URL, or empty = demo mode). */
+const API=(window.ENCORE_PLAN_CONFIG||{}).API||'';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const P=new URLSearchParams(location.search);
 const KEY=(P.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
@@ -313,7 +316,9 @@ function fillSugLists(){if(!SUG)return;SUG.groups.forEach(g=>{if(!Array.isArray(
 
 /* ---------- theme ---------- */
 function theme(band){
-  if(!band)return;fetch(`themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;
+  if(!band)return;fetch(`themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(t=>{
+    if(!t&&window.EncoreCloud){t=EncoreCloud.actTheme();if(t)EncoreCloud.songs(band).then(rows=>{if(rows.length)useSongs(rows)})}
+    if(!t)return;
     const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
     set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
     if(/^data:image\/|^https:\/\//.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').style.display='block';$('#logo').alt=t.name||''}
@@ -321,8 +326,9 @@ function theme(band){
       cs.forEach(c=>{const p=el('p',{style:'margin:6px 0'},el('strong',{},c.name||''));if(c.phone)p.append(' · ',el('a',{href:'tel:'+String(c.phone).replace(/[^\d+]/g,''),style:'color:var(--ink)'},c.phone));if(c.email)p.append(' · ',el('a',{href:'mailto:'+c.email,style:'color:var(--ink)'},c.email));box.append(p)})}
     if(t.sl)loadSongs(t.sl)}).catch(()=>{});
 }
-function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
-  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));fillSugLists();if(MCFG)drawFinder()}).catch(()=>{})}
+function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(useSongs).catch(()=>{})}
+function useSongs(rows){{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
+  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));fillSugLists();if(MCFG)drawFinder()}}
 
 /* Fill what we already know (names, venue, times) so the couple doesn't type it twice. Only on a brand new form. */
 function prefillForm(tpl){const ids=new Set((JSON.stringify(tpl).match(/"id":"[A-Za-z0-9_]+"/g)||[]).map(x=>x.slice(6,-1))),F=STATE.form,put=(k,v)=>{if(v&&ids.has(k)&&!F[k])F[k]=v};
