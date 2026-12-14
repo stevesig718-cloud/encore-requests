@@ -63,6 +63,19 @@ a welcome with the private link to each Booked event, reminders 45, 14 and 3
 days before the lockout while anything is unfinished, and a thank-you the day
 after. Each email goes once per event (tracked in the log tab).
 
+## Messages
+
+The couple's Overview has a **Message us** box. What they send lands in the
+`Plan Messages` tab, and the admin page shows a **Messages** button on each event
+(with an "N new" badge for unread ones). Your reply appears in their planner.
+When emails are on, you get a heads-up at `NOTIFY_EMAIL` for each new message and
+the couple gets one (with their planner link) for each reply; until then those
+are logged as "dry run" like every other email. A new tab is made the first time
+someone sends a message, or run `setup` again after updating Code.gs.
+
+Finishing a section already emails `NOTIFY_EMAIL` ("Sam & Pat finished their
+timeline", plus what is still open).
+
 ## Planning forms
 
 `plan/form.js` draws the planning form from a JSON template and is shared by

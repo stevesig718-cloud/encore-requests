@@ -60,6 +60,11 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 .lock{background:#3a2a00;border:1px solid var(--a3);color:var(--a3);border-radius:12px;padding:10px 12px;margin-top:14px}
 .err{background:#3a0014;border:1px solid var(--a1);border-radius:12px;padding:12px;margin-top:14px}
 .hide{display:none!important}
+.thread{list-style:none;padding:0;margin:8px 0 0;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.thread li{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.thread li.me{align-self:flex-end;background:var(--a2);color:#000;border-bottom-right-radius:4px}
+.thread li.dj{align-self:flex-start;background:var(--line);border-bottom-left-radius:4px}
+.thread li small{display:block;opacity:.7;font-size:12px;margin-top:2px}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
 .foot a{color:var(--a2)}
 @media (max-width:520px){.row,.add{grid-template-columns:1fr}}
@@ -82,6 +87,10 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
   <section id="p-home" class="pane hide">
     <div class="card" style="text-align:center"><div class="count" id="days">–</div><div class="mute" id="daysLbl">days to go</div></div>
     <div class="card"><h2>Your to-do list</h2><p class="mute small" id="dueLine"></p><div class="bar"><i id="bar"></i></div><ul class="todo" id="todo"></ul></div>
+    <div class="card" id="msgCard"><h2>Message us</h2><p class="mute small" style="margin:0">Questions, ideas or changes? Send them here and we'll reply right in your planner.</p>
+      <ul class="thread" id="thread" aria-live="polite"></ul>
+      <textarea id="msgText" rows="3" maxlength="2000" placeholder="Type your message" aria-label="Your message" style="margin-top:8px"></textarea>
+      <div class="actions"><button class="btn sm" id="msgSend" type="button">Send</button><span class="status" id="msgStatus"></span></div></div>
     <div class="card hide" id="guestCard"><h2>Guest song requests</h2><p class="mute small">Share this link with your guests (or put the QR code on the tables) so they can request songs for the night. Anything on your Do Not Play list is off limits.</p><a class="btn" id="guestLink" target="_blank" rel="noopener">Open the guest request page</a></div>
     <div class="card hide" id="contactCard"><h2>Questions?</h2><div id="contacts" class="small"></div></div>
   </section>
@@ -128,6 +137,9 @@ function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple
 async function api(body){
   if(DEMO){let db=demoDB()||demoEvent();
     if(body.a==='event')return{ok:true,event:db};
+    if(body.a==='message'){const t=String(body.text||'').trim();if(!t)return{ok:false,error:'empty message'};db.messages=db.messages||[];db.messages.push({at:new Date().toISOString(),from:'client',text:t});
+      if(db.messages.length===1)db.messages.push({at:new Date().toISOString(),from:'dj',text:'Thanks! This is a demo, so this reply is automatic. On your real planner, we answer here.'});
+      localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,messages:db.messages}}
     if(body.a==='save'){db.sections[body.section]={data:body.data,complete:!!body.complete,updated:new Date().toISOString()};localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,updated:new Date().toISOString(),complete:!!body.complete}}}
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   return r.json();
@@ -150,6 +162,15 @@ $$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;
   if(sec==='form'&&!DONE.form&&FORM){const miss=FORM.check();if(miss.length&&!warned){warned=true;b.textContent='Mark complete anyway';return}warned=false;FORM.hideCheck()}
   save(sec,!DONE[sec])});
 function drawDone(){$$('[data-complete]').forEach(b=>{const s=b.dataset.complete;const lbl={form:'planning form',timeline:'timeline',music:'music lists'}[s];b.textContent=DONE[s]?`Reopen ${lbl}`:`Mark ${lbl} complete`;b.className='btn '+(DONE[s]?'ghost':'done');b.disabled=LOCKED})}
+
+/* ---------- messages ---------- */
+function drawThread(list){const ul=$('#thread');ul.innerHTML='';(list||[]).forEach(m=>{const when=m.at?new Date(m.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    ul.append(el('li',{class:m.from==='dj'?'dj':'me'},m.text,el('small',{},(m.from==='dj'?'Us':'You')+(when?' · '+when:''))))});
+  ul.classList.toggle('hide',!(list||[]).length);ul.scrollTop=ul.scrollHeight}
+async function sendMsg(){const ta=$('#msgText'),t=ta.value.trim();if(!t)return ta.focus();const b=$('#msgSend');b.disabled=true;$('#msgStatus').textContent='Sending…';
+  try{const r=await api({a:'message',k:KEY,text:t});if(!r.ok)throw new Error(r.error||'Not sent');ta.value='';drawThread(r.messages);$('#msgStatus').textContent='Sent. We\'ll reply here.'}
+  catch(e){$('#msgStatus').textContent='Not sent: '+e.message+'. Your message is still in the box.'}finally{b.disabled=false}}
+$('#msgSend').onclick=sendMsg;
 
 /* ---------- tabs ---------- */
 function show(t){$$('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+t));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
@@ -231,6 +252,7 @@ async function start(){
   if(EV.lockout)$('#dueLine').textContent=LOCKED?'Planning is locked for final details.':`Please finish everything by ${fmtDate(EV.lockout)}.`;
   if(LOCKED){$('#lockNote').textContent='Your planning details are locked so we can prepare for your event. You can still look at everything. Contact us if something needs to change.';$('#lockNote').classList.remove('hide')}
   if(/^https:\/\//.test(EV.guestLink||'')){$('#guestLink').href=EV.guestLink;$('#guestCard').classList.remove('hide')}
+  drawThread(EV.messages);
   const S=EV.sections||{};
   for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
   STATE.form=(S.form&&S.form.data)||{};

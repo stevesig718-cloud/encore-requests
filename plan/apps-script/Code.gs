@@ -27,6 +27,10 @@ var DATA_COLS = ['key', 'section', 'json', 'updated', 'complete', 'completedAt']
 var LOG_TAB = 'Plan Email Log';
 var LOG_COLS = ['key', 'kind', 'at', 'to', 'result'];
 var SECTIONS = ['form', 'timeline', 'music'];
+var MSG_TAB = 'Plan Messages';
+var MSG_COLS = ['key', 'at', 'from', 'text', 'read'];
+var MAX_MSGS = 300;   // per event, stops a runaway link from filling the Sheet
+var MAX_MSG_LEN = 2000;
 var MAX_JSON = 45000; // stays under the 50,000-character Sheet cell limit
 
 function setup() {
@@ -34,6 +38,7 @@ function setup() {
   ensureTab_(ss, EVENTS_TAB, EVENT_COLS);
   ensureTab_(ss, DATA_TAB, DATA_COLS);
   ensureTab_(ss, LOG_TAB, LOG_COLS);
+  ensureTab_(ss, MSG_TAB, MSG_COLS);
 }
 
 function doGet(e) {
@@ -57,6 +62,9 @@ function handle_(p) {
       case 'admin.create': admin_(p); return out_(adminCreate_(p.event || {}));
       case 'admin.update': admin_(p); return out_(adminUpdate_(p.k, p.event || {}));
       case 'admin.detail': admin_(p); return out_(getEvent_(p.k, true));
+      case 'message': return out_(postMessage_(p.k, 'client', p.text));
+      case 'admin.messages': admin_(p); return out_(adminMessages_(p.k));
+      case 'admin.reply': admin_(p); return out_(postMessage_(p.k, 'dj', p.text));
       default: return out_({ok: false, error: 'unknown action'});
     }
   } catch (err) {
@@ -81,6 +89,7 @@ function getEvent_(key, full) {
     try { data = JSON.parse(r.json || 'null'); } catch (err) {}
     pub.sections[r.section] = {data: data, updated: r.updated ? new Date(r.updated).toISOString() : '', complete: r.complete === true || r.complete === 'TRUE'};
   });
+  pub.messages = messages_(key);
   return {ok: true, event: pub};
 }
 
@@ -118,6 +127,84 @@ function saveAndNotify_(p) {
     try { notifyComplete_(p.k, p.section); } catch (err) { /* never block the couple's save on email */ }
   }
   return r;
+}
+
+/* ---------- messages between the couple and the DJ ---------- */
+
+// The couple writes from their planner (from = 'client'); Steve answers from the
+// admin page (from = 'dj'). Each new message gets an email heads-up to the other
+// side through mail_(), which stays a dry run until EMAILS_ON=yes.
+function msgSheet_() {
+  var ss = sheet_();
+  return ss.getSheetByName(MSG_TAB) || ensureTab_(ss, MSG_TAB, MSG_COLS);
+}
+
+function messages_(key) {
+  var sh = sheet_().getSheetByName(MSG_TAB);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0] === key; }).map(function (r) {
+    return {at: r[1] ? new Date(r[1]).toISOString() : '', from: r[2] === 'dj' ? 'dj' : 'client', text: unclean_(r[3]), read: r[4] === true || r[4] === 'TRUE'};
+  });
+}
+
+function postMessage_(key, from, text) {
+  text = String(text || '').trim();
+  if (!text) return {ok: false, error: 'empty message'};
+  if (text.length > MAX_MSG_LEN) return {ok: false, error: 'too long'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  var ev, now = new Date();
+  try {
+    ev = findEvent_(key);
+    if (!ev) return {ok: false, error: 'not found'};
+    var sh = msgSheet_();
+    var count = sh.getDataRange().getValues().filter(function (r) { return r[0] === key; }).length;
+    if (count >= MAX_MSGS) return {ok: false, error: 'too many messages, please call or email us'};
+    // A DJ reply counts as reading everything the couple sent before it.
+    if (from === 'dj') markRead_(sh, key);
+    sh.appendRow([key, now, from, clean_(text), from === 'dj']);
+  } finally {
+    lock.releaseLock();
+  }
+  try { notifyMessage_(ev, from, text); } catch (err) { /* never block a message on email */ }
+  return {ok: true, at: now.toISOString(), messages: messages_(key)};
+}
+
+function adminMessages_(key) {
+  if (!findEvent_(key)) return {ok: false, error: 'not found'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try { markRead_(msgSheet_(), key); } finally { lock.releaseLock(); }
+  return {ok: true, messages: messages_(key)};
+}
+
+function markRead_(sh, key) {
+  var vals = sh.getDataRange().getValues();
+  for (var i = 1; i < vals.length; i++) {
+    if (vals[i][0] === key && vals[i][2] === 'client' && !(vals[i][4] === true || vals[i][4] === 'TRUE')) sh.getRange(i + 1, 5).setValue(true);
+  }
+}
+
+function unreadCounts_() {
+  var sh = sheet_().getSheetByName(MSG_TAB), out = {};
+  if (!sh) return out;
+  sh.getDataRange().getValues().slice(1).forEach(function (r) {
+    if (r[2] === 'client' && !(r[4] === true || r[4] === 'TRUE')) out[r[0]] = (out[r[0]] || 0) + 1;
+  });
+  return out;
+}
+
+function notifyMessage_(ev, from, text) {
+  var short = text.length > 500 ? text.slice(0, 500) + '…' : text;
+  if (from === 'client') {
+    var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
+    if (!to) return;
+    mail_(ev.key, 'msg-in', to, 'New message from ' + ev.couple,
+      [ev.couple + ' (' + fmtLong_(ymd_(ev.date)) + ') wrote:', short, 'Reply from the Encore Plan admin page.']);
+  } else if (ev.email) {
+    mail_(ev.key, 'msg-out', String(ev.email), 'A reply about your event',
+      ['Hi ' + ev.couple + ', you have a new message in your planner:', short, 'Read and reply here: ' + planLink_(ev)]);
+  }
 }
 
 /* ---------- shareable timeline (read only) ---------- */
@@ -207,6 +294,7 @@ function admin_(p) {
 function adminList_() {
   var events = eventRows_();
   var data = sheet_().getSheetByName(DATA_TAB).getDataRange().getValues().slice(1);
+  var unread = unreadCounts_();
   var prog = {};
   data.forEach(function (r) {
     var k = r[0];
@@ -215,7 +303,7 @@ function adminList_() {
   });
   return {ok: true, events: events.map(function (ev) {
     return {key: ev.key, couple: ev.couple, date: ymd_(ev.date), venue: ev.venue, type: ev.type, status: ev.status,
-      email: ev.email, band: ev.band, guestId: guestId_(ev.key), lockout: lockoutDate_(ev), locked: isLocked_(ev), progress: prog[ev.key] || {}};
+      email: ev.email, band: ev.band, guestId: guestId_(ev.key), lockout: lockoutDate_(ev), locked: isLocked_(ev), progress: prog[ev.key] || {}, unread: unread[ev.key] || 0};
   })};
 }
 
@@ -464,6 +552,11 @@ function clean_(v) {
   var s = v === null || v === undefined ? '' : String(v).slice(0, 2000);
   // Stop Sheets from treating client text as a formula.
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function unclean_(v) {
+  var s = v === null || v === undefined ? '' : String(v);
+  return /^'[=+\-@]/.test(s) ? s.slice(1) : s;
 }
 
 function newKey_() {
