@@ -6,18 +6,18 @@
 <title>Encore · Admin</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#0b0b10;--card:#15151d;--ink:#fff;--mute:#b4b4c4;--line:#2b2b38;--accent:#ff2fb3;--ok:#3ddc84;--bad:#ff6b6b}
+:root{--bg:#0b0d14;--card:#151923;--ink:#fff;--mute:#b4b4c4;--line:#2a3040;--accent:#f5b700;--ok:#3ddc84;--bad:#ff6b6b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:16px 16px 60px}h1{font-size:1.5rem}h2{font-size:1.2rem;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
 .row{border-top:1px solid var(--line);padding:12px 0}.row:first-of-type{border-top:0}
 .mute{color:var(--mute)}.ok{color:var(--ok)}.bad{color:var(--bad)}.hide{display:none!important}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:46px;background:var(--accent);color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:46px;background:var(--accent);color:#111;cursor:pointer;margin:8px 8px 0 0}
 button.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
-input{width:100%;font:inherit;color:var(--ink);background:#0f0f15;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+input{width:100%;font:inherit;color:var(--ink);background:#0e1119;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
 .pill{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:6px;color:var(--mute)}
-code{background:#0f0f15;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:1.05rem}
-.stats{display:flex;gap:10px;text-align:center}.stats div{flex:1;background:#0f0f15;border-radius:12px;padding:10px}.stats b{display:block;font-size:1.4rem}
+code{background:#0e1119;border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:1.05rem}
+.stats{display:flex;gap:10px;text-align:center}.stats div{flex:1;background:#0e1119;border-radius:12px;padding:10px}.stats b{display:block;font-size:1.4rem}
 </style>
 </head>
 <body>
@@ -45,7 +45,7 @@ const money=n=>'$'+(Math.round(+n*100)/100).toLocaleString();
 const msg=t=>{$('#msg').innerHTML=t;$('#msg').classList.remove('hide')};
 const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
 const {data:{session}}=await sb.auth.getSession();
-if(!session)return msg('Please <a href="act.html" style="color:#ff6fcb">sign in</a> first, then come back to this page.');
+if(!session)return msg('Please <a href="act.html" style="color:#ffcf4d">sign in</a> first, then come back to this page.');
 const {data:adm}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
 if(!adm)return msg('This page is for Encore admins only.');
 $('#msg').classList.add('hide');$('#app').classList.remove('hide');
@@ -67,7 +67,7 @@ async function reqs(){
   $('#reqs').innerHTML=(data||[]).map(r=>`<div class="row"><b>${esc(r.name)}</b><span class="pill">${esc(r.kind)}</span><span class="pill">${esc(r.status)}</span>
     <div class="mute">${esc(r.email)}${r.phone?' · '+esc(r.phone):''}${r.city?' · '+esc(r.city):''} · ${new Date(r.created_at).toLocaleDateString()}</div>
     ${r.link?`<div class="mute">${esc(r.link)}</div>`:''}${r.note?`<div>${esc(r.note)}</div>`:''}
-    ${r.status==='invited'?`<div>Code: <code>${esc(r.invite_code||'')}</code> <a style="color:#ff6fcb" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Your Encore invite')}&body=${encodeURIComponent(`Hi ${r.name}!\n\nHere is your Encore invite code: ${r.invite_code}\n\n1. Go to ${CFG.siteUrl}/act.html\n2. Sign in with Google, or create an account with your email\n3. Enter the code and pick your request link\n\nSee you at the show!`)}">Email it</a></div>`
+    ${r.status==='invited'?`<div>Code: <code>${esc(r.invite_code||'')}</code> <a style="color:#ffcf4d" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Your Encore invite')}&body=${encodeURIComponent(`Hi ${r.name}!\n\nHere is your Encore invite code: ${r.invite_code}\n\n1. Go to ${CFG.siteUrl}/act.html\n2. Sign in with Google, or create an account with your email\n3. Enter the code and pick your request link\n\nSee you at the show!`)}">Email it</a></div>`
       :r.status==='new'?`<button data-inv="${r.id}">Make invite</button><button class="ghost" data-dec="${r.id}">Decline</button>`:''}</div>`).join('')||'<p class="mute">None yet.</p>';
 }
 async function newCode(note){
