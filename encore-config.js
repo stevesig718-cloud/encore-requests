@@ -6,5 +6,5 @@ window.ENCORE = {
   supabaseAnonKey: 'sb_publishable_3IwNZfmxhE-rnNUecAoeAA_orHrgHQP',  // publishable key (safe in a browser)
   requestDomain: 'encorerequest.com',
   siteUrl: 'https://encoremix.com',
-  googleSignIn: false   // turn on after the Google provider is set up in Supabase
+  googleSignIn: true
 };
