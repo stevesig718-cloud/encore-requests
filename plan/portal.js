@@ -123,6 +123,12 @@
       if (!t) return null;
       var r = document.documentElement.style, map = {bg: '--bg', card: '--card', ink: '--ink', mute: '--mute', line: '--line', accent: '--a1', accent2: '--a2', accent3: '--a3', accent4: '--a4'};
       Object.keys(map).forEach(function (k) { if (/^#[0-9a-f]{3,8}$/i.test(t[k] || '')) r.setProperty(map[k], t[k]); });
+      if (window.EncoreCloud) {
+        // The act's dashboard look wins over the theme file once saved.
+        var act = window.EncoreCloud.act;
+        if (act && /^https:\/\//.test(act.logo || '')) t.logo = act.logo;
+        window.EncoreCloud.brand(act);
+      }
       return t;
     }).catch(function () { return null; });
   }
