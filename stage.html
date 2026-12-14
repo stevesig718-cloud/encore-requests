@@ -83,7 +83,7 @@ main{padding:0 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,min
 </div>
 <script>
 {
-const VER='2026-12-08s2';
+const VER='2026-12-14p';
 const $=s=>document.querySelector(s);
 const API='https://script.google.com/macros/s/AKfycbwYigZUYHiE4I0HTAhG52ls01Hn4buBUqiSp2q6LOLUJ1Hgef0sx3fq_rttGBCr0Jwl/exec';
 const H=new URLSearchParams(location.hash.slice(1));
@@ -98,7 +98,9 @@ $('#app').classList.remove('hide');
 fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER)return;const k='rl-'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.reload()}).catch(()=>{});
 
 /* branding */
-if(BAND)fetch(`themes/${BAND}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
+/* Encore Live Pay (live/apps-script/Pay.gs): Played charges a held card tip and tells a Venmo/Cash App/PayPal guest they can pay now; Skip releases or refunds it */
+let PAY='';
+if(BAND)fetch(`themes/${BAND}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;if(/^https:\/\/script\.google\.com\//.test(t.payApi||''))PAY=t.payApi;const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
   set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
   if(/^data:image\/(webp|png|jpeg);base64,/.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').alt=(t.name||'')+' logo';$('#logo').style.display='block'}
   if(t.name){$('#title').textContent=`${t.name} live requests`;document.title=`${t.name} · Live Requests`}}).catch(()=>{});
@@ -154,7 +156,8 @@ function draw(){
 }
 function setStatus(g,st){
   const ids=(st?g.open:g.list).map(i=>i.id);
-  ids.forEach(id=>{local[id]=st;fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'status',key:KEY,id,st})}).catch(()=>{})});
+  ids.forEach(id=>{local[id]=st;fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'status',key:KEY,id,st})}).catch(()=>{});
+    if(PAY)fetch(PAY,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'status',key:KEY,id,st})}).catch(()=>{})});
   openKey='';draw();
 }
 
