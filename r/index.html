@@ -70,6 +70,18 @@ label{display:block;font-weight:600;margin:14px 0 6px}
       <button class="big" id="send">Send request</button>
       <p id="sendMsg" role="status" style="margin:.6em 0 0"></p>
     </div>
+    <div class="card hide" id="followBox">
+      <h2 style="margin:0 0 6px;font-size:1.3rem" id="fTitle">Follow</h2>
+      <p class="mute" style="margin:0">Hear about the next show.</p>
+      <label for="fName">Your name <span class="mute">(optional)</span></label><input id="fName" maxlength="60" autocomplete="given-name">
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fWantE" style="width:24px;min-height:24px" checked> Join the email list</label>
+      <input id="fEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@example.com">
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="fWantT" style="width:24px;min-height:24px"> Text me about upcoming shows</label>
+      <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Mobile number" class="hide">
+      <p class="mute hide" id="fConsent" style="font-size:.85rem;margin:.5em 0 0"></p>
+      <button class="big" id="fGo">Follow</button>
+      <p id="fMsg" role="status" style="margin:.6em 0 0"></p>
+    </div>
     <div class="card hide" id="aboutBox"><p id="about" style="white-space:pre-line;margin:0"></p></div>
     <div id="links"></div>
   </div>
@@ -104,8 +116,32 @@ if(/^https:\/\//.test(a.booking_url||''))add(a.booking_url,`Book ${a.name}`);
 else if(a.email)add('mailto:'+a.email,`Book ${a.name}`);
 if(a.phone)add('tel:'+a.phone.replace(/[^0-9+]/g,''),`Call ${a.phone}`,true);
 $('#msg').classList.add('hide');$('#act').classList.remove('hide');
+follow(sb,a,h);
 guest(sb,a,h);
 })();
+
+/* ---------- follow the act (email list, text alerts) ---------- */
+function follow(sb,a,h){
+  const $=s=>document.querySelector(s);
+  $('#fTitle').textContent=`Follow ${a.name}`;
+  $('#fConsent').textContent=`By checking this box you agree to get texts from ${a.name} via Encore about upcoming shows. Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help. Consent is not required to request a song.`;
+  const sync=()=>{$('#fEmail').classList.toggle('hide',!$('#fWantE').checked);const t=$('#fWantT').checked;$('#fPhone').classList.toggle('hide',!t);$('#fConsent').classList.toggle('hide',!t)};
+  $('#fWantE').onchange=sync;$('#fWantT').onchange=sync;sync();
+  if(localStorage.getItem('encore_follow_'+h))return;
+  $('#followBox').classList.remove('hide');
+  $('#fGo').onclick=async()=>{
+    const m=$('#fMsg');m.className='';
+    const we=$('#fWantE').checked,wt=$('#fWantT').checked;
+    if(!we&&!wt){m.className='bad';m.textContent='Pick email, text, or both.';return}
+    $('#fGo').disabled=true;
+    const nm=$('#fName').value||($('#gName')?$('#gName').value:'');
+    const {error}=await sb.rpc('follow_act',{act_handle:h,p_name:nm,p_email:$('#fEmail').value,p_phone:$('#fPhone').value,p_want_email:we,p_want_text:wt,p_token:localStorage.getItem('encore_guest')});
+    $('#fGo').disabled=false;
+    if(error){m.className='bad';m.textContent=error.message;return}
+    localStorage.setItem('encore_follow_'+h,'1');
+    m.className='ok';m.textContent=`You're following ${a.name}. Thanks!`;$('#fGo').classList.add('hide');
+  };
+}
 
 /* ---------- guest requests ---------- */
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

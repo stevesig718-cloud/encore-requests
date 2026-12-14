@@ -87,7 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
-  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
+  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport();loadFans();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';
@@ -278,6 +278,21 @@ function startQueue(){
   }).subscribe();
   clearInterval(qTimer);qTimer=setInterval(loadQueue,30000);  // backup in case live updates drop
 }
+
+/* ---------- fans ---------- */
+let fans=[];
+async function loadFans(){
+  const {data,error}=await sb.from('fans').select('name,email,phone,want_email,want_text,created_at').eq('act_id',act.id).order('created_at',{ascending:false}).limit(5000);
+  if(error){$('#fanList').textContent='';return}
+  fans=data;$('#fanCount').textContent=fans.length?`(${fans.length})`:'';
+  $('#fanList').innerHTML=fans.slice(0,10).map(f=>`<div class="req"><b>${esc(f.name||'Fan')}</b> <span class="mute">${esc(f.email||f.phone)}</span>${f.want_text?'<span class="pill">texts</span>':''}${f.want_email?'<span class="pill">email</span>':''}</div>`).join('')||'<p class="mute">No fans yet. They can follow you from your request page.</p>';
+}
+$('#fanCsv').onclick=()=>{
+  if(!fans.length){toast('No fans yet.');return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=['Name,Email,Phone,Email list,Text alerts,Joined',...fans.map(f=>[f.name,f.email,f.phone,f.want_email?'yes':'no',f.want_text?'yes':'no',new Date(f.created_at).toLocaleDateString()].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${act.handle}-fans.csv`;a.click();
+};
 
 /* ---------- songs ---------- */
 let songs=[];
