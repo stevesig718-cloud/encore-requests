@@ -110,6 +110,7 @@ function fill(){
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
+  $('#tvLink').href='tv.html?a='+encodeURIComponent(a.handle);
 }
 ['#dDecades','#dStyles'].forEach(i=>$(i).addEventListener('input',setOpenOptions));
 function openTxt(){$('#openTxt').textContent=$('#isOpen').checked?'Requests are ON':'Requests are OFF'}

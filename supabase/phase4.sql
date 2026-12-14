@@ -56,3 +56,16 @@ grant execute on function public.admin_acts() to authenticated;
 
 -- Make Steve an admin (run once, with his sign-in email):
 -- insert into public.admins(user_id) select id from auth.users where email = '<steve sign-in email>' on conflict do nothing;
+
+-- Venue TV screen (/tv.html?a=<handle>): what's playing and what was played, titles only, no guest details.
+create or replace function public.act_board(act_handle text)
+returns table (song text, artist text, played_at timestamptz, waiting bigint)
+language sql stable security definer set search_path = public as $$
+  with a as (select id from acts where handle = lower(act_handle) and status = 'active')
+  select r.song, r.artist, r.updated_at,
+         (select count(*) from requests q where q.act_id = (select id from a) and q.status = 'new' and q.created_at > now() - interval '12 hours')
+  from requests r
+  where r.act_id = (select id from a) and r.status = 'played' and r.updated_at > now() - interval '12 hours'
+  order by r.updated_at desc limit 8
+$$;
+grant execute on function public.act_board(text) to anon, authenticated;
