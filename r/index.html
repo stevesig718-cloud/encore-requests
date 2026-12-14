@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Request a song · Encore</title>
+<style>
+:root{--bg:#0b0b10;--card:#15151d;--ink:#fff;--mute:#b4b4c4;--line:#2b2b38;--accent:#ff2fb3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px 48px;text-align:center}
+.logo{width:160px;height:160px;object-fit:contain;border-radius:20px;background:#000;margin:8px auto 12px;display:block}
+h1{font-size:1.7rem;margin:.2em 0}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;text-align:left}
+a.btn{display:block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+a.btn.ghost{background:transparent;border:2px solid var(--line)}.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <p id="msg" class="mute">Loading...</p>
+  <div id="act" class="hide">
+    <img id="logo" class="logo hide" alt="">
+    <h1 id="name"></h1>
+    <p id="where" class="mute"></p>
+    <div class="card" id="status"></div>
+    <div class="card hide" id="aboutBox"><p id="about" style="white-space:pre-line;margin:0"></p></div>
+    <div id="links"></div>
+  </div>
+</main>
+<script src="../encore-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s),CFG=window.ENCORE||{};
+const q=new URLSearchParams(location.search);
+const h=(q.get('a')||location.hash.slice(1)||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
+const fail=m=>{$('#msg').textContent=m};
+if(!h)return fail('This request link is missing the band or DJ name.');
+if(!CFG.supabaseUrl||!window.supabase)return fail('Requests are not set up yet. Please ask the band or DJ.');
+const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+const {data:a,error}=await sb.from('acts_public').select('*').eq('handle',h).maybeSingle();
+if(error)return fail('Could not load this page. Check your connection and try again.');
+if(!a)return fail(`We couldn't find "${h}". Check the link and try again.`);
+// Acts already live on the original request page keep using it until their switch-over.
+if(a.legacy_link&&/^https:\/\//.test(a.legacy_link)){location.replace(a.legacy_link);return}
+document.title=`${a.name} · Request a song`;
+$('#name').textContent=a.name;
+if(a.logo_url&&/^https:\/\//.test(a.logo_url)){$('#logo').src=a.logo_url;$('#logo').alt=a.name+' logo';$('#logo').classList.remove('hide')}
+$('#where').textContent=a.is_open&&a.venue?`Live tonight at ${a.venue}`:(a.city||'');
+$('#status').innerHTML=a.is_open?'<strong>Song requests open soon on this page.</strong><p class="mute" style="margin:.4em 0 0">Encore is in testing. Thanks for your patience!</p>':'<strong>Requests are closed right now.</strong><p class="mute" style="margin:.4em 0 0">Follow along below for the next show.</p>';
+if(a.about){$('#about').textContent=a.about;$('#aboutBox').classList.remove('hide')}
+const L=$('#links'),add=(href,txt,ghost)=>{if(!href)return;const x=document.createElement('a');x.className='btn'+(ghost?' ghost':'');x.href=href;x.textContent=txt;x.target=/^https:/.test(href)?'_blank':'';x.rel='noopener';L.appendChild(x)};
+const s=a.socials||{};
+[['fb','Facebook'],['ig','Instagram'],['tt','TikTok'],['yt','YouTube'],['sp','Spotify'],['web','Website']].forEach(([k,l])=>{if(/^https:\/\//.test(s[k]||''))add(s[k],`${a.name} on ${l}`,true)});
+if(/^https:\/\//.test(a.booking_url||''))add(a.booking_url,`Book ${a.name}`);
+else if(a.email)add('mailto:'+a.email,`Book ${a.name}`);
+if(a.phone)add('tel:'+a.phone.replace(/[^0-9+]/g,''),`Call ${a.phone}`,true);
+$('#msg').classList.add('hide');$('#act').classList.remove('hide');
+})();
+</script>
+</body>
+</html>
