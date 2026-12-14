@@ -76,7 +76,7 @@ $('#jGo').onclick=async()=>{
 };
 
 /* ---------- tabs ---------- */
-const TITLES={tonight:"Tonight's show",queue:'Request queue',songs:'Song list',fans:'Fans',profile:'Profile',defaults:'Tips and payments',share:'QR code and link',account:'Account'};
+const TITLES={brand:'Look and logo',tonight:"Tonight's show",queue:'Request queue',songs:'Song list',fans:'Fans',profile:'Profile',defaults:'Tips and payments',share:'QR code and link',account:'Account'};
 $$('[data-tab]').forEach(s=>{const t=TITLES[s.dataset.tab];if(t)s.insertAdjacentHTML('afterbegin',`<div class="sub"><button class="back" data-go="home" type="button">&lsaquo; Home</button><h2>${t}</h2></div>`)});
 function go(t){$$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.go===t));$$('[data-tab]').forEach(s=>s.classList.toggle('hide',s.dataset.tab!==t));window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
@@ -361,4 +361,19 @@ async function offerImport(){
 
 sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;show('vReset');$('#nav').classList.add('hide');return}if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')load()});
 load();
+/* ---------- look and logo ---------- */
+let look={};
+function lookDraw(){
+  const v=EncoreBrand.vars(look),s=$('#bPrev').style;
+  [['--pbg','--bg'],['--pcard','--card'],['--pline','--line'],['--pfield','--field'],['--pacc','--accent'],['--pon','--on'],['--psel','--sel']].forEach(([k,f])=>s.setProperty(k,v[f]));
+  $('#bAcc').innerHTML=EncoreBrand.ACCENTS.map(([n,c])=>`<button type="button" title="${n}" aria-label="${n}" data-c="${c}" class="${(look.accent||'#f5b700').toLowerCase()===c?'on':''}" style="background:${c}"></button>`).join('');
+  $('#bBg').innerHTML=EncoreBrand.BACKS.map(([n,c])=>`<button type="button" title="${n}" aria-label="${n}" data-b="${c}" class="${(look.bg||'#0b0d14').toLowerCase()===c?'on':''}" style="background:${c};border-color:${(look.bg||'#0b0d14').toLowerCase()===c?'#fff':'#444'}"></button>`).join('');
+  $('#bAccC').value=v['--accent'];$('#bpName').textContent=(act&&act.name)||'Your act';
+  if(act)$('#bOpen').href=`r/?a=${encodeURIComponent(act.handle)}`;
+}
+$('#bAcc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){look.accent=b.dataset.c;lookDraw()}};
+$('#bBg').onclick=e=>{const b=e.target.closest('[data-b]');if(b){look.bg=b.dataset.b;lookDraw()}};
+$('#bAccC').oninput=()=>{look.accent=$('#bAccC').value;lookDraw()};
+$('#bSave').onclick=async()=>{$('#bSave').disabled=true;await save({colors:Object.assign({},act.colors||{},{accent:look.accent||'#f5b700',bg:look.bg||'#0b0d14'})},'Your look is saved');$('#bSave').disabled=false};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go=brand]');if(b&&act){look=Object.assign({},act.colors||{});lookDraw()}});
 })();

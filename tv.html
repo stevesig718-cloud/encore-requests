@@ -40,6 +40,7 @@ ul{list-style:none;padding:0;margin:5vh 0 0}li{font-size:3vh;padding:1.2vh 0;bor
   </div>
 </div>
 <script src="encore-config.js"></script>
+<script src="brand.js"></script>
 <script src="plan/vendor/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -49,9 +50,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const h=(new URLSearchParams(location.search).get('a')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
 if(!h){$('#msg').textContent='Add ?a=yourlink to this page address.';return}
 const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
-const {data:a}=await sb.from('acts_public').select('name,logo_url,is_open').eq('handle',h).maybeSingle();
+const {data:a}=await sb.from('acts_public').select('name,logo_url,is_open,colors').eq('handle',h).maybeSingle();
 if(!a){$('#msg').textContent='Not found.';return}
 const link=`https://${CFG.requestDomain}/${h}`;
+if(window.EncoreBrand){const v=EncoreBrand.apply(a.colors);document.documentElement.style.setProperty('--bg',v['--field'])}
 $('#name').textContent=a.name;$('#link').textContent=link.replace('https://','');
 if(/^https:\/\//.test(a.logo_url||'')){$('#logo').src=a.logo_url;$('#logo').classList.remove('hide')}
 const q=qrcode(0,'M');q.addData(link);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
