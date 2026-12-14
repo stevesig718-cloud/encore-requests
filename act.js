@@ -12,6 +12,7 @@ const linkFor=h=>`https://${CFG.requestDomain||'encorerequest.com'}/${h}`;
 $$('#jDom,.dom').forEach(e=>e.textContent=(CFG.requestDomain||'encorerequest.com')+'/');
 
 if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){show('vSetup');return}
+if(!CFG.googleSignIn){$('#google').classList.add('hide');$('#google').nextElementSibling.classList.add('hide')}
 const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
 let act=null,recovering=/type=recovery/.test(location.hash);
 
