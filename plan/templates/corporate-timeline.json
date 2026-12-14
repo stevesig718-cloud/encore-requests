@@ -1,0 +1,22 @@
+{
+  "id": "corporate",
+  "title": "Corporate event timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive and mingle", "dur": 45},
+    {"name": "Welcome remarks", "dur": 5, "form": "speeches"},
+    {"name": "Dinner served", "dur": 60, "form": "dinner"},
+    {"name": "Speeches or presentations", "dur": 20, "form": "speeches"},
+    {"name": "Awards", "dur": 20, "form": "awards"},
+    {"name": "Raffle or games", "dur": 15, "form": "raffle"},
+    {"name": "Open dancing", "dur": 90, "form": "dancing"},
+    {"name": "Last song", "dur": 5}
+  ],
+  "suggestions": [
+    {"name": "Walk-up music for speakers", "dur": 0, "form": "walkUp"},
+    {"name": "Video or slides", "dur": 10, "form": "av"},
+    {"name": "Group photo", "dur": 10},
+    {"name": "Networking break", "dur": 20},
+    {"name": "Dessert", "dur": 15}
+  ]
+}

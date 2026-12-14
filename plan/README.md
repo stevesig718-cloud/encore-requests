@@ -43,8 +43,10 @@ change the live song request script.
 
 ## Lockout
 
-Each event locks `lockoutDays` (default 14) days before the date. After that the
-couple can still see everything but not change it.
+By default (`lockoutDays` 0) couples can make changes right up to the day of
+the event, the way Steve runs DJ Intelligence. Set `lockoutDays` on an event to
+lock it that many days before; after that the couple can still see everything
+but not change it.
 
 ## Emails (optional)
 
@@ -62,6 +64,66 @@ Every morning around 9 it sends, from the Google account that owns the script:
 a welcome with the private link to each Booked event, reminders 45, 14 and 3
 days before the lockout while anything is unfinished, and a thank-you the day
 after. Each email goes once per event (tracked in the log tab).
+
+## Messages
+
+The couple's Overview has a **Message us** box. What they send lands in the
+`Plan Messages` tab, and the admin page shows a **Messages** button on each event
+(with an "N new" badge for unread ones). Your reply appears in their planner.
+When emails are on, you get a heads-up at `NOTIFY_EMAIL` for each new message and
+the couple gets one (with their planner link) for each reply; until then those
+are logged as "dry run" like every other email. A new tab is made the first time
+someone sends a message, or run `setup` again after updating Code.gs.
+
+Finishing a section already emails `NOTIFY_EMAIL` ("Sam & Pat finished their
+timeline", plus what is still open).
+
+## Shared files
+
+The couple's Overview has a **Shared files** card, and the admin page's
+**Messages & files** panel lists the same files with a **Share a file** button.
+Files (PDF, photos, Word, Excel, text, audio; up to 10 MB, 40 per event) are saved
+in your Google Drive in a private folder **Encore Plan Files**, one sub-folder per
+event, and listed in the `Plan Files` tab. Nothing is shared publicly: downloads
+go through the script, which only hands out files listed for that event's private
+key. Nothing ever deletes a file. Because this uses Drive, Google asks you to
+approve Drive access the next time you run `setup` after updating Code.gs.
+
+## Most requested at our shows
+
+The Music tab's idea box starts with **Most requested at our shows**: songs
+requested at least twice through the live guest request page, most requested
+first (top 60). The Plan script reads the live requests tab in the same Sheet
+and sends the planner only song titles, artists and counts, never guest names,
+messages or tips. It finds the tab by its headers (a Song or Title column and an
+Artist column); if it picks the wrong one, set script property `REQUESTS_TAB` to
+the tab's name. Results are cached for 6 hours. The live request handler itself
+is not touched.
+
+## Event types
+
+`plan/templates/forms.json` lists every event type Encore Plan offers. Each one
+picks its own planning form, timeline, music lists and song idea lists:
+
+| Type | Form | Music lists |
+|---|---|---|
+| Wedding | wedding | must, maybe, do not play, ceremony, cocktail, dinner |
+| Corporate event | corporate | must, maybe, do not play, walk-up, cocktail, dinner |
+| Holiday party (incl. New Year's Eve, Halloween) | holiday | must, maybe, do not play, cocktail, dinner |
+| Gala or fundraiser | gala | must, maybe, do not play, walk-up, cocktail, dinner |
+| Birthday or private party | party | must, maybe, do not play, cocktail, dinner |
+| Bar or bat mitzvah | mitzvah | must, maybe, do not play, candle lighting, cocktail, dinner |
+| Quinceañera or sweet 16 | quince | must, maybe, do not play, candle lighting, dinner |
+| School dance | school | must, maybe, do not play |
+| Theme party | theme | must, maybe, do not play, cocktail, dinner |
+| Reunion | reunion | must, maybe, do not play, cocktail, dinner |
+| Concert, festival or public show (bars, breweries, fairs) | show | must, do not play |
+| Celebration of life | memorial | must, do not play, favorite songs |
+
+Older names still work through `aliases` ("Private party", "Corporate", "prom",
+"NYE", "Festival"…). A type it doesn't know gets the party form. To preview any
+type, open `plan.html?demo=1&type=Holiday%20party` (any type name). Reminder
+emails use `{{eventWord}}` ("your wedding", "your party", "your show").
 
 ## Planning forms
 

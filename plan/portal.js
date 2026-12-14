@@ -57,14 +57,14 @@
       {id: 'demo-SamRiley', couple: 'Sam & Riley (demo)', date: ymd(in40), venue: 'Greensboro Country Club', start: '18:00', end: '23:30', type: 'Wedding', status: 'Booked', email: 'demo2@example.com', sections: {form: {data: {}, complete: true}, timeline: {data: {}, complete: true}, music: {data: {}, complete: false}}},
       {id: 'demo-AcmeHoli', couple: 'Acme Holiday Party (demo)', date: ymd(past), venue: 'Downtown Hall', start: '19:00', end: '23:00', type: 'Corporate', status: 'Done', email: 'demo3@example.com', sections: {}}
     ].forEach(function (e) {
-      var id = e.id; delete e.id; e.lockoutDays = 14; e.band = CFG.BAND || 'booyah'; e.guestLink = ''; d.events[id] = e;
+      var id = e.id; delete e.id; e.lockoutDays = 0; e.band = CFG.BAND || 'booyah'; e.guestLink = ''; d.events[id] = e;
     });
     saveDb(d); return d;
   }
   function pub(ev, full) {
-    var lockout = addDays(ev.date, -(Number(ev.lockoutDays) || 14));
+    var lockout = addDays(ev.date, -(Number(ev.lockoutDays) || 0));
     var o = {couple: ev.couple, date: ev.date, venue: ev.venue, start: ev.start, end: ev.end, type: ev.type,
-      band: ev.band, guestLink: ev.guestLink, lockout: lockout, locked: ymd(new Date()) >= lockout, sections: ev.sections || {}};
+      band: ev.band, guestLink: ev.guestLink, lockout: lockout, locked: ymd(new Date()) > lockout, sections: ev.sections || {}};
     if (full) { o.email = ev.email; o.phone = ev.phone; o.status = ev.status; o.notes = ev.notes; o.lockoutDays = ev.lockoutDays; }
     return o;
   }
@@ -89,9 +89,12 @@
       case 'admin.create':
         var id = 'demo-' + randomId(8), e = b.event || {};
         d.events[id] = {couple: e.couple || 'New event', date: e.date || ymd(new Date()), venue: e.venue || '', start: e.start || '', end: e.end || '',
-          type: e.type || 'Wedding', status: e.status || 'Booked', email: e.email || '', phone: e.phone || '', lockoutDays: e.lockoutDays || 14, band: CFG.BAND || 'booyah', guestLink: '', sections: {}};
+          type: e.type || 'Wedding', status: e.status || 'Booked', email: e.email || '', phone: e.phone || '', lockoutDays: Number(e.lockoutDays) || 0, band: CFG.BAND || 'booyah', guestLink: '', sections: {}};
         saveDb(d); return {ok: true, key: id};
-      default: return {ok: false, error: 'unknown action'};
+      default:
+        // Phase 2 pages load business-demo.js, which handles their actions in demo mode.
+        if (window.EncoreBusinessDemo) return window.EncoreBusinessDemo(b, d, saveDb, pub);
+        return {ok: false, error: 'unknown action'};
     }
   }
 
@@ -105,13 +108,18 @@
   }
   function getEvent(id) { return api({a: 'event', k: id}); }
   function save(id, section, data, complete) { return api({a: 'save', k: id, section: section, data: data, complete: complete === true}); }
-  function adminKey(v) { try { if (v !== undefined) { if (v) localStorage.setItem(ADMIN_STORE, v); else localStorage.removeItem(ADMIN_STORE); } return localStorage.getItem(ADMIN_STORE) || ''; } catch (e) { return ''; } }
+  function adminKey(v) {
+    // encoremix.com: the act's Encore sign-in replaces the admin key (plan/cloud.js).
+    if (window.EncoreCloud) { if (v === '') window.EncoreCloud.signOut(); return window.EncoreCloud.signedIn() ? 'cloud' : ''; }
+    try { if (v !== undefined) { if (v) localStorage.setItem(ADMIN_STORE, v); else localStorage.removeItem(ADMIN_STORE); } return localStorage.getItem(ADMIN_STORE) || ''; } catch (e) { return ''; } }
   function admin(action, extra) { var b = Object.assign({a: action, admin: adminKey()}, extra || {}); return api(b); }
 
   /* ---------- theme + formatting ---------- */
   function theme(band) {
     var b = /^[a-z0-9-]+$/.test(band || '') ? band : (CFG.BAND || 'booyah');
-    return fetch('../themes/' + b + '.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (t) {
+    return fetch('../themes/' + b + '.json', {cache: 'no-cache'}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (t) {
+      // Acts on encoremix.com without a theme file: use their dashboard profile (name, logo, colours, contact).
+      if (!t && window.EncoreCloud) t = window.EncoreCloud.actTheme();
       if (!t) return null;
       var r = document.documentElement.style, map = {bg: '--bg', card: '--card', ink: '--ink', mute: '--mute', line: '--line', accent: '--a1', accent2: '--a2', accent3: '--a3', accent4: '--a4'};
       Object.keys(map).forEach(function (k) { if (/^#[0-9a-f]{3,8}$/i.test(t[k] || '')) r.setProperty(map[k], t[k]); });

@@ -1,0 +1,27 @@
+{
+  "id": "quince",
+  "title": "Quinceañera and sweet 16 timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Guests arrive", "dur": 30},
+    {"name": "Grand entrance with the court", "dur": 10, "form": "entrance"},
+    {"name": "Dinner served", "dur": 60, "form": "dinner"},
+    {"name": "Toast", "dur": 5, "form": "toast"},
+    {"name": "Crowning", "dur": 5, "form": "crowning"},
+    {"name": "Changing of the shoes", "dur": 5, "form": "shoes"},
+    {"name": "Father and daughter dance", "dur": 5, "form": "fatherDance"},
+    {"name": "Waltz with the court", "dur": 10, "form": "waltz"},
+    {"name": "Surprise dance", "dur": 5, "form": "surprise"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Cake and singing", "dur": 10, "form": "cake"},
+    {"name": "Open dancing", "dur": 60},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Last doll", "dur": 5, "form": "lastDoll"},
+    {"name": "Candle lighting", "dur": 20, "form": "candles"},
+    {"name": "Slideshow or video", "dur": 10, "form": "slideshow"},
+    {"name": "Recognize padrinos", "dur": 10},
+    {"name": "Late-night snack", "dur": 15}
+  ]
+}

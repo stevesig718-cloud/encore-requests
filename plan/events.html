@@ -82,9 +82,9 @@ td .who{font-weight:700}
       <label>Start<input name="start" type="time"></label>
       <label>End<input name="end" type="time"></label>
       <label>Venue<input name="venue"></label>
-      <label>Type<select name="type"><option>Wedding</option><option>Corporate</option><option>Private party</option><option>Festival</option><option>Other</option></select></label>
+      <label>Type<select name="type"><option>Wedding</option><option>Corporate event</option><option>Holiday party</option><option>Gala or fundraiser</option><option>Birthday or private party</option><option>Bar or bat mitzvah</option><option>Quinceañera or sweet 16</option><option>School dance</option><option>Theme party</option><option>Reunion</option><option>Concert, festival or public show</option><option>Celebration of life</option></select></label>
       <label>Status<select name="status"><option>Booked</option><option>Pending</option><option>Prospect</option></select></label>
-      <label>Planning locks (days before)<input name="lockoutDays" type="number" min="0" max="120" value="14"></label>
+      <label>Planning locks (days before, 0 = open until the event)<input name="lockoutDays" type="number" min="0" max="120" value="0"></label>
       <div style="display:flex;gap:8px;align-items:end"><button class="btn" type="submit">Create</button><button class="btn ghost" type="button" id="newCancel">Cancel</button></div>
     </form>
     <div class="msg" id="newMsg"></div>
@@ -112,6 +112,8 @@ td .who{font-weight:700}
   </div>
 </main>
 <script src="config.js"></script>
+<script src="../encore-config.js"></script>
+<script src="cloud.js"></script>
 <script src="portal.js"></script>
 <script>
 (function(){
@@ -177,7 +179,7 @@ $('#newCancel').onclick=()=>$('#newCard').classList.add('hide');
 $('#newForm').onsubmit=ev=>{
   ev.preventDefault();const f=ev.target,o={};
   ['couple','email','phone','date','start','end','venue','type','status','lockoutDays'].forEach(k=>o[k]=f[k].value.trim());
-  o.lockoutDays=Number(o.lockoutDays)||14;
+  o.lockoutDays=Math.max(0,Number(o.lockoutDays)||0);
   $('#newMsg').textContent='Creating…';
   EP.admin('admin.create',{event:o}).then(r=>{
     if(!r||!r.ok){$('#newMsg').textContent='Could not create it ('+((r&&r.error)||'error')+').';return}

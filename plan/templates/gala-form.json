@@ -1,0 +1,80 @@
+{
+  "id": "gala",
+  "title": "Gala and fundraiser planning form",
+  "intro": "This tells us everything we need to run your event. It saves as you type, and you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "Organization and contacts",
+      "fields": [
+        {"id": "organization", "label": "Organization or charity", "type": "text", "required": true},
+        {"id": "eventName", "label": "Name of the event", "type": "text"},
+        {"id": "cause", "label": "Cause you are raising money for", "type": "text"},
+        {"id": "host", "label": "Your name and role", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"},
+        {"id": "billing", "label": "Invoice or PO details", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "startTime", "label": "Event start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Event end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"},
+        {"id": "attire", "label": "Dress code", "type": "select", "options": ["Black tie", "Cocktail attire", "Business", "Theme (tell us below)"]},
+        {"id": "attireNote", "label": "Theme details", "type": "text"}
+      ]
+    },
+    {
+      "title": "Program",
+      "note": "Tick what is happening and tell us who and when.",
+      "fields": [
+        {"id": "reception", "label": "Cocktail reception", "type": "moment", "noWho": true},
+        {"id": "welcome", "label": "Welcome remarks", "type": "moment", "noSong": true},
+        {"id": "sponsors", "label": "Sponsor recognition", "type": "moment", "noSong": true},
+        {"id": "keynote", "label": "Keynote or guest speaker", "type": "moment"},
+        {"id": "awards", "label": "Awards or honorees", "type": "moment", "help": "Tell us each honoree and a walk-up song if you have one."},
+        {"id": "video", "label": "Mission video or slideshow", "type": "moment", "noWho": true},
+        {"id": "liveAuction", "label": "Live auction", "type": "moment", "whoPlaceholder": "Auctioneer name"},
+        {"id": "paddleRaise", "label": "Paddle raise or fund-a-need", "type": "moment", "whoPlaceholder": "Who leads it"},
+        {"id": "silentClose", "label": "Silent auction closing announcement", "type": "moment", "noSong": true},
+        {"id": "dinner", "label": "Dinner service", "type": "moment", "noWho": true},
+        {"id": "dancing", "label": "Dancing", "type": "moment", "noWho": true},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "runOfShow", "label": "Run of show (paste it here if you have one)", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Microphones and AV",
+      "fields": [
+        {"id": "mics", "label": "Microphones needed", "type": "checks", "options": ["Handheld wireless", "Lavalier (clip-on)", "Podium mic", "Two or more at once"]},
+        {"id": "podium", "label": "Podium or lectern provided by", "type": "radio", "options": ["Venue", "Us", "None needed"]},
+        {"id": "playback", "label": "Video or slides to play?", "type": "yesno"},
+        {"id": "projector", "label": "Screen and projector provided by", "type": "radio", "options": ["Venue", "AV company", "Us", "None"], "showIf": {"field": "playback", "equals": "Yes"}},
+        {"id": "avContact", "label": "AV company contact (if any)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres, artists or eras your crowd loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"], "required": true},
+        {"id": "announcements", "label": "Announcements, shout-outs or sponsors to mention", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (songs, topics, people on the mic)?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Event planner", "Caterer", "Photographer", "AV company", "Auctioneer"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}

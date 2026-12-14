@@ -66,6 +66,8 @@ th{width:34%;font-weight:600;color:#333}
 
 <!-- Optional: plan/config.js may set window.ENCORE_PLAN_API (the Apps Script /exec URL). -->
 <script src="config.js" onerror="void 0"></script>
+<script src="../encore-config.js"></script>
+<script src="cloud.js"></script>
 <!-- Optional: QR code generator for the guest request link, if present. -->
 <script src="vendor/qrcode.js" onerror="void 0"></script>
 <script>
@@ -89,8 +91,8 @@ th{width:34%;font-weight:600;color:#333}
 const Q=new URLSearchParams(location.search);
 const KEY=Q.get('event')||Q.get('k')||'';
 const DEMO=Q.has('demo')||(!KEY);
-const API=window.ENCORE_PLAN_API||'';
-const ADMIN=Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'';
+const API=window.ENCORE_PLAN_API||(window.ENCORE_PLAN_CONFIG&&window.ENCORE_PLAN_CONFIG.API)||'';
+const ADMIN=window.EncoreCloud?(EncoreCloud.signedIn()?'cloud':''):(Q.get('admin')||localStorage.getItem('encorePlanAdmin')||localStorage.getItem('encoreAdminKey')||'');
 
 const $=s=>document.querySelector(s);
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v===false||v==null)continue;if(k==='class')e.className=v;else e.setAttribute(k,v)}
@@ -217,10 +219,16 @@ function render(ev,formTpl,listCfg,flags){
   const pages=out.querySelectorAll('.page');pages.forEach((p,i)=>p.append(el('div',{class:'foot'},`${ev.couple||'Event'} · ${fmtDate(ev.date)} · page ${i+1} of ${pages.length} · printed ${new Date().toLocaleDateString()}`)));
 }
 
+/* Event type -> its form, timeline and music lists (templates/forms.json). Same rules as typeInfo() in form.js. */
+async function typeEntry(t){try{const j=await(await fetch('templates/forms.json',{cache:'no-cache'})).json(),x=String(t||'').trim().toLowerCase();
+  let e=j.types.find(y=>y.type.toLowerCase()===x||(y.aliases||[]).some(a=>a.toLowerCase()===x));if(!e&&x)e=j.types.find(y=>y.form==='party');e=e||j.types[0];
+  const ok=v=>/^[a-z0-9-]+$/.test(v||'');return{form:ok(e.form)?e.form:'wedding',timeline:ok(e.timeline)?e.timeline:'wedding',music:Array.isArray(e.music)?e.music:null}}catch(err){return{form:'wedding',timeline:'wedding',music:null}}}
 async function start(){
   $('#msg').hidden=true;
   let r;try{r=await load()}catch(e){return msg(e.message)}
-  const [formTpl,listCfg]=await Promise.all([getJSON('templates/wedding-form.json'),getJSON('templates/music-lists.json')]);
+  const te=await typeEntry(r.event&&r.event.type);
+  const [formTpl,listCfg]=await Promise.all([getJSON(`templates/${te.form}-form.json`).then(x=>x||getJSON('templates/wedding-form.json')),getJSON('templates/music-lists.json')]);
+  {const M=(r.event&&r.event.sections&&r.event.sections.music&&r.event.sections.music.data&&r.event.sections.music.data.lists)||{};if(te.music&&listCfg)listCfg.lists=listCfg.lists.filter(L=>te.music.includes(L.id)||(M[L.id]||[]).length)}
   render(r.event,formTpl,listCfg,{demo:r.demo,limited:r.limited});
 }
 $('#reload').onclick=start;

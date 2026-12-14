@@ -60,6 +60,25 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
 .lock{background:#3a2a00;border:1px solid var(--a3);color:var(--a3);border-radius:12px;padding:10px 12px;margin-top:14px}
 .err{background:#3a0014;border:1px solid var(--a1);border-radius:12px;padding:12px;margin-top:14px}
 .hide{display:none!important}
+.thread{list-style:none;padding:0;margin:8px 0 0;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.thread li{max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.thread li.me{align-self:flex-end;background:var(--a2);color:#000;border-bottom-right-radius:4px}
+.thread li.dj{align-self:flex-start;background:var(--line);border-bottom-left-radius:4px}
+.thread li small{display:block;opacity:.7;font-size:12px;margin-top:2px}
+.files{list-style:none;padding:0;margin:8px 0 0}
+.files li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.files li button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scrollbar-width:thin}
+.chips button{flex:0 0 auto;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:600 13px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:#000}
+.chips.sub button[aria-pressed=true]{background:var(--a3);border-color:var(--a3)}
+.pick{max-height:420px;overflow-y:auto}
+.pick li{grid-template-columns:1fr auto}
+.pick .btns{display:flex;gap:4px;align-items:center}
+.pick .btns button{width:auto;padding:0 8px;font-size:13px}
+.pick .btns button[aria-pressed=true]{background:var(--a4);border-color:var(--a4);color:#000}
+.pick .btns button.never[aria-pressed=true]{background:#ff5a5a;border-color:#ff5a5a}
+.pick .btns a{color:var(--mute);text-decoration:none;font-size:13px;padding:0 4px}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
 .foot a{color:var(--a2)}
 @media (max-width:520px){.row,.add{grid-template-columns:1fr}}
@@ -82,6 +101,13 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
   <section id="p-home" class="pane hide">
     <div class="card" style="text-align:center"><div class="count" id="days">–</div><div class="mute" id="daysLbl">days to go</div></div>
     <div class="card"><h2>Your to-do list</h2><p class="mute small" id="dueLine"></p><div class="bar"><i id="bar"></i></div><ul class="todo" id="todo"></ul></div>
+    <div class="card" id="msgCard"><h2>Message us</h2><p class="mute small" style="margin:0">Questions, ideas or changes? Send them here and we'll reply right in your planner.</p>
+      <ul class="thread" id="thread" aria-live="polite"></ul>
+      <textarea id="msgText" rows="3" maxlength="2000" placeholder="Type your message" aria-label="Your message" style="margin-top:8px"></textarea>
+      <div class="actions"><button class="btn sm" id="msgSend" type="button">Send</button><span class="status" id="msgStatus"></span></div></div>
+    <div class="card" id="fileCard"><h2>Shared files</h2><p class="mute small" style="margin:0">Send us anything that helps: a seating chart, a song edit, photos for a slideshow, your venue's rules. Files we share with you show up here too. Up to 10 MB each.</p>
+      <ul class="files" id="files"></ul>
+      <div class="actions"><label class="btn sm" for="fileIn" style="cursor:pointer">Add a file</label><input type="file" id="fileIn" class="hide" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.txt,.csv,.mp3,.m4a,.wav,.aac,.doc,.docx,.xls,.xlsx,.pptx"><span class="status" id="fileStatus"></span></div></div>
     <div class="card hide" id="guestCard"><h2>Guest song requests</h2><p class="mute small">Share this link with your guests (or put the QR code on the tables) so they can request songs for the night. Anything on your Do Not Play list is off limits.</p><a class="btn" id="guestLink" target="_blank" rel="noopener">Open the guest request page</a></div>
     <div class="card hide" id="contactCard"><h2>Questions?</h2><div id="contacts" class="small"></div></div>
   </section>
@@ -100,18 +126,25 @@ input:disabled,select:disabled,textarea:disabled{opacity:.7}
   <section id="p-music" class="pane hide"><div class="card">
     <h2>Your music</h2><p class="mute small">Search our song list or type any song. Add a note to any song (for example "for Grandma" or "radio edit please").</p>
     <datalist id="songList"></datalist>
+    <div id="finder" class="hide"><h3>Need ideas?</h3><p class="mute small" style="margin:0">Pick a list, then tap Must, Maybe or Never on any song. Tap again to take it off.</p>
+      <div class="chips" id="fChips" role="group" aria-label="Song ideas"></div><div class="chips sub hide" id="fSub" role="group" aria-label="Narrow the set list"></div>
+      <input id="fSearch" placeholder="Filter these songs" aria-label="Filter song ideas" style="margin-top:8px">
+      <ul class="songs pick" id="fList"></ul></div>
     <div id="lists"></div>
     <h3>Spotify or Apple Music playlist</h3><input id="playlist" type="url" placeholder="Paste a playlist link (optional)">
     <div class="actions"><button class="btn done" data-complete="music">Mark music lists complete</button><span class="status" data-status="music"></span></div></div></section>
 
   <p class="foot">Powered by Encore</p>
 </div>
+<script src="plan/config.js"></script>
+<script src="encore-config.js"></script>
+<script src="plan/cloud.js"></script>
 <script src="plan/form.js"></script>
 <script src="plan/timeline.js"></script>
 <script>
 {
-/* Set this to the Encore Plan web app /exec URL after deploying plan/apps-script/Code.gs. Empty = demo mode. */
-const API='';
+/* Back end: plan/config.js API ('cloud' = encoremix.com via plan/cloud.js, an Apps Script /exec URL, or empty = demo mode). */
+const API=(window.ENCORE_PLAN_CONFIG||{}).API||'';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const P=new URLSearchParams(location.search);
 const KEY=(P.get('k')||'').replace(/[^A-Za-z0-9_-]/g,'');
@@ -122,12 +155,19 @@ const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[
 let EV=null,LOCKED=false;const STATE={form:{},timeline:null,music:null},DONE={form:false,timeline:false,music:false},STARTED={};
 
 /* ---------- back end (real or demo) ---------- */
-const DKEY='encore-plan-demo';
+const DKEY='encore-plan-demo'+(P.get('type')?'-'+P.get('type').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40):'');
 function demoDB(){try{return JSON.parse(localStorage.getItem(DKEY))||null}catch(e){return null}}
-function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:'Wedding',band:'booyah',guestLink:'',lockout:new Date(d.getTime()-14*864e5).toISOString().slice(0,10),locked:false,sections:{}}}
+function demoEvent(){const d=new Date();d.setDate(d.getDate()+120);return{couple:P.get('type')?'Sample event (demo)':'Alex & Jordan (demo)',date:d.toISOString().slice(0,10),venue:'The Barn at Oak Hill',start:'17:00',end:'23:00',type:(P.get('type')||'Wedding').slice(0,60),band:'booyah',guestLink:'',lockout:d.toISOString().slice(0,10),locked:false,sections:{}}}
 async function api(body){
   if(DEMO){let db=demoDB()||demoEvent();
     if(body.a==='event')return{ok:true,event:db};
+    if(body.a==='message'){const t=String(body.text||'').trim();if(!t)return{ok:false,error:'empty message'};db.messages=db.messages||[];db.messages.push({at:new Date().toISOString(),from:'client',text:t});
+      if(db.messages.length===1)db.messages.push({at:new Date().toISOString(),from:'dj',text:'Thanks! This is a demo, so this reply is automatic. On your real planner, we answer here.'});
+      localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,messages:db.messages}}
+    if(body.a==='top')return{ok:true,songs:[]};
+    if(body.a==='file.upload'){if(String(body.data).length>700000)return{ok:false,error:'Demo mode only keeps files under 500 KB.'};db.files=db.files||[];db.fdata=db.fdata||{};const id='d'+Date.now();
+      db.files.push({id,name:body.name,size:Math.round(String(body.data).length*.75),mime:body.mime,from:'client',at:new Date().toISOString()});db.fdata[id]=body.data;localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,files:db.files}}
+    if(body.a==='file.get'){const f=(db.files||[]).find(x=>x.id===body.id);return f?{ok:true,name:f.name,mime:f.mime,data:db.fdata[f.id]}:{ok:false,error:'not found'}}
     if(body.a==='save'){db.sections[body.section]={data:body.data,complete:!!body.complete,updated:new Date().toISOString()};localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,updated:new Date().toISOString(),complete:!!body.complete}}}
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
   return r.json();
@@ -151,6 +191,34 @@ $$('[data-complete]').forEach(b=>b.onclick=()=>{const sec=b.dataset.complete;
   save(sec,!DONE[sec])});
 function drawDone(){$$('[data-complete]').forEach(b=>{const s=b.dataset.complete;const lbl={form:'planning form',timeline:'timeline',music:'music lists'}[s];b.textContent=DONE[s]?`Reopen ${lbl}`:`Mark ${lbl} complete`;b.className='btn '+(DONE[s]?'ghost':'done');b.disabled=LOCKED})}
 
+/* ---------- messages ---------- */
+function drawThread(list){const ul=$('#thread');ul.innerHTML='';(list||[]).forEach(m=>{const when=m.at?new Date(m.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    ul.append(el('li',{class:m.from==='dj'?'dj':'me'},m.text,el('small',{},(m.from==='dj'?'Us':'You')+(when?' · '+when:''))))});
+  ul.classList.toggle('hide',!(list||[]).length);ul.scrollTop=ul.scrollHeight}
+async function sendMsg(){const ta=$('#msgText'),t=ta.value.trim();if(!t)return ta.focus();const b=$('#msgSend');b.disabled=true;$('#msgStatus').textContent='Sending…';
+  try{const r=await api({a:'message',k:KEY,text:t});if(!r.ok)throw new Error(r.error||'Not sent');ta.value='';drawThread(r.messages);$('#msgStatus').textContent='Sent. We\'ll reply here.'}
+  catch(e){$('#msgStatus').textContent='Not sent: '+e.message+'. Your message is still in the box.'}finally{b.disabled=false}}
+$('#msgSend').onclick=sendMsg;
+
+/* ---------- shared files ---------- */
+const EXT_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',txt:'text/plain',csv:'text/csv',
+  mp3:'audio/mpeg',m4a:'audio/x-m4a',wav:'audio/wav',aac:'audio/aac',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const fileMime=f=>EXT_MIME[(f.name.split('.').pop()||'').toLowerCase()]||f.type||'';
+const fileSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const readB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('Could not read the file'));r.readAsDataURL(f)});
+function saveB64(name,mime,b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const a=el('a',{href:URL.createObjectURL(new Blob([u],{type:mime||'application/octet-stream'})),download:name});document.body.append(a);a.click();a.remove()}
+function drawFiles(list){const ul=$('#files');ul.innerHTML='';(list||[]).forEach(f=>{const b=el('button',{type:'button','aria-label':'Download '+f.name,onclick:async()=>{b.textContent='…';
+    try{const r=await api({a:'file.get',k:KEY,id:f.id});if(!r.ok)throw new Error(r.error);saveB64(r.name,r.mime,r.data);b.textContent='Download'}catch(e){b.textContent='Try again'}}},'Download');
+    ul.append(el('li',{},el('div',{},el('div',{style:'font-weight:600;word-break:break-word'},f.name),el('div',{class:'mute small'},(f.from==='dj'?'From us':'From you')+' · '+fileSize(f.size)+(f.at?' · '+new Date(f.at).toLocaleDateString([],{month:'short',day:'numeric'}):''))),b))});
+  ul.classList.toggle('hide',!(list||[]).length)}
+$('#fileIn').onchange=async()=>{const f=$('#fileIn').files[0];$('#fileIn').value='';if(!f)return;const st=$('#fileStatus');
+  if(f.size>10485760){st.textContent='That file is over 10 MB. Please email it instead.';return}
+  const mime=fileMime(f);if(!mime){st.textContent='That file type is not allowed.';return}
+  st.textContent='Uploading '+f.name+'…';try{const r=await api({a:'file.upload',k:KEY,name:f.name,mime,data:await readB64(f)});if(!r.ok)throw new Error(r.error);drawFiles(r.files);st.textContent='Uploaded.'}
+  catch(e){st.textContent='Not uploaded: '+e.message}};
+
 /* ---------- tabs ---------- */
 function show(t){$$('.pane').forEach(p=>p.classList.toggle('hide',p.id!=='p-'+t));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
 $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
@@ -168,7 +236,7 @@ function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.
 
 /* ---------- planning form (engine in plan/form.js) ---------- */
 let FORM=null;
-function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
+function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,songList:songListFor,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
 
 /* ---------- timeline (editor lives in plan/timeline.js) ---------- */
 let TLTPL=null,TLED=null;
@@ -182,7 +250,7 @@ async function drawTimelineShare(){
 }
 
 /* ---------- music ---------- */
-let SONGS=[];
+let SONGS=[],SUG=null,MCFG=null,TOP=[],TI={ideas:'wedding'};const REDRAW={},PICKS=['must','maybe','dnp'];
 function splitSong(v){const m=String(v).split(/\s+[—–-]\s+/);return m.length>1?{t:m[0].trim(),a:m.slice(1).join(' - ').trim()}:{t:String(v).trim(),a:''}}
 function drawMusic(cfg){
   const box=$('#lists');box.innerHTML='';const M=STATE.music;
@@ -199,14 +267,58 @@ function drawMusic(cfg){
       arr.push({t:title,a:artist,n:''});t.value='';a.value='';redraw();queueSave('music');t.focus()};
     const addRow=el('div',{class:'add'},t,a,el('button',{class:'btn sm',type:'button',onclick:add},'Add'));
     [t,a].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+    REDRAW[L.id]=redraw;
     box.append(el('div',{class:'listhead'},el('h3',{},L.name),cnt),L.id==='dnp'?el('p',{class:'mute small',style:'margin:2px 0 0'},'Guests using your guest request link can\'t request these.'):'',ul,addRow);redraw();
   });
+  MCFG=cfg;drawFinder();
   const pl=$('#playlist');pl.value=M.playlist||'';pl.disabled=LOCKED;pl.oninput=()=>{M.playlist=pl.value;queueSave('music')};
 }
 
+/* ---------- song ideas: Must / Maybe / Never ---------- */
+const same=(x,t,a)=>x.t.toLowerCase()===t.toLowerCase()&&(x.a||'').toLowerCase()===(a||'').toLowerCase();
+function whereIs(t,a){const L=(STATE.music&&STATE.music.lists)||{};return PICKS.find(id=>(L[id]||[]).some(x=>same(x,t,a)))||''}
+function capOf(id){const L=MCFG&&MCFG.lists.find(x=>x.id===id);return L?L.cap:999}
+function pickSong(id,t,a){if(LOCKED||!STATE.music)return;const L=STATE.music.lists,cur=whereIs(t,a);
+  if(cur===id){L[id]=L[id].filter(x=>!same(x,t,a))}
+  else{L[id]=L[id]||[];if(L[id].length>=capOf(id)){FMSG=`Your ${(MCFG.lists.find(x=>x.id===id)||{}).name||'list'} is full. Remove a song first.`;drawFinderList();return}
+    let note='';if(cur){const old=L[cur].find(x=>same(x,t,a));note=old&&old.n||'';L[cur]=L[cur].filter(x=>!same(x,t,a))}
+    L[id].push({t,a,n:note})}
+  FMSG='';rebindLists();[id,cur].forEach(k=>k&&REDRAW[k]&&REDRAW[k]());queueSave('music');drawFinderList()}
+/* drawMusic's redraw closures hold the old array; point them at the new ones by redrawing the whole music area */
+function rebindLists(){const y=window.scrollY;drawMusic(MCFG);window.scrollTo(0,y)}
+let FGROUP='',FSUB='',FMSG='';
+function finderGroups(){const g=[];if(TOP.length)g.push({id:'top',name:'Most requested at our shows'});if(SONGS.length)g.push({id:'set',name:'Our set list'});(SUG&&SUG.groups||[]).forEach(x=>g.push(x));return g}
+function drawFinder(){const groups=finderGroups(),box=$('#finder');if(!groups.length){box.classList.add('hide');return}box.classList.remove('hide');
+  if(!groups.some(x=>x.id===FGROUP))FGROUP=groups[0].id;
+  const ch=$('#fChips');ch.innerHTML='';groups.forEach(x=>ch.append(el('button',{type:'button','aria-pressed':String(x.id===FGROUP),onclick:()=>{FGROUP=x.id;FSUB='';drawFinder()}},x.name)));
+  const sub=$('#fSub');sub.innerHTML='';sub.classList.toggle('hide',FGROUP!=='set');
+  if(FGROUP==='set'){const dec=[...new Set(SONGS.map(r=>r[4]).filter(Boolean))].sort((a,b)=>decN(a)-decN(b)),sty=[...new Set(SONGS.flatMap(r=>String(r[3]||'').split('|')).filter(Boolean))].sort();
+    [['','All'],...sty.map(v=>['s:'+v,v]),...dec.map(v=>['d:'+v,v])].forEach(([v,lab])=>sub.append(el('button',{type:'button','aria-pressed':String(v===FSUB),onclick:()=>{FSUB=v;drawFinder()}},lab)))}
+  const q=$('#fSearch');q.oninput=drawFinderList;drawFinderList()}
+function decN(d){const n=parseInt(d,10);return isNaN(n)?9999:n<30?2000+n:n<100?1900+n:n}
+function finderSongs(){if(FGROUP==='top')return TOP.map(r=>[r[0],r[1]||'']);if(FGROUP==='set')return SONGS.filter(r=>!FSUB||(FSUB.startsWith('s:')?String(r[3]||'').split('|').includes(FSUB.slice(2)):r[4]===FSUB.slice(2))).map(r=>[r[0],r[1]||'']);
+  const g=(SUG&&SUG.groups||[]).find(x=>x.id===FGROUP);return g?g.songs:[]}
+function drawFinderList(){const ul=$('#fList');ul.innerHTML='';const q=$('#fSearch').value.trim().toLowerCase();
+  if(FMSG)ul.append(el('li',{},el('div',{class:'a'},FMSG),''));
+  const rows=finderSongs().filter(([t,a])=>!q||(t+' '+a).toLowerCase().includes(q));
+  if(!rows.length)ul.append(el('li',{},el('div',{class:'a'},'No songs match. You can still type any song in the lists below.'),''));
+  rows.slice(0,150).forEach(([t,a])=>{const cur=whereIs(t,a),b=(id,lab,cls)=>el('button',{type:'button',class:cls||'','aria-pressed':String(cur===id),disabled:LOCKED,'aria-label':`${lab}: ${t}`,onclick:()=>pickSong(id,t,a)},lab);
+    ul.append(el('li',{},el('div',{},el('div',{class:'s'},t),a?el('div',{class:'a'},a):''),
+      el('div',{class:'btns'},b('must','Must'),b('maybe','Maybe'),b('dnp','Never','never'),el('a',{href:'https://open.spotify.com/search/'+encodeURIComponent(t+' '+a),target:'_blank',rel:'noopener','aria-label':`Listen to ${t} on Spotify`,title:'Listen on Spotify'},'▶'))))});
+  if(rows.length>150)ul.append(el('li',{},el('div',{class:'a'},`Showing 150 of ${rows.length}. Type in the filter to find more.`),''))}
+function loadSuggestions(){return fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){j.groups=j.groups.filter(g=>!Array.isArray(g.for)||g.for.includes(TI.ideas)).map((g,i)=>[g,i]).sort((x,y)=>((x[0].for||[]).length||99)-((y[0].for||[]).length||99)||x[1]-y[1]).map(x=>x[0]);/* lists made for this type come first */SUG=j;fillSugLists();if(MCFG)drawFinder()}}).catch(()=>{})}
+/* Planning form song boxes: a moment with an idea list (first dance, cake…) shows those songs first, then the whole set list. */
+function sugGroupFor(fieldId){return SUG&&SUG.groups.find(g=>Array.isArray(g.fields)&&g.fields.includes(fieldId))}
+function songListFor(fieldId){const g=sugGroupFor(fieldId);return g&&SAFE(g.id.toLowerCase())?'sug-'+g.id.toLowerCase():'songList'}
+function fillSugLists(){if(!SUG)return;SUG.groups.forEach(g=>{if(!Array.isArray(g.fields)||!SAFE(g.id.toLowerCase()))return;const id='sug-'+g.id.toLowerCase();
+  let dl=document.getElementById(id);if(!dl){dl=el('datalist',{id});document.body.append(dl)}dl.innerHTML='';const seen=new Set();
+  [...g.songs.map(x=>`${x[0]} - ${x[1]||''}`),...SONGS.map(r=>`${r[0]} - ${r[1]||''}`)].forEach(v=>{if(!seen.has(v)){seen.add(v);dl.append(el('option',{value:v}))}})})}
+
 /* ---------- theme ---------- */
 function theme(band){
-  if(!band)return;fetch(`themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(t=>{if(!t)return;
+  if(!band)return;fetch(`themes/${band}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(t=>{
+    if(!t&&window.EncoreCloud){t=EncoreCloud.actTheme();if(t)EncoreCloud.songs(band).then(rows=>{if(rows.length)useSongs(rows)})}
+    if(!t)return;
     const r=document.documentElement.style,set=(k,v)=>{if(/^#[0-9a-f]{3,8}$/i.test(v||''))r.setProperty(k,v)};
     set('--bg',t.bg);set('--card',t.card);set('--ink',t.ink);set('--mute',t.mute);set('--line',t.line);set('--a1',t.accent);set('--a2',t.accent2);set('--a3',t.accent3);set('--a4',t.accent4);
     if(/^data:image\/|^https:\/\//.test(t.logo||'')){$('#logo').src=t.logo;$('#logo').style.display='block';$('#logo').alt=t.name||''}
@@ -214,8 +326,15 @@ function theme(band){
       cs.forEach(c=>{const p=el('p',{style:'margin:6px 0'},el('strong',{},c.name||''));if(c.phone)p.append(' · ',el('a',{href:'tel:'+String(c.phone).replace(/[^\d+]/g,''),style:'color:var(--ink)'},c.phone));if(c.email)p.append(' · ',el('a',{href:'mailto:'+c.email,style:'color:var(--ink)'},c.email));box.append(p)})}
     if(t.sl)loadSongs(t.sl)}).catch(()=>{});
 }
-function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
-  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})))}).catch(()=>{})}
+function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(useSongs).catch(()=>{})}
+function useSongs(rows){{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
+  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));fillSugLists();if(MCFG)drawFinder()}}
+
+/* Fill what we already know (names, venue, times) so the couple doesn't type it twice. Only on a brand new form. */
+function prefillForm(tpl){const ids=new Set((JSON.stringify(tpl).match(/"id":"[A-Za-z0-9_]+"/g)||[]).map(x=>x.slice(6,-1))),F=STATE.form,put=(k,v)=>{if(v&&ids.has(k)&&!F[k])F[k]=v};
+  const names=String(EV.couple||'').replace(/\s*\(.*?\)\s*/g,' ').split(/\s*(?:&|\+|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
+  if(names.length===2){put('couple1',names[0]);put('couple2',names[1])}
+  put('receptionVenue',EV.venue);put('venue',EV.venue);put('startTime',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('endTime',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'');put('receptionStart',/^\d\d:\d\d$/.test(EV.start||'')?EV.start:'');put('receptionEnd',/^\d\d:\d\d$/.test(EV.end||'')?EV.end:'')}
 
 /* ---------- start ---------- */
 async function start(){
@@ -231,14 +350,20 @@ async function start(){
   if(EV.lockout)$('#dueLine').textContent=LOCKED?'Planning is locked for final details.':`Please finish everything by ${fmtDate(EV.lockout)}.`;
   if(LOCKED){$('#lockNote').textContent='Your planning details are locked so we can prepare for your event. You can still look at everything. Contact us if something needs to change.';$('#lockNote').classList.remove('hide')}
   if(/^https:\/\//.test(EV.guestLink||'')){$('#guestLink').href=EV.guestLink;$('#guestCard').classList.remove('hide')}
+  drawThread(EV.messages);drawFiles(EV.files);
   const S=EV.sections||{};
   for(const s of ['form','timeline','music'])if(S[s]){DONE[s]=!!S[s].complete;STARTED[s]=true;if(S[s].updated)setStatus(s,(S[s].complete?'Complete · ':'')+'Last saved '+new Date(S[s].updated).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}
   STATE.form=(S.form&&S.form.data)||{};
-  const type=(EV.type||'wedding').toLowerCase()==='wedding'?'wedding':'wedding';
-  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
+  /* Each event type has its own form, timeline, music lists and song ideas (plan/templates/forms.json). */
+  TI=await EncoreForm.typeInfo(EV.type);
+  const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+  const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),getJ(`plan/templates/${TI.timeline}-timeline.json`).catch(()=>getJ('plan/templates/wedding-timeline.json')),getJ('plan/templates/music-lists.json')]);
+  if(TI.music){const all=mcfg.lists;mcfg.lists=TI.music.map(id=>all.find(l=>l.id===id)).filter(Boolean);if(!mcfg.lists.length)mcfg.lists=all}
   TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
-  drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
+  if(!S.form||!S.form.data)prefillForm(ftpl);await loadSuggestions();
+  drawForm(ftpl);drawTimeline();drawMusic(mcfg);
+  api({a:'top',k:KEY}).then(r=>{if(r&&r.ok&&Array.isArray(r.songs)&&r.songs.length){TOP=r.songs.filter(x=>Array.isArray(x)&&x[0]);FGROUP='top';drawFinder()}}).catch(()=>{});drawDone();drawTodo();
   $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 }
 start();

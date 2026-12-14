@@ -67,12 +67,26 @@
       });
   }
   /* Event type as typed on the admin page ("Wedding", "corporate event", ...) -> template id. */
-  function templateId(type, types) {
+  /* Blank type -> the first entry (Wedding); a type we don't know -> the private party entry. */
+  function typeEntry(type, types) {
     var t = String(type || '').trim().toLowerCase();
     var hit = types.filter(function (x) {
       return x.type.toLowerCase() === t || (x.aliases || []).some(function (a) { return a.toLowerCase() === t; });
     })[0];
-    return /^[a-z0-9-]+$/.test((hit || types[0]).form) ? (hit || types[0]).form : 'wedding';
+    if (!hit && t) hit = types.filter(function (x) { return x.form === 'party'; })[0];
+    return hit || types[0];
+  }
+  function templateId(type, types) {
+    var e = typeEntry(type, types);
+    return /^[a-z0-9-]+$/.test(e.form) ? e.form : 'wedding';
+  }
+  /* Everything a page needs for one event type: form, timeline and music list ids, and the idea-list tag. */
+  function typeInfo(type) {
+    return loadTypes().then(function (types) {
+      var e = typeEntry(type, types), ok = function (v, d) { return /^[a-z0-9-]+$/.test(v || '') ? v : d; };
+      return {type: e.type, form: ok(e.form, 'wedding'), timeline: ok(e.timeline, ok(e.form, 'wedding')),
+        music: Array.isArray(e.music) && e.music.length ? e.music : null, ideas: ok(e.ideas, ok(e.form, 'wedding'))};
+    });
   }
   function loadTemplate(type) {
     return loadTypes().then(function (types) {
@@ -169,6 +183,8 @@
   /* ---------- editing (plan.html) ---------- */
 
   var uid = 0;
+  // Which <datalist> a song box uses. render() can pass opts.songList(fieldId) to offer ideas for that moment first.
+  var listFor = function () { return 'songList'; };
   function labelFor(f, id) {
     return el('label', id ? {'for': id} : {}, f.label, f.required ? el('span', {class: 'ef-req', 'aria-hidden': 'true'}, '*') : null);
   }
@@ -181,7 +197,7 @@
       var v = val || {}, box = el('div', {class: 'moment' + (v.on ? ' on' : '')});
       var cb = el('input', {type: 'checkbox', disabled: dis}); cb.checked = !!v.on;
       var who = el('input', {placeholder: f.whoPlaceholder || 'Who is involved?', disabled: dis, value: v.who || '', 'aria-label': f.label + ': who'});
-      var song = el('input', {placeholder: 'Song and artist', list: 'songList', disabled: dis, value: v.song || '', 'aria-label': f.label + ': song'});
+      var song = el('input', {placeholder: 'Song and artist', list: listFor(f.id), disabled: dis, value: v.song || '', 'aria-label': f.label + ': song'});
       var note = el('input', {placeholder: 'Notes (optional)', disabled: dis, value: v.note || '', 'aria-label': f.label + ': notes'});
       var upd = function () { box.classList.toggle('on', cb.checked); onch({on: cb.checked, who: who.value, song: song.value, note: note.value}); };
       [who, song, note].forEach(function (i) { i.oninput = upd; }); cb.onchange = upd;
@@ -252,7 +268,7 @@
     var inp;
     if (f.type === 'textarea') inp = el('textarea', {id: id, disabled: dis, placeholder: f.placeholder || false});
     else if (f.type === 'select') inp = el('select', {id: id, disabled: dis}, el('option', {value: ''}, 'Choose…'), (f.options || []).map(function (o) { return el('option', {value: o}, o); }));
-    else inp = el('input', {id: id, type: f.type === 'song' ? 'text' : (f.type || 'text'), list: f.type === 'song' ? 'songList' : false,
+    else inp = el('input', {id: id, type: f.type === 'song' ? 'text' : (f.type || 'text'), list: f.type === 'song' ? listFor(f.id) : false,
       placeholder: f.placeholder || (f.type === 'song' ? 'Song and artist' : false), disabled: dis, min: f.min != null ? f.min : false, inputmode: f.type === 'number' ? 'numeric' : false});
     inp.value = val == null ? '' : val;
     inp.oninput = inp.onchange = function () { onch(inp.value); };
@@ -265,6 +281,7 @@
   function render(root, tpl, data, opts) {
     injectCss();
     opts = opts || {};
+    listFor = typeof opts.songList === 'function' ? function (id) { return opts.songList(id) || 'songList'; } : function () { return 'songList'; };
     data = migrate(tpl, data || {});
     var dis = !!opts.locked, cur = 0, secs = [], chips = [], fields = [];
     root.innerHTML = '';
@@ -371,7 +388,7 @@
   }
 
   global.EncoreForm = {
-    loadTypes: loadTypes, templateId: templateId, loadTemplate: loadTemplate,
+    loadTypes: loadTypes, templateId: templateId, typeInfo: typeInfo, loadTemplate: loadTemplate,
     render: render, progress: progress, visible: visible, isFilled: isFilled,
     value: value, printInto: printInto
   };

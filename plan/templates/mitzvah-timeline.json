@@ -1,0 +1,25 @@
+{
+  "id": "mitzvah",
+  "title": "Bar and bat mitzvah timeline",
+  "about": "Lengths are in minutes and are only a starting point. We adjust them with you and the venue.",
+  "items": [
+    {"name": "Cocktail hour", "dur": 60, "form": "cocktail"},
+    {"name": "Grand entrance and introductions", "dur": 10, "form": "entrance"},
+    {"name": "Hora", "dur": 15, "form": "hora"},
+    {"name": "Blessings", "dur": 5, "form": "blessings"},
+    {"name": "Dinner served", "dur": 45, "form": "dinner"},
+    {"name": "Parent speech or toast", "dur": 10, "form": "speech"},
+    {"name": "Open dancing and games", "dur": 45, "form": "games"},
+    {"name": "Candle lighting", "dur": 25, "form": "candleLighting"},
+    {"name": "Cake and singing", "dur": 10, "form": "cake"},
+    {"name": "Open dancing", "dur": 45},
+    {"name": "Last song", "dur": 5, "form": "lastSong"}
+  ],
+  "suggestions": [
+    {"name": "Video or slideshow", "dur": 10, "form": "montage"},
+    {"name": "Special dance with a parent", "dur": 5, "form": "parentDance"},
+    {"name": "Kids dinner", "dur": 30},
+    {"name": "Group photo", "dur": 10},
+    {"name": "Photo booth opens", "dur": 0}
+  ]
+}

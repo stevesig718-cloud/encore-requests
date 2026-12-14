@@ -1,0 +1,78 @@
+{
+  "id": "mitzvah",
+  "title": "Bar and bat mitzvah planning form",
+  "intro": "This tells us everything we need to run your celebration. It saves as you type, and you can come back any time. Fields with * help us most.",
+  "sections": [
+    {
+      "title": "The family",
+      "fields": [
+        {"id": "student", "label": "Bar or bat mitzvah name(s)", "type": "text", "required": true},
+        {"id": "studentSay", "label": "How do we pronounce it?", "type": "text", "placeholder": "Only if it's easy to get wrong"},
+        {"id": "hebrewName", "label": "Hebrew name (if you want it used)", "type": "text"},
+        {"id": "parents", "label": "Parents or hosts (as they should be announced)", "type": "text", "required": true},
+        {"id": "siblings", "label": "Siblings and grandparents to recognize", "type": "textarea"},
+        {"id": "host", "label": "Your name", "type": "text", "required": true},
+        {"id": "phone", "label": "Best phone number", "type": "tel", "required": true},
+        {"id": "email", "label": "Best email", "type": "email", "required": true},
+        {"id": "dayOfContact", "label": "Day-of contact name and phone (if not you)", "type": "text"}
+      ]
+    },
+    {
+      "title": "Venue and logistics",
+      "fields": [
+        {"id": "venue", "label": "Venue and address", "type": "textarea", "required": true},
+        {"id": "room", "label": "Room or area (if the venue has several)", "type": "text"},
+        {"id": "venueContact", "label": "Venue contact name and phone", "type": "text"},
+        {"id": "guests", "label": "Number of guests", "type": "number", "min": 0, "required": true},
+        {"id": "ages", "label": "Ages of the crowd", "type": "checks", "options": ["Kids", "Teens", "20s and 30s", "40s and 50s", "60+"]},
+        {"id": "startTime", "label": "Party start time", "type": "time", "required": true},
+        {"id": "endTime", "label": "Party end time", "type": "time", "required": true},
+        {"id": "setting", "label": "Indoor or outdoor", "type": "radio", "options": ["Indoor", "Outdoor", "Both"]},
+        {"id": "rainPlan", "label": "Rain plan", "type": "text", "showIf": {"field": "setting", "equals": ["Outdoor", "Both"]}},
+        {"id": "loadIn", "label": "Load-in, parking, stairs or elevator, earliest setup time", "type": "textarea"},
+        {"id": "power", "label": "Power near our setup", "type": "radio", "options": ["Outlets close by", "Long cord needed", "Not sure"]},
+        {"id": "crewMeal", "label": "Will there be a meal for our crew?", "type": "yesno"},
+        {"id": "kidsAdults", "label": "Kids and adults", "type": "text", "placeholder": "For example: 60 kids, 90 adults"},
+        {"id": "kidsRoom", "label": "Separate kids room or area?", "type": "yesno"},
+        {"id": "theme", "label": "Theme or colors", "type": "text"}
+      ]
+    },
+    {
+      "title": "Highlights",
+      "note": "Tick the moments you want, who is involved and which song to play.",
+      "fields": [
+        {"id": "cocktail", "label": "Cocktail hour", "type": "moment", "noWho": true},
+        {"id": "entrance", "label": "Grand entrance and family introductions", "type": "moment", "whoPlaceholder": "Who is introduced, in order"},
+        {"id": "hora", "label": "Hora", "type": "moment", "help": "Tell us who goes up in the chair, in order.", "whoPlaceholder": "Chair order"},
+        {"id": "blessings", "label": "Blessings (Hamotzi, Kiddush)", "type": "moment", "noSong": true, "whoPlaceholder": "Who leads each blessing"},
+        {"id": "speech", "label": "Parent speech or toast", "type": "moment", "noSong": true},
+        {"id": "montage", "label": "Video or slideshow", "type": "moment", "noWho": true},
+        {"id": "dinner", "label": "Dinner service", "type": "moment", "noWho": true},
+        {"id": "candleLighting", "label": "Candle lighting ceremony", "type": "moment", "help": "Usually 13 candles. List each candle below."},
+        {"id": "candleList", "label": "Candle lighting order: who comes up and the song for each", "type": "textarea", "showIf": {"field": "candleLighting", "on": true}, "placeholder": "1. Grandparents - Song - Artist"},
+        {"id": "parentDance", "label": "Special dance with a parent", "type": "moment"},
+        {"id": "games", "label": "Games and contests for the kids", "type": "moment"},
+        {"id": "cake", "label": "Cake and singing", "type": "moment"},
+        {"id": "lastSong", "label": "Last song", "type": "moment"},
+        {"id": "otherMoments", "label": "Other moments", "type": "textarea"}
+      ]
+    },
+    {
+      "title": "Music and other information",
+      "note": "Specific must-play and do-not-play songs go on the Music tab.",
+      "fields": [
+        {"id": "balance", "label": "Music balance", "type": "radio", "options": ["Mostly for the kids", "Half kids, half adults", "Mostly for the adults"]},
+        {"id": "dancers", "label": "Dancers or party motivators?", "type": "radio", "options": ["Yes, booked", "Interested, tell us more", "No"]},
+        {"id": "vibe", "label": "Describe the vibe you want", "type": "textarea"},
+        {"id": "genres", "label": "Genres, artists or eras your crowd loves", "type": "textarea"},
+        {"id": "explicit", "label": "Explicit lyrics", "type": "radio", "options": ["Clean versions only", "A little is fine late in the night", "Anything goes"], "required": true},
+        {"id": "groupDances", "label": "Group dances you would like", "type": "checks", "options": ["Cupid Shuffle", "Cha Cha Slide", "Wobble", "Electric Slide", "Macarena", "YMCA", "Cotton Eye Joe", "Hora", "Conga line", "Limbo", "None, please"]},
+        {"id": "guestRequests", "label": "Should we take song requests from guests?", "type": "radio", "options": ["Yes", "Only if they fit the vibe", "No"]},
+        {"id": "announcements", "label": "Announcements, shout-outs or sponsors to mention", "type": "textarea"},
+        {"id": "avoid", "label": "Anything we should avoid (songs, topics, people on the mic)?", "type": "textarea"},
+        {"id": "vendors", "label": "Other vendors", "type": "vendors", "roles": ["Event planner", "Caterer", "Photographer", "Videographer", "Photo booth"]},
+        {"id": "notes", "label": "Anything else we should know", "type": "textarea"}
+      ]
+    }
+  ]
+}
