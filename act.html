@@ -161,8 +161,23 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <input id="sFind" placeholder="Search your songs" autocomplete="off">
         <div id="sList"></div></div>
       <div class="card">
-        <h2>Add songs</h2>
-        <p class="mute">Paste one song per line as <b>Title - Artist</b>. Or copy rows from a spreadsheet with columns Title, Artist, Decade, Style.</p>
+        <h2>Add one song</h2>
+        <label for="oT">Song title</label><input id="oT" maxlength="120" placeholder="e.g. Mr. Brightside">
+        <label for="oA">Artist</label><input id="oA" maxlength="120" placeholder="e.g. The Killers">
+        <div class="row"><div><label for="oD">Decade <small>(optional)</small></label><input id="oD" maxlength="20" placeholder="2000s"></div>
+          <div><label for="oS">Genre <small>(optional)</small></label><input id="oS" maxlength="80" placeholder="Rock"></div></div>
+        <button id="oAdd">Add this song</button>
+      </div>
+      <div class="card">
+        <h2>Upload your song list</h2>
+        <p class="mute" style="margin-top:0">Best: a spreadsheet (Excel .xlsx or .csv) with columns <b>Title</b>, <b>Artist</b>, and optional <b>Decade</b> and <b>Genre</b>. From Google Sheets, use File &gt; Download &gt; .xlsx or .csv. Songs already on your list are skipped.</p>
+        <input id="sFile" type="file" accept=".xlsx,.xls,.csv,.txt,text/csv">
+        <p id="sFileMsg" class="mute" role="status"></p>
+        <button class="ghost" id="sTpl">Download a blank template (.csv)</button>
+      </div>
+      <div class="card">
+        <h2>Or paste songs</h2>
+        <p class="mute">Paste one song per line as <b>Title - Artist</b>, or copy rows straight from a spreadsheet (Title, Artist, Decade, Genre).</p>
         <textarea id="sPaste" placeholder="Mr. Brightside - The Killers&#10;Wagon Wheel - Darius Rucker"></textarea>
         <button id="sAdd">Add these songs</button>
         <button class="ghost hide" id="sImport"></button>

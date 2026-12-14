@@ -369,6 +369,33 @@ async function addSongs(list,msg){
 }
 $('#sAdd').onclick=async()=>{const l=parseSongs($('#sPaste').value);if(!l.length){toast('Paste at least one song first.',true);return}
   $('#sAdd').disabled=true;await addSongs(l);$('#sAdd').disabled=false;$('#sPaste').value=''};
+$('#oAdd').onclick=async()=>{const t=$('#oT').value.trim();if(!t){toast('Type the song title first.',true);return}
+  $('#oAdd').disabled=true;await addSongs([{title:t.slice(0,120),artist:$('#oA').value.trim().slice(0,120),decade:$('#oD').value.trim().slice(0,20),styles:$('#oS').value.split(/[|,/]/).map(x=>x.trim()).filter(Boolean).join('|').slice(0,80)}],'Song added');
+  $('#oAdd').disabled=false;['#oT','#oA','#oD','#oS'].forEach(i=>$(i).value='');$('#oT').focus()};
+$('#sTpl').onclick=()=>{const csv='Title,Artist,Decade,Genre\r\nMr. Brightside,The Killers,2000s,Rock\r\nWagon Wheel,Darius Rucker,2010s,Country\r\n';
+  const a=document.createElement('a');a.download='encore-song-list-template.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)};
+function csvRows(text){const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','||c==='\t'||c===';'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+function rowsToSongs(rows){
+  rows=rows.map(r=>r.map(x=>String(x??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return[];
+  const hd=rows[0].map(x=>x.toLowerCase());const find=re=>hd.findIndex(x=>re.test(x));
+  let ti=find(/^(title|song|song title|track|name)$/),ai=find(/^(artist|band|performer|by)$/),di=find(/^(decade|year|era)$/),si=find(/^(genre|style|styles|category)$/);
+  let body=rows;if(ti>=0)body=rows.slice(1);else{ti=0;ai=1;di=2;si=3}
+  return body.map(r=>{let d=r[di]||'';
+    if(/^\d{4}$/.test(r[di]||''))d=(+r[di]<2000?String(r[di]).slice(2,3)+'0s':String(r[di]).slice(0,3)+'0s');
+    return {title:(r[ti]||'').slice(0,120),artist:(ai>=0?r[ai]||'':'').slice(0,120),decade:(di>=0?d:'').slice(0,20),styles:(si>=0?r[si]||'':'').split(/[|,/]/).map(x=>x.trim()).filter(Boolean).join('|').slice(0,80)}}).filter(s=>s.title)}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('#sFile').onchange=async()=>{const f=$('#sFile').files[0];if(!f)return;const m=$('#sFileMsg');m.className='mute';m.textContent='Reading '+f.name+'...';
+  try{let rows;
+    if(/\.(xlsx|xls)$/i.test(f.name)){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
+    else rows=csvRows(await f.text());
+    const list=rowsToSongs(rows);if(!list.length){m.className='bad';m.textContent='No songs found. Make sure the first column is the song title.';return}
+    m.textContent=`Found ${list.length} songs. Adding...`;await addSongs(list);m.textContent=`Done: ${f.name}`;
+  }catch(e){m.className='bad';m.textContent='Could not read that file. Try saving it as .xlsx or .csv.'}
+  $('#sFile').value=''};
 $('#sClear').onclick=async()=>{
   if(!songs.length)return;
   if(!$('#sClear').dataset.armed){$('#sClear').dataset.armed='1';$('#sClear').textContent='Tap again to delete all songs';setTimeout(()=>{delete $('#sClear').dataset.armed;$('#sClear').textContent='Delete all songs'},5000);return}
