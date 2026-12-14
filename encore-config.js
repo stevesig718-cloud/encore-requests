@@ -2,8 +2,8 @@
 // security in supabase/schema.sql decides what it can read or change.
 // Steve pastes these from Supabase > Project Settings > API. Never put the service_role key here.
 window.ENCORE = {
-  supabaseUrl: '',      // e.g. https://abcdefgh.supabase.co
-  supabaseAnonKey: '',  // the "anon public" key
+  supabaseUrl: 'https://hfixcmggttghuusfhmwq.supabase.co',
+  supabaseAnonKey: 'sb_publishable_3IwNZfmxhE-rnNUecAoeAA_orHrgHQP',  // publishable key (safe in a browser)
   requestDomain: 'encorerequest.com',
   siteUrl: 'https://encoremix.com'
 };
