@@ -87,7 +87,7 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
   act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
-  if(!load.started){load.started=true;startQueue();loadSongs();offerImport()}
+  if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data)$('#adminLink').classList.remove('hide')});startQueue();loadSongs();offerImport();cardStatus('status');if(/#stripe/.test(location.hash)){$('#nav [data-go=defaults]').click();history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){$('#nav [data-go=share]').click();if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
   const opts=[...list($('#dDecades').value),...list($('#dStyles').value)],sel=$('#dOpen'),cur=sel.value||act.open_on||'';
@@ -110,6 +110,8 @@ function fill(){
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
+  drawPlan();
+  $('#tvLink').href='tv.html?a='+encodeURIComponent(a.handle);
 }
 ['#dDecades','#dStyles'].forEach(i=>$(i).addEventListener('input',setOpenOptions));
 function openTxt(){$('#openTxt').textContent=$('#isOpen').checked?'Requests are ON':'Requests are OFF'}
@@ -182,6 +184,7 @@ const confirmChange={armed:false};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+(Math.round(+n*100)/100).toFixed(+n%1?2:0);
 const PAYN={venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal',card:'Card',none:''};
+const CARDN={pending:'card not added',held:'card held',charged:'card charged',released:'hold released',failed:'card failed'};
 let reqs=[],chan=null,qTimer=null;
 async function loadQueue(){
   if(!act)return;
@@ -193,10 +196,10 @@ async function loadQueue(){
 function reqRow(r,done){
   const who=[r.guest_name,r.message].filter(Boolean).map(esc).join(' · ');
   const tip=r.tip>0?`<span class="tip">${money(r.tip)}</span>`:'';
-  const pay=r.tip>0?`<span class="pill">${PAYN[r.pay_method]||''}${r.status==='played'?(r.paid?' · paid':' · not paid yet'):''}</span>`:'';
+  const pay=r.tip>0?(r.pay_method==='card'?`<span class="pill">${CARDN[r.card_status]||'card'}</span>`:`<span class="pill">${PAYN[r.pay_method]||''}${r.status==='played'?(r.paid?' · paid':' · not paid yet'):''}</span>`):'';
   const t=new Date(r.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   const btns=done
-    ?`<div class="acts">${r.status==='played'&&r.tip>0?`<button class="ghost" data-r="${r.id}" data-paid="${r.paid?0:1}">${r.paid?'Undo paid':'Paid'}</button>`:''}<button class="ghost" data-r="${r.id}" data-st="new">Back to queue</button></div>`
+    ?r.card_status==='charged'?'':`<div class="acts">${r.status==='played'&&r.tip>0&&r.pay_method!=='card'?`<button class="ghost" data-r="${r.id}" data-paid="${r.paid?0:1}">${r.paid?'Undo paid':'Paid'}</button>`:''}<button class="ghost" data-r="${r.id}" data-st="new">Back to queue</button></div>`
     :`<div class="acts"><button data-r="${r.id}" data-st="played">Played</button><button class="ghost" data-r="${r.id}" data-st="skipped">Skip</button></div>`;
   return `<div class="req">${tip}<b>${esc(r.song)}</b>${r.artist?` <span class="mute">${esc(r.artist)}</span>`:''}${done?`<span class="pill">${r.status}</span>`:''}${pay}<div class="mute">${t}${who?' · '+who:''}</div>${btns}</div>`;
 }
@@ -218,7 +221,52 @@ document.addEventListener('click',async e=>{
   b.disabled=false;
   if(error){toast(error.message,true);return}
   reqs=reqs.map(r=>r.id===data.id?data:r);drawQueue();
+  if(data.pay_method==='card'&&data.stripe_pi&&b.dataset.st){
+    const {data:res,error:e2}=await sb.functions.invoke('card-settle',{body:{request_id:data.id}});
+    if(e2||res?.error){toast('Card: '+(res?.error||e2.message),true);return}
+    const x=reqs.find(q=>q.id===data.id);if(x){x.card_status=res.card_status;if(res.card_status==='charged')x.paid=true}drawQueue();
+    if(res.card_status==='charged')toast(`Card tip of ${money(data.tip)} charged`);
+  }
 });
+
+/* ---------- membership plan ---------- */
+const PLANS={free:{name:'Free',fee:5},pro:{name:'Pro',fee:2},premium:{name:'Premium',fee:0}};
+function drawPlan(){
+  const p=act.plan||'free',P=CFG.plans; // CFG.plans = {pro:'$15/month', premium:'$35/month'} once prices are set
+  $('#planTxt').innerHTML=`<b>${PLANS[p].name}</b>. Encore keeps ${PLANS[p].fee}% of card tips. Venmo, Cash App and PayPal tips are always 100% yours.`+(act.plan_renews_at&&p!=='free'?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'');
+  let h='';
+  if(!P)h='<p class="mute">Pro and Premium plans are coming soon.</p>';
+  else{
+    if(p!=='pro'&&P.pro&&p!=='premium')h+=`<button data-plan="pro">Go Pro: ${esc(P.pro)}, 2% card fee</button>`;
+    if(p!=='premium'&&P.premium)h+=`<button data-plan="premium" class="${p==='pro'?'':'ghost'}">Go Premium: ${esc(P.premium)}, no card fee</button>`;
+    if(p!=='free')h+='<button class="ghost" data-plan="portal">Change or cancel my plan</button>';
+  }
+  $('#planBtns').innerHTML=h;
+}
+$('#planBtns').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-plan]');if(!b)return;b.disabled=true;
+  const body=b.dataset.plan==='portal'?{action:'portal'}:{action:'checkout',plan:b.dataset.plan};
+  const {data,error}=await sb.functions.invoke('billing',{body});
+  b.disabled=false;
+  if(error||data?.error||!data?.url){toast(data?.error||'Plans are not available yet.',true);return}
+  location.href=data.url;
+});
+
+/* ---------- card payments (Stripe Connect) ---------- */
+async function cardStatus(action){
+  $('#cardGo').classList.add('hide');
+  if(!CFG.stripePublishableKey){$('#cardTxt').textContent='Card payments are coming soon.';return}
+  if(action==='start'||!act.card_ready)$('#cardTxt').textContent=action==='start'?'Opening Stripe...':'Checking...';
+  const {data,error}=await sb.functions.invoke('stripe-connect',{body:{action}});
+  if(error||data?.error){$('#cardTxt').textContent='Card setup is not available yet. '+(data?.error||'');return}
+  if(data.url){location.href=data.url;return}
+  act.card_ready=data.ready;
+  $('#cardTxt').innerHTML=data.ready?'<span class="ok">Cards are ON.</span> Guests can tip with a card or Apple Pay / Google Pay.':data.started?'Stripe still needs a few details from you.':'Take card tips, Apple Pay and Google Pay. Payouts go to your bank through Stripe.';
+  $('#cardGo').textContent=data.ready?'Open my Stripe payouts':data.started?'Finish Stripe setup':'Set up card payments';
+  $('#cardGo').dataset.act=data.ready?'dashboard':'start';
+  $('#cardGo').classList.remove('hide');
+}
+$('#cardGo').onclick=()=>cardStatus($('#cardGo').dataset.act||'start');
 function startQueue(){
   loadQueue();
   if(chan)sb.removeChannel(chan);

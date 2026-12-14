@@ -31,3 +31,32 @@ Run `supabase/phase2.sql` in the SQL editor once (safe to run again). It adds:
 - `requests`: guest requests. Guests can only add through `submit_request(...)`, which checks the act is open, the tip is $0 or $1 to $500 and meets the act's minimum, and limits 15 requests per phone per hour.
 - `my_requests(token)`: a guest's own requests from the last 12 hours. The guest page checks it every 20 seconds and shows a Pay button only after the act taps Played. Skipped songs are never charged.
 - Realtime on `requests`, so the act's Queue tab updates live.
+
+## Phase 3: card tips with Stripe Connect
+
+How it works (Steve's rule: charge only when played):
+1. A guest picks **Card** and sends a request. `card-hold` creates a PaymentIntent with `capture_method=manual` **on the act's own Stripe account** (direct charge). The card is only *held*.
+2. The act taps **Played**: `card-settle` captures the hold, so the guest is charged. Encore keeps `acts.fee_percent` (default 5%) as an application fee. The act pays Stripe's card fee.
+3. The act taps **Skip**: `card-settle` cancels the hold. The guest pays nothing.
+4. Card tips start at $3 (smaller tips mostly go to card fees). Holds last up to 7 days, which is plenty for one night.
+
+Setup (once):
+1. Steve: create or sign in to Stripe for Our Local LLC, open **Connect**, choose **Platform**, stay in **test mode**.
+2. Run `supabase/phase3.sql` in the SQL editor.
+3. Supabase > Edge Functions > Secrets: add `STRIPE_SECRET_KEY` (Steve pastes `sk_test_...`; Claude never handles it). Optional `SITE_URL` (default https://encoremix.com).
+4. Deploy the functions in `supabase/functions/` (`stripe-connect`, `card-hold`, `card-settle`; each imports `_shared/util.ts`). Turn **off** "Verify JWT" for `card-hold` only (guests aren't signed in; it checks the guest's token instead).
+   With the CLI: `supabase functions deploy stripe-connect card-settle` and `supabase functions deploy card-hold --no-verify-jwt`.
+5. Put the Stripe **publishable** key (`pk_test_...`) in `encore-config.js` as `stripePublishableKey`.
+6. Each act: Dashboard > Defaults > **Set up card payments** (Stripe Express onboarding). When Stripe says charges are enabled, the guest page offers Card.
+## Phase 4: home page invite requests + admin screen
+
+Run `supabase/phase4.sql`. It adds `invite_requests` (the home page form, through `request_invite`) and `admin_acts()` (the admin screen's list). Then make Steve an admin with the commented line at the end of the file. The admin screen is at `/admin.html`, and admins also see an "Encore admin" button on the dashboard's QR tab.
+
+## Phase 5: membership levels (Stripe subscriptions)
+
+Proposed levels: Free (5% of card tips), Pro (2%), Premium (0%). Steve sets the prices.
+1. Run `supabase/phase5.sql`.
+2. In Stripe (test mode): Products > add "Encore Pro" and "Encore Premium", each with a monthly price. Turn on the customer portal (Settings > Billing > Customer portal).
+3. Supabase Edge Function secrets: `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` (price ids), `STRIPE_WEBHOOK_SECRET`.
+4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`, plus a Connect endpoint for `account.updated`.
+5. In `encore-config.js` set `plans: { pro: '$15/month', premium: '$35/month' }` (the text shown on the buttons). Until then the dashboard says "coming soon".

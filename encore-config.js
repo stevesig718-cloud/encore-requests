@@ -7,4 +7,5 @@ window.ENCORE = {
   requestDomain: 'encorerequest.com',
   siteUrl: 'https://encoremix.com',
   googleSignIn: true
+  ,stripePublishableKey: ''   // pk_test_... or pk_live_... from Stripe (safe in a browser). Empty = card tips hidden.
 };
