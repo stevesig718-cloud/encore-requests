@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encore · Request a song</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#07070b;--ink:#fff;--mute:#a9a9bb;--accent:#ff2fb3}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+.wrap{display:grid;grid-template-columns:1fr 1fr;gap:4vw;height:100%;padding:5vh 5vw;align-items:center}
+.left{text-align:center}.logo{max-width:22vh;max-height:22vh;border-radius:2vh;margin-bottom:2vh}
+h1{font-size:6vh;margin:0 0 1vh}.big{font-size:4.2vh;font-weight:800;margin:0}.big span{color:var(--accent)}
+#qr svg{width:min(42vh,38vw);height:auto;background:#fff;border-radius:2vh;padding:1.5vh;margin:3vh auto 2vh;display:block}
+.link{font-size:3.6vh;font-weight:800;letter-spacing:.02em}
+h2{font-size:3vh;color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin:0 0 2vh}
+.now{font-size:6vh;font-weight:900;line-height:1.1}.now small{display:block;font-size:3.4vh;color:var(--mute);font-weight:600;margin-top:1vh}
+ul{list-style:none;padding:0;margin:5vh 0 0}li{font-size:3vh;padding:1.2vh 0;border-top:1px solid #22222e}li span{color:var(--mute)}
+.wait{margin-top:4vh;font-size:3vh;color:var(--mute)}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:4vh;color:var(--mute)}
+.hide{display:none!important}
+@media(orientation:portrait){.wrap{grid-template-columns:1fr;align-content:center}}
+</style>
+</head>
+<body>
+<div id="msg">Loading...</div>
+<div class="wrap hide" id="app">
+  <div class="left">
+    <img id="logo" class="logo hide" alt="">
+    <h1 id="name"></h1>
+    <p class="big">Scan to <span>request a song</span></p>
+    <div id="qr"></div>
+    <div class="link" id="link"></div>
+  </div>
+  <div>
+    <h2>Now playing</h2>
+    <div class="now" id="now">Your song could be next!</div>
+    <ul id="past"></ul>
+    <div class="wait" id="wait"></div>
+  </div>
+</div>
+<script src="encore-config.js"></script>
+<script src="plan/vendor/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+const $=s=>document.querySelector(s),CFG=window.ENCORE||{};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const h=(new URLSearchParams(location.search).get('a')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
+if(!h){$('#msg').textContent='Add ?a=yourlink to this page address.';return}
+const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+const {data:a}=await sb.from('acts_public').select('name,logo_url,is_open').eq('handle',h).maybeSingle();
+if(!a){$('#msg').textContent='Not found.';return}
+const link=`https://${CFG.requestDomain}/${h}`;
+$('#name').textContent=a.name;$('#link').textContent=link.replace('https://','');
+if(/^https:\/\//.test(a.logo_url||'')){$('#logo').src=a.logo_url;$('#logo').classList.remove('hide')}
+const q=qrcode(0,'M');q.addData(link);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+$('#msg').classList.add('hide');$('#app').classList.remove('hide');
+async function tick(){
+  const {data}=await sb.rpc('act_board',{act_handle:h});const rows=data||[];
+  const cur=rows[0]&&(Date.now()-new Date(rows[0].played_at))<15*60e3?rows[0]:null;
+  $('#now').innerHTML=cur?`${esc(cur.song)}${cur.artist?`<small>${esc(cur.artist)}</small>`:''}`:'Your song could be next!';
+  $('#past').innerHTML=rows.slice(cur?1:0,6).map(r=>`<li>${esc(r.song)} <span>${esc(r.artist)}</span></li>`).join('');
+  const w=rows[0]?+rows[0].waiting:0;$('#wait').textContent=w?`${w} request${w>1?'s':''} in the queue`:'';
+}
+tick();setInterval(tick,15000);
+})();
+</script>
+</body>
+</html>

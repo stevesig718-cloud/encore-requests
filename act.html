@@ -179,7 +179,13 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <label for="dOpen">Request page opens on</label><select id="dOpen"></select>
       </div>
       <div class="card">
-        <h2>Payment handles <small class="mute">(until card payments are on)</small></h2>
+        <h2>Card payments</h2>
+        <p id="cardTxt" class="mute">Checking...</p>
+        <button id="cardGo" class="ghost hide">Set up card payments</button>
+        <p class="mute">Guests' cards are only held when they send a request. They're charged when you tap Played, and the hold is released when you tap Skip. Stripe's card fee and Encore's 5% come out of card tips.</p>
+      </div>
+      <div class="card">
+        <h2>Venmo, Cash App and PayPal</h2>
         <label for="pV">Venmo username</label><input id="pV" autocapitalize="none" maxlength="40">
         <label for="pCa">Cash App $cashtag</label><input id="pCa" autocapitalize="none" maxlength="40">
         <label for="pPp">PayPal email or username</label><input id="pPp" autocapitalize="none" maxlength="60">
@@ -194,6 +200,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <div id="qr" aria-label="QR code for your request link"></div>
         <button id="dlQr">Download QR code</button>
         <button class="ghost" id="copyLink2">Copy link</button>
+        <a class="btn ghost" id="tvLink" target="_blank" rel="noopener">Open the venue TV screen</a>
       </div>
       <div class="card">
         <h2>Change your link name</h2>
@@ -202,9 +209,16 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <p class="mute">Printed QR codes with your old link will stop working if you change it.</p>
         <button id="hSave" class="ghost">Change link</button>
       </div>
+      <a class="btn ghost hide" id="adminLink" href="admin.html">Encore admin</a>
+      <div class="card" id="planCard">
+        <h2>Your plan</h2>
+        <p id="planTxt"></p>
+        <div id="planBtns"></div>
+      </div>
       <button class="ghost" id="signOut">Sign out</button>
     </div>
   </section>
+  <p class="mute" style="text-align:center;font-size:.85rem;margin:24px 0 0"><a href="/privacy.html" style="color:inherit">Privacy</a> · <a href="/terms.html" style="color:inherit">Terms</a></p>
 </main>
 
 <nav id="nav" class="hide">
