@@ -169,6 +169,8 @@
   /* ---------- editing (plan.html) ---------- */
 
   var uid = 0;
+  // Which <datalist> a song box uses. render() can pass opts.songList(fieldId) to offer ideas for that moment first.
+  var listFor = function () { return 'songList'; };
   function labelFor(f, id) {
     return el('label', id ? {'for': id} : {}, f.label, f.required ? el('span', {class: 'ef-req', 'aria-hidden': 'true'}, '*') : null);
   }
@@ -181,7 +183,7 @@
       var v = val || {}, box = el('div', {class: 'moment' + (v.on ? ' on' : '')});
       var cb = el('input', {type: 'checkbox', disabled: dis}); cb.checked = !!v.on;
       var who = el('input', {placeholder: f.whoPlaceholder || 'Who is involved?', disabled: dis, value: v.who || '', 'aria-label': f.label + ': who'});
-      var song = el('input', {placeholder: 'Song and artist', list: 'songList', disabled: dis, value: v.song || '', 'aria-label': f.label + ': song'});
+      var song = el('input', {placeholder: 'Song and artist', list: listFor(f.id), disabled: dis, value: v.song || '', 'aria-label': f.label + ': song'});
       var note = el('input', {placeholder: 'Notes (optional)', disabled: dis, value: v.note || '', 'aria-label': f.label + ': notes'});
       var upd = function () { box.classList.toggle('on', cb.checked); onch({on: cb.checked, who: who.value, song: song.value, note: note.value}); };
       [who, song, note].forEach(function (i) { i.oninput = upd; }); cb.onchange = upd;
@@ -252,7 +254,7 @@
     var inp;
     if (f.type === 'textarea') inp = el('textarea', {id: id, disabled: dis, placeholder: f.placeholder || false});
     else if (f.type === 'select') inp = el('select', {id: id, disabled: dis}, el('option', {value: ''}, 'Choose…'), (f.options || []).map(function (o) { return el('option', {value: o}, o); }));
-    else inp = el('input', {id: id, type: f.type === 'song' ? 'text' : (f.type || 'text'), list: f.type === 'song' ? 'songList' : false,
+    else inp = el('input', {id: id, type: f.type === 'song' ? 'text' : (f.type || 'text'), list: f.type === 'song' ? listFor(f.id) : false,
       placeholder: f.placeholder || (f.type === 'song' ? 'Song and artist' : false), disabled: dis, min: f.min != null ? f.min : false, inputmode: f.type === 'number' ? 'numeric' : false});
     inp.value = val == null ? '' : val;
     inp.oninput = inp.onchange = function () { onch(inp.value); };
@@ -265,6 +267,7 @@
   function render(root, tpl, data, opts) {
     injectCss();
     opts = opts || {};
+    listFor = typeof opts.songList === 'function' ? function (id) { return opts.songList(id) || 'songList'; } : function () { return 'songList'; };
     data = migrate(tpl, data || {});
     var dis = !!opts.locked, cur = 0, secs = [], chips = [], fields = [];
     root.innerHTML = '';

@@ -1,56 +1,56 @@
 {
-  "note": "Encore's own wedding suggestion lists. Edit freely: each song is [title, artist]. Steve can reorder, add or remove songs; the planner shows them in this order.",
+  "note": "Encore's own wedding suggestion lists. Edit freely: each song is [title, artist]. Steve can reorder, add or remove songs; the planner shows them in this order. \"fields\" lists the planning form song boxes that offer these songs first.",
   "groups": [
-    {"id": "firstDance", "name": "First dance", "songs": [
+    {"id": "firstDance", "name": "First dance", "fields": ["firstDance"], "songs": [
       ["Can't Help Falling in Love", "Elvis Presley"], ["Perfect", "Ed Sheeran"], ["At Last", "Etta James"], ["All of Me", "John Legend"],
       ["Thinking Out Loud", "Ed Sheeran"], ["A Thousand Years", "Christina Perri"], ["Make You Feel My Love", "Adele"], ["Die With A Smile", "Lady Gaga & Bruno Mars"],
       ["Tennessee Whiskey", "Chris Stapleton"], ["Lover", "Taylor Swift"], ["I Get to Love You", "Ruelle"], ["Unchained Melody", "The Righteous Brothers"],
       ["Speechless", "Dan + Shay"], ["The Way You Look Tonight", "Frank Sinatra"], ["Bless the Broken Road", "Rascal Flatts"]]},
-    {"id": "fatherDaughter", "name": "Father / daughter", "songs": [
+    {"id": "fatherDaughter", "name": "Father / daughter", "fields": ["parentDance1"], "songs": [
       ["My Little Girl", "Tim McGraw"], ["Butterfly Kisses", "Bob Carlisle"], ["My Girl", "The Temptations"], ["I Loved Her First", "Heartland"],
       ["Isn't She Lovely", "Stevie Wonder"], ["The Way You Look Tonight", "Frank Sinatra"], ["Daddy's Angel", "T. Carter Music"], ["What a Wonderful World", "Louis Armstrong"],
       ["Landslide", "Fleetwood Mac"], ["Father and Daughter", "Paul Simon"]]},
-    {"id": "motherSon", "name": "Mother / son", "songs": [
+    {"id": "motherSon", "name": "Mother / son", "fields": ["parentDance2"], "songs": [
       ["A Song for Mama", "Boyz II Men"], ["Simple Man", "Lynyrd Skynyrd"], ["You Raise Me Up", "Josh Groban"], ["Wonderful World", "Sam Cooke"],
       ["The Mother", "Brandi Carlile"], ["Mama Liked the Roses", "Elvis Presley"], ["Forever Young", "Rod Stewart"], ["Because You Loved Me", "Celine Dion"],
       ["I Hope You Dance", "Lee Ann Womack"], ["Stand by Me", "Ben E. King"]]},
-    {"id": "partyEntrance", "name": "Wedding party entrance", "songs": [
+    {"id": "partyEntrance", "name": "Wedding party entrance", "fields": ["introSong", "introductions", "entrance"], "songs": [
       ["Crazy in Love", "Beyoncé"], ["Uptown Funk", "Mark Ronson ft. Bruno Mars"], ["Shut Up and Dance", "Walk the Moon"], ["Can't Stop the Feeling!", "Justin Timberlake"],
       ["Party Rock Anthem", "LMFAO"], ["Turn Down for What", "DJ Snake & Lil Jon"], ["Let's Get It Started", "Black Eyed Peas"], ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"],
       ["Celebration", "Kool & The Gang"], ["Happy", "Pharrell Williams"]]},
-    {"id": "coupleEntrance", "name": "Couple's entrance", "songs": [
+    {"id": "coupleEntrance", "name": "Couple's entrance", "fields": ["coupleIntroSong"], "songs": [
       ["Marry You", "Bruno Mars"], ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"], ["Best Day of My Life", "American Authors"], ["Love on Top", "Beyoncé"],
       ["You Make My Dreams", "Daryl Hall & John Oates"], ["September", "Earth, Wind & Fire"], ["Mr. Brightside", "The Killers"], ["I Gotta Feeling", "Black Eyed Peas"]]},
-    {"id": "cake", "name": "Cake cutting", "songs": [
+    {"id": "cake", "name": "Cake cutting", "fields": ["cakeCutting", "cake"], "songs": [
       ["Sugar, Sugar", "The Archies"], ["Cake by the Ocean", "DNCE"], ["How Sweet It Is (To Be Loved by You)", "James Taylor"], ["Sugar", "Maroon 5"],
       ["I Got You Babe", "Sonny & Cher"], ["Pour Some Sugar on Me", "Def Leppard"], ["Happy Together", "The Turtles"], ["Ain't Too Proud to Beg", "The Temptations"]]},
-    {"id": "bouquet", "name": "Bouquet toss", "songs": [
+    {"id": "bouquet", "name": "Bouquet toss", "fields": ["bouquetToss"], "songs": [
       ["Single Ladies (Put a Ring on It)", "Beyoncé"], ["Girls Just Want to Have Fun", "Cyndi Lauper"], ["Man! I Feel Like a Woman!", "Shania Twain"], ["Wannabe", "Spice Girls"],
       ["Respect", "Aretha Franklin"], ["Dancing Queen", "ABBA"]]},
-    {"id": "garter", "name": "Garter toss", "songs": [
+    {"id": "garter", "name": "Garter toss", "fields": ["garterToss"], "songs": [
       ["Another One Bites the Dust", "Queen"], ["Legs", "ZZ Top"], ["Pour Some Sugar on Me", "Def Leppard"], ["Bad to the Bone", "George Thorogood"],
       ["You Shook Me All Night Long", "AC/DC"], ["Mission: Impossible Theme", "Lalo Schifrin"]]},
-    {"id": "moneyDance", "name": "Money / dollar dance", "songs": [
+    {"id": "moneyDance", "name": "Money / dollar dance", "fields": ["moneyDance"], "songs": [
       ["Money (That's What I Want)", "Barrett Strong"], ["Bills, Bills, Bills", "Destiny's Child"], ["Rich Girl", "Daryl Hall & John Oates"], ["Billionaire", "Travie McCoy ft. Bruno Mars"]]},
-    {"id": "anniversary", "name": "Anniversary dance", "songs": [
+    {"id": "anniversary", "name": "Anniversary dance", "fields": ["anniversaryDance"], "songs": [
       ["Unchained Melody", "The Righteous Brothers"], ["Wonderful Tonight", "Eric Clapton"], ["The Way You Look Tonight", "Frank Sinatra"], ["Can't Help Falling in Love", "Elvis Presley"],
       ["Forever and Ever, Amen", "Randy Travis"], ["Stand by Me", "Ben E. King"]]},
-    {"id": "lastDance", "name": "Last dance", "songs": [
+    {"id": "lastDance", "name": "Last dance", "fields": ["lastDance", "sendOff", "lastSong"], "songs": [
       ["Don't Stop Believin'", "Journey"], ["Sweet Caroline", "Neil Diamond"], ["Closing Time", "Semisonic"], ["Shout", "The Isley Brothers"],
       ["Mr. Brightside", "The Killers"], ["Livin' on a Prayer", "Bon Jovi"], ["I Wanna Dance with Somebody", "Whitney Houston"], ["Time of My Life", "Bill Medley & Jennifer Warnes"]]},
-    {"id": "processional", "name": "Ceremony processional", "songs": [
+    {"id": "processional", "name": "Ceremony processional", "fields": ["processional", "familySeating", "flowerRingWalk", "brideEntrance"], "songs": [
       ["Canon in D", "Johann Pachelbel"], ["A Thousand Years", "Christina Perri"], ["Can't Help Falling in Love", "Elvis Presley"], ["Bridal Chorus (Here Comes the Bride)", "Richard Wagner"],
       ["Marry Me", "Train"], ["Somewhere Over the Rainbow", "Israel Kamakawiwo'ole"], ["Air on the G String", "J.S. Bach"]]},
-    {"id": "recessional", "name": "Ceremony recessional", "songs": [
+    {"id": "recessional", "name": "Ceremony recessional", "fields": ["recessional"], "songs": [
       ["Signed, Sealed, Delivered I'm Yours", "Stevie Wonder"], ["Wedding March", "Felix Mendelssohn"], ["Happy Together", "The Turtles"], ["Home", "Edward Sharpe & The Magnetic Zeros"],
       ["Best Day of My Life", "American Authors"], ["You Make My Dreams", "Daryl Hall & John Oates"], ["Ode to Joy", "Ludwig van Beethoven"]]},
-    {"id": "cocktail", "name": "Cocktail hour", "songs": [
+    {"id": "cocktail", "name": "Cocktail hour", "fields": ["cocktailMusic"], "songs": [
       ["Fly Me to the Moon", "Frank Sinatra"], ["Sunday Morning", "Maroon 5"], ["Banana Pancakes", "Jack Johnson"], ["Valerie", "Amy Winehouse"],
       ["Golden Hour", "JVKE"], ["Put Your Records On", "Corinne Bailey Rae"], ["Riptide", "Vance Joy"], ["L-O-V-E", "Nat King Cole"]]},
-    {"id": "dinner", "name": "Dinner", "songs": [
+    {"id": "dinner", "name": "Dinner", "fields": ["dinnerMusic", "dinner"], "songs": [
       ["Sea of Love", "Cat Power"], ["La Vie en Rose", "Louis Armstrong"], ["Lovely Day", "Bill Withers"], ["Better Together", "Jack Johnson"],
       ["Come Away with Me", "Norah Jones"], ["Everlong (Acoustic)", "Foo Fighters"], ["Moon River", "Andy Williams"], ["Ho Hey", "The Lumineers"]]},
-    {"id": "dancefloor", "name": "Dance floor favorites", "songs": [
+    {"id": "dancefloor", "name": "Dance floor favorites", "fields": ["partyDance", "dancing", "specialDance", "courtDance"], "songs": [
       ["September", "Earth, Wind & Fire"], ["Mr. Brightside", "The Killers"], ["I Wanna Dance with Somebody", "Whitney Houston"], ["Dancing Queen", "ABBA"],
       ["Uptown Funk", "Mark Ronson ft. Bruno Mars"], ["Yeah!", "Usher"], ["Shut Up and Dance", "Walk the Moon"], ["I Gotta Feeling", "Black Eyed Peas"],
       ["Don't Stop Believin'", "Journey"], ["Sweet Caroline", "Neil Diamond"], ["Cupid Shuffle", "Cupid"], ["Wagon Wheel", "Darius Rucker"]]},

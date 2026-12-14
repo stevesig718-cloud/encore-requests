@@ -183,7 +183,7 @@ function fmtTime(t){if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';const[h,m]=t.
 
 /* ---------- planning form (engine in plan/form.js) ---------- */
 let FORM=null;
-function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
+function drawForm(tpl){FORM=EncoreForm.render($('#formBody'),tpl,STATE.form,{locked:LOCKED,songList:songListFor,onChange:d=>{STATE.form=d;queueSave('form')}});STATE.form=FORM.data}
 
 /* ---------- timeline (editor lives in plan/timeline.js) ---------- */
 let TLTPL=null,TLED=null;
@@ -253,7 +253,13 @@ function drawFinderList(){const ul=$('#fList');ul.innerHTML='';const q=$('#fSear
     ul.append(el('li',{},el('div',{},el('div',{class:'s'},t),a?el('div',{class:'a'},a):''),
       el('div',{class:'btns'},b('must','Must'),b('maybe','Maybe'),b('dnp','Never','never'),el('a',{href:'https://open.spotify.com/search/'+encodeURIComponent(t+' '+a),target:'_blank',rel:'noopener','aria-label':`Listen to ${t} on Spotify`,title:'Listen on Spotify'},'▶'))))});
   if(rows.length>150)ul.append(el('li',{},el('div',{class:'a'},`Showing 150 of ${rows.length}. Type in the filter to find more.`),''))}
-function loadSuggestions(){fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){SUG=j;if(MCFG)drawFinder()}}).catch(()=>{})}
+function loadSuggestions(){return fetch('plan/templates/song-suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.groups)){SUG=j;fillSugLists();if(MCFG)drawFinder()}}).catch(()=>{})}
+/* Planning form song boxes: a moment with an idea list (first dance, cake…) shows those songs first, then the whole set list. */
+function sugGroupFor(fieldId){return SUG&&SUG.groups.find(g=>Array.isArray(g.fields)&&g.fields.includes(fieldId))}
+function songListFor(fieldId){const g=sugGroupFor(fieldId);return g&&SAFE(g.id.toLowerCase())?'sug-'+g.id.toLowerCase():'songList'}
+function fillSugLists(){if(!SUG)return;SUG.groups.forEach(g=>{if(!Array.isArray(g.fields)||!SAFE(g.id.toLowerCase()))return;const id='sug-'+g.id.toLowerCase();
+  let dl=document.getElementById(id);if(!dl){dl=el('datalist',{id});document.body.append(dl)}dl.innerHTML='';const seen=new Set();
+  [...g.songs.map(x=>`${x[0]} - ${x[1]||''}`),...SONGS.map(r=>`${r[0]} - ${r[1]||''}`)].forEach(v=>{if(!seen.has(v)){seen.add(v);dl.append(el('option',{value:v}))}})})}
 
 /* ---------- theme ---------- */
 function theme(band){
@@ -266,7 +272,7 @@ function theme(band){
     if(t.sl)loadSongs(t.sl)}).catch(()=>{});
 }
 function loadSongs(sl){if(!SAFE(sl))return;fetch(`songs/${sl}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows))return;SONGS=rows.filter(r=>Array.isArray(r)&&r[0]);
-  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));if(MCFG)drawFinder()}).catch(()=>{})}
+  const dl=$('#songList');dl.innerHTML='';SONGS.forEach(r=>dl.append(el('option',{value:`${r[0]} - ${r[1]||''}`})));fillSugLists();if(MCFG)drawFinder()}).catch(()=>{})}
 
 /* Fill what we already know (names, venue, times) so the couple doesn't type it twice. Only on a brand new form. */
 function prefillForm(tpl){const ids=new Set((JSON.stringify(tpl).match(/"id":"[A-Za-z0-9_]+"/g)||[]).map(x=>x.slice(6,-1))),F=STATE.form,put=(k,v)=>{if(v&&ids.has(k)&&!F[k])F[k]=v};
@@ -295,7 +301,7 @@ async function start(){
   const [ftpl,ttpl,mcfg]=await Promise.all([EncoreForm.loadTemplate(EV.type),...[`plan/templates/${type}-timeline.json`,'plan/templates/music-lists.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))]);
   TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
-  if(!S.form||!S.form.data)prefillForm(ftpl);loadSuggestions();
+  if(!S.form||!S.form.data)prefillForm(ftpl);await loadSuggestions();
   drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
   $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 }
