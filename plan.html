@@ -161,6 +161,7 @@ async function api(body){
     if(body.a==='message'){const t=String(body.text||'').trim();if(!t)return{ok:false,error:'empty message'};db.messages=db.messages||[];db.messages.push({at:new Date().toISOString(),from:'client',text:t});
       if(db.messages.length===1)db.messages.push({at:new Date().toISOString(),from:'dj',text:'Thanks! This is a demo, so this reply is automatic. On your real planner, we answer here.'});
       localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,messages:db.messages}}
+    if(body.a==='top')return{ok:true,songs:[]};
     if(body.a==='file.upload'){if(String(body.data).length>700000)return{ok:false,error:'Demo mode only keeps files under 500 KB.'};db.files=db.files||[];db.fdata=db.fdata||{};const id='d'+Date.now();
       db.files.push({id,name:body.name,size:Math.round(String(body.data).length*.75),mime:body.mime,from:'client',at:new Date().toISOString()});db.fdata[id]=body.data;localStorage.setItem(DKEY,JSON.stringify(db));return{ok:true,files:db.files}}
     if(body.a==='file.get'){const f=(db.files||[]).find(x=>x.id===body.id);return f?{ok:true,name:f.name,mime:f.mime,data:db.fdata[f.id]}:{ok:false,error:'not found'}}
@@ -246,7 +247,7 @@ async function drawTimelineShare(){
 }
 
 /* ---------- music ---------- */
-let SONGS=[],SUG=null,MCFG=null;const REDRAW={},PICKS=['must','maybe','dnp'];
+let SONGS=[],SUG=null,MCFG=null,TOP=[];const REDRAW={},PICKS=['must','maybe','dnp'];
 function splitSong(v){const m=String(v).split(/\s+[—–-]\s+/);return m.length>1?{t:m[0].trim(),a:m.slice(1).join(' - ').trim()}:{t:String(v).trim(),a:''}}
 function drawMusic(cfg){
   const box=$('#lists');box.innerHTML='';const M=STATE.music;
@@ -283,7 +284,7 @@ function pickSong(id,t,a){if(LOCKED||!STATE.music)return;const L=STATE.music.lis
 /* drawMusic's redraw closures hold the old array; point them at the new ones by redrawing the whole music area */
 function rebindLists(){const y=window.scrollY;drawMusic(MCFG);window.scrollTo(0,y)}
 let FGROUP='',FSUB='',FMSG='';
-function finderGroups(){const g=[];if(SONGS.length)g.push({id:'set',name:'Our set list'});(SUG&&SUG.groups||[]).forEach(x=>g.push(x));return g}
+function finderGroups(){const g=[];if(TOP.length)g.push({id:'top',name:'Most requested at our shows'});if(SONGS.length)g.push({id:'set',name:'Our set list'});(SUG&&SUG.groups||[]).forEach(x=>g.push(x));return g}
 function drawFinder(){const groups=finderGroups(),box=$('#finder');if(!groups.length){box.classList.add('hide');return}box.classList.remove('hide');
   if(!groups.some(x=>x.id===FGROUP))FGROUP=groups[0].id;
   const ch=$('#fChips');ch.innerHTML='';groups.forEach(x=>ch.append(el('button',{type:'button','aria-pressed':String(x.id===FGROUP),onclick:()=>{FGROUP=x.id;FSUB='';drawFinder()}},x.name)));
@@ -292,7 +293,7 @@ function drawFinder(){const groups=finderGroups(),box=$('#finder');if(!groups.le
     [['','All'],...sty.map(v=>['s:'+v,v]),...dec.map(v=>['d:'+v,v])].forEach(([v,lab])=>sub.append(el('button',{type:'button','aria-pressed':String(v===FSUB),onclick:()=>{FSUB=v;drawFinder()}},lab)))}
   const q=$('#fSearch');q.oninput=drawFinderList;drawFinderList()}
 function decN(d){const n=parseInt(d,10);return isNaN(n)?9999:n<30?2000+n:n<100?1900+n:n}
-function finderSongs(){if(FGROUP==='set')return SONGS.filter(r=>!FSUB||(FSUB.startsWith('s:')?String(r[3]||'').split('|').includes(FSUB.slice(2)):r[4]===FSUB.slice(2))).map(r=>[r[0],r[1]||'']);
+function finderSongs(){if(FGROUP==='top')return TOP.map(r=>[r[0],r[1]||'']);if(FGROUP==='set')return SONGS.filter(r=>!FSUB||(FSUB.startsWith('s:')?String(r[3]||'').split('|').includes(FSUB.slice(2)):r[4]===FSUB.slice(2))).map(r=>[r[0],r[1]||'']);
   const g=(SUG&&SUG.groups||[]).find(x=>x.id===FGROUP);return g?g.songs:[]}
 function drawFinderList(){const ul=$('#fList');ul.innerHTML='';const q=$('#fSearch').value.trim().toLowerCase();
   if(FMSG)ul.append(el('li',{},el('div',{class:'a'},FMSG),''));
@@ -352,7 +353,8 @@ async function start(){
   TLTPL=ttpl;STATE.timeline=EncoreTimeline.normalize(S.timeline&&S.timeline.data,ttpl,EV);drawTimelineShare();
   STATE.music=(S.music&&S.music.data)||{lists:{},playlist:''};
   if(!S.form||!S.form.data)prefillForm(ftpl);await loadSuggestions();
-  drawForm(ftpl);drawTimeline();drawMusic(mcfg);drawDone();drawTodo();
+  drawForm(ftpl);drawTimeline();drawMusic(mcfg);
+  api({a:'top',k:KEY}).then(r=>{if(r&&r.ok&&Array.isArray(r.songs)&&r.songs.length){TOP=r.songs.filter(x=>Array.isArray(x)&&x[0]);FGROUP='top';drawFinder()}}).catch(()=>{});drawDone();drawTodo();
   $('#tabs').classList.remove('hide');show(['home','form','timeline','music'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 }
 start();

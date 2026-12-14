@@ -71,6 +71,7 @@ function handle_(p) {
       case 'message': return out_(postMessage_(p.k, 'client', p.text));
       case 'admin.messages': admin_(p); return out_(adminMessages_(p.k));
       case 'admin.reply': admin_(p); return out_(postMessage_(p.k, 'dj', p.text));
+      case 'top': return out_(topRequests_(p.k));
       case 'file.upload': return out_(uploadFile_(p.k, 'client', p));
       case 'file.get': return out_(getFile_(p.k, p.id));
       case 'admin.file.upload': admin_(p); return out_(uploadFile_(p.k, 'dj', p));
@@ -216,6 +217,49 @@ function notifyMessage_(ev, from, text) {
     mail_(ev.key, 'msg-out', String(ev.email), 'A reply about your event',
       ['Hi ' + ev.couple + ', you have a new message in your planner:', short, 'Read and reply here: ' + planLink_(ev)]);
   }
+}
+
+/* ---------- most requested songs at shows ---------- */
+
+// Counts song requests from the live request handler's tab in the same Sheet and
+// returns only song titles, artists and counts (never names, messages or tips).
+// The tab is found by its headers (a song or title column plus an artist column),
+// or set script property REQUESTS_TAB to its name. Cached for 6 hours.
+var TOP_MAX = 60;
+function topRequests_(key) {
+  if (!findEvent_(key)) return {ok: false, error: 'not found'};
+  var cache = CacheService.getScriptCache(), hit = cache.get('topRequests');
+  if (hit) return {ok: true, songs: JSON.parse(hit)};
+  var songs = countRequests_();
+  try { cache.put('topRequests', JSON.stringify(songs), 6 * 3600); } catch (err) {}
+  return {ok: true, songs: songs};
+}
+
+function countRequests_() {
+  var ss = sheet_(), want = PropertiesService.getScriptProperties().getProperty('REQUESTS_TAB');
+  var tabs = want ? [ss.getSheetByName(want)].filter(Boolean) : ss.getSheets().filter(function (sh) { return !/^Plan /.test(sh.getName()); });
+  for (var t = 0; t < tabs.length; t++) {
+    var lastCol = tabs[t].getLastColumn();
+    if (lastCol < 2 || tabs[t].getLastRow() < 2) continue;
+    var head = tabs[t].getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    var si = head.findIndex(function (h) { return /^(song|song title|title|track)$/.test(h); });
+    var ai = head.findIndex(function (h) { return /^(artist|song artist)$/.test(h); });
+    var ki = head.findIndex(function (h) { return /^(kind|type)$/.test(h); });
+    if (si < 0 || ai < 0) continue;
+    var counts = {}, names = {};
+    tabs[t].getDataRange().getValues().slice(1).forEach(function (r) {
+      if (ki >= 0 && r[ki] && String(r[ki]).toLowerCase() !== 'request') return;
+      var title = String(r[si] || '').trim(), artist = String(r[ai] || '').trim();
+      if (!title || title.length > 120) return;
+      var k = (title + '|' + artist).toLowerCase().replace(/[^a-z0-9|]+/g, ' ').trim();
+      counts[k] = (counts[k] || 0) + 1;
+      if (!names[k]) names[k] = [title, artist];
+    });
+    return Object.keys(counts).filter(function (k) { return counts[k] >= 2; })
+      .sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, TOP_MAX)
+      .map(function (k) { return [names[k][0], names[k][1], counts[k]]; });
+  }
+  return [];
 }
 
 /* ---------- shared files ---------- */

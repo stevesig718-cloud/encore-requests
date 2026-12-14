@@ -87,6 +87,17 @@ go through the script, which only hands out files listed for that event's privat
 key. Nothing ever deletes a file. Because this uses Drive, Google asks you to
 approve Drive access the next time you run `setup` after updating Code.gs.
 
+## Most requested at our shows
+
+The Music tab's idea box starts with **Most requested at our shows**: songs
+requested at least twice through the live guest request page, most requested
+first (top 60). The Plan script reads the live requests tab in the same Sheet
+and sends the planner only song titles, artists and counts, never guest names,
+messages or tips. It finds the tab by its headers (a Song or Title column and an
+Artist column); if it picks the wrong one, set script property `REQUESTS_TAB` to
+the tab's name. Results are cached for 6 hours. The live request handler itself
+is not touched.
+
 ## Planning forms
 
 `plan/form.js` draws the planning form from a JSON template and is shared by
