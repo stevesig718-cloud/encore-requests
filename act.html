@@ -27,10 +27,15 @@ button:disabled{opacity:.5}
 .switch input:checked{background:var(--ok)}.switch input::after{content:'';position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
 .switch input:checked::after{left:32px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101018;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{margin:0;border-radius:0;background:transparent;color:var(--mute);font-size:.85rem;padding:12px 4px;min-height:64px}
+nav button{margin:0;border-radius:0;background:transparent;color:var(--mute);font-size:.8rem;padding:12px 2px;min-height:64px}
 nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 .link{font-size:1.3rem;font-weight:800;word-break:break-all}
 #qr svg{width:100%;max-width:320px;height:auto;background:#fff;border-radius:12px;display:block;margin:12px auto}
+.req{border-top:1px solid var(--line);padding:14px 0}.req:first-child{border-top:0}
+.req b{font-size:1.1rem}.req .tip{float:right;font-weight:800;color:var(--ok);font-size:1.2rem}
+.req .acts{display:flex;gap:8px}.req .acts button{margin-top:10px;min-height:48px;padding:10px}
+.pill{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:6px;color:var(--mute)}
+.stats{display:flex;gap:10px;text-align:center}.stats div{flex:1;background:#0f0f15;border-radius:12px;padding:10px}.stats b{display:block;font-size:1.4rem}
 .toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:528px;margin:0 auto;background:#222230;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600;text-align:center;z-index:9}
 </style>
 </head>
@@ -101,6 +106,28 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
       </div>
       <div class="card"><h2>Your request link</h2><div class="link" id="myLink"></div>
         <button class="ghost" id="copyLink">Copy link</button></div>
+    </div>
+
+
+    <div data-tab="queue" class="hide">
+      <div class="card stats"><div><b id="qNew">0</b>waiting</div><div><b id="qPlayed">0</b>played</div><div><b id="qTips">$0</b>tips played</div></div>
+      <div class="card"><h2>Up next <small class="mute">(highest tip first)</small></h2><div id="qList"><p class="mute">No requests yet.</p></div></div>
+      <div class="card"><h2>Done tonight</h2><div id="qDone"><p class="mute">Nothing yet.</p></div></div>
+      <p class="mute">Guests are only asked to pay after you tap Played. Skipped songs are free. Tap Paid when a tip comes in.</p>
+    </div>
+
+    <div data-tab="songs" class="hide">
+      <div class="card"><h2>Your song list</h2><p id="sCount" class="mute">Loading...</p>
+        <input id="sFind" placeholder="Search your songs" autocomplete="off">
+        <div id="sList"></div></div>
+      <div class="card">
+        <h2>Add songs</h2>
+        <p class="mute">Paste one song per line as <b>Title - Artist</b>. Or copy rows from a spreadsheet with columns Title, Artist, Decade, Style.</p>
+        <textarea id="sPaste" placeholder="Mr. Brightside - The Killers&#10;Wagon Wheel - Darius Rucker"></textarea>
+        <button id="sAdd">Add these songs</button>
+        <button class="ghost hide" id="sImport"></button>
+        <button class="ghost" id="sClear">Delete all songs</button>
+      </div>
     </div>
 
     <div data-tab="profile" class="hide">
@@ -182,9 +209,11 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 
 <nav id="nav" class="hide">
   <button data-go="tonight" class="on">Tonight</button>
+  <button data-go="queue">Queue</button>
+  <button data-go="songs">Songs</button>
   <button data-go="profile">Profile</button>
   <button data-go="defaults">Defaults</button>
-  <button data-go="share">Link &amp; QR</button>
+  <button data-go="share">QR</button>
 </nav>
 <div id="toast" class="toast hide" role="status"></div>
 
