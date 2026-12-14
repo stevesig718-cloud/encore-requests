@@ -1,0 +1,63 @@
+{
+  "_note": "STARTING DRAFT ONLY, not legal advice. Steve should have a North Carolina attorney review this wording before sending it to clients. Tokens in {braces} are filled from the event and the terms set on the business page. A section with \"requires\" is left out when that value is empty or zero.",
+  "title": "{business} Performance Agreement",
+  "defaults": {
+    "business": "Booyah!",
+    "djName": "Steve",
+    "package": "DJ and MC services"
+  },
+  "sections": [
+    {
+      "heading": "Parties and event",
+      "body": "This agreement is between {business} (\"Performer\") and {couple} (\"Client\").\n\nEvent: {type}\nDate: {date}\nVenue: {venue}\nPerformance time: {start} to {end}"
+    },
+    {
+      "heading": "Services",
+      "body": "Performer will provide: {package}.\n\nPerformer will arrive with enough time to set up and sound check before the performance time, and will provide professional sound equipment, music and an MC for announcements as planned with Client in the online event planner."
+    },
+    {
+      "heading": "Fees and payment schedule",
+      "requires": "total",
+      "body": "The total fee is {total}.\n\nPayments may be made online through the secure payment link, or by check or cash. The fee is not final until this agreement is signed by both parties."
+    },
+    {
+      "heading": "Deposit",
+      "requires": "deposit",
+      "body": "A non-refundable deposit of {deposit} is due {depositDue} to reserve the date. The date is not held for Client until the deposit is received."
+    },
+    {
+      "heading": "Balance",
+      "requires": "total",
+      "body": "The remaining balance of {balance} is due {balanceDue}. Performer may decline to perform if the balance has not been paid by the event date."
+    },
+    {
+      "heading": "Cancellation and refunds",
+      "body": "If Client cancels, the deposit is kept by Performer. If Client cancels within 60 days of the event, the full fee is due, because Performer will likely be unable to book another event for that date. Cancellation must be in writing (email is fine).\n\nIf Performer must cancel for any reason other than those in \"Liability and events beyond our control\", Performer will refund all payments received or, with Client's approval, provide a comparable replacement performer."
+    },
+    {
+      "heading": "Venue, power, meals and load-in",
+      "body": "Client will make sure the venue allows Performer's equipment and provides: a safe, level, covered performance area; at least two standard grounded electrical outlets within 50 feet of the setup, on separate circuits where possible; and reasonable access for load-in and load-out at least 90 minutes before the performance time.\n\nFor events longer than four hours, Client will provide a meal and non-alcoholic drinks for Performer's crew at the same time guests are served. Outdoor events must have cover from sun and rain; Performer may pause or stop if weather puts people or equipment at risk."
+    },
+    {
+      "heading": "Overtime",
+      "body": "If Client asks Performer to play past the scheduled end time, and Performer is able to stay, overtime is billed in 30-minute blocks at the hourly rate on the quote, payable the night of the event or added to the final invoice."
+    },
+    {
+      "heading": "Music and conduct",
+      "body": "Performer will follow Client's must-play and do-not-play lists from the event planner as closely as possible, and will use professional judgement to keep the dance floor going. Performer may refuse any guest request that is inappropriate for the event.\n\nPerformer may stop performing if Performer's crew is threatened or harassed, or if equipment is put at risk, and the full fee remains due."
+    },
+    {
+      "heading": "Liability and events beyond our control",
+      "body": "Client is responsible for damage to Performer's equipment caused by Client or Client's guests. Performer is not responsible for injury or damage caused by guests or by the venue.\n\nNeither party is responsible for failing to perform because of events beyond their reasonable control, such as severe weather, natural disaster, government order, public health emergency, serious illness or accident. In that case, the parties will first try to move the event to a new date, and Performer will apply payments to the new date. If no new date works, Performer will refund payments made except the deposit."
+    },
+    {
+      "heading": "Additional terms",
+      "requires": "terms",
+      "body": "{terms}"
+    },
+    {
+      "heading": "Entire agreement",
+      "body": "This is the entire agreement between Client and Performer. Changes must be in writing and agreed by both parties (email is fine). This agreement is governed by the laws of the State of North Carolina. Electronic signatures on this agreement are as binding as handwritten ones."
+    }
+  ]
+}

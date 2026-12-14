@@ -1,0 +1,28 @@
+{
+  "_note": "SAMPLE PRICES ONLY. Steve: set your real prices here before linking the Instant Quote page from your website. All prices are whole US dollars. The page shows an estimate; the final price is set in each client's agreement.",
+  "currency": "usd",
+  "depositPercent": 30,
+  "types": [
+    {"id": "Wedding", "name": "Wedding", "base": 1800, "includedHours": 5, "extraHour": 250, "minHours": 3, "maxHours": 10},
+    {"id": "Corporate", "name": "Corporate event", "base": 1200, "includedHours": 4, "extraHour": 225, "minHours": 2, "maxHours": 8},
+    {"id": "Private party", "name": "Private party", "base": 900, "includedHours": 4, "extraHour": 175, "minHours": 2, "maxHours": 8},
+    {"id": "School dance", "name": "School dance", "base": 1000, "includedHours": 4, "extraHour": 200, "minHours": 2, "maxHours": 6}
+  ],
+  "addons": [
+    {"id": "ceremony", "name": "Ceremony sound", "desc": "Separate speakers and wireless mics for your ceremony, plus ceremony music.", "price": 300, "types": ["Wedding"]},
+    {"id": "uplighting", "name": "Uplighting", "desc": "Wireless LED uplights in your colors around the room.", "price": 350},
+    {"id": "sparks", "name": "Cold sparks", "desc": "Indoor-safe cold spark fountains for the first dance or grand entrance.", "price": 450},
+    {"id": "clouds", "name": "Dancing on the clouds", "desc": "Low-lying fog effect for your first dance.", "price": 350, "types": ["Wedding"]},
+    {"id": "photobooth", "name": "Photo booth", "desc": "Open-air booth with props, instant prints and an online gallery.", "price": 150, "perHour": true},
+    {"id": "musician", "name": "Live musician add-on", "desc": "Sax or percussion player live with the DJ set.", "price": 200, "perHour": true},
+    {"id": "karaoke", "name": "Karaoke", "desc": "Karaoke screen, two mics and a huge song library.", "price": 200},
+    {"id": "mc", "name": "Extra MC", "desc": "A dedicated MC so the DJ can stay on the decks all night.", "price": 300}
+  ],
+  "dateRules": {
+    "saturdayPercent": 10,
+    "peakMonths": [5, 6, 9, 10],
+    "peakPercent": 5,
+    "offPeakMonths": [1, 2],
+    "offPeakDiscountPercent": 10
+  }
+}

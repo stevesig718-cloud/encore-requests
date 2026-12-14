@@ -76,7 +76,8 @@ function handle_(p) {
       case 'file.get': return out_(getFile_(p.k, p.id));
       case 'admin.file.upload': admin_(p); return out_(uploadFile_(p.k, 'dj', p));
       case 'admin.file.get': admin_(p); return out_(getFile_(p.k, p.id));
-      default: return out_({ok: false, error: 'unknown action'});
+      // Phase 2 (contracts, payments, quotes, surveys) lives in Business.gs, if added.
+      default: return out_(typeof business_ === 'function' ? business_(p) : {ok: false, error: 'unknown action'});
     }
   } catch (err) {
     return out_({ok: false, error: String(err && err.message || err)});

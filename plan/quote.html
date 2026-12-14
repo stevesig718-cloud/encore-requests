@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<!--
+  Encore Instant Quote + availability checker.
+  Prices come from plan/templates/pricing.json (sample prices until Steve sets his own).
+
+  EMBED ON YOUR WEBSITE (paste where the quote should appear):
+
+  <iframe id="encore-quote" src="https://stevesig718-cloud.github.io/encore-requests/plan/quote.html"
+          title="Instant quote and date check" style="width:100%;border:0;min-height:900px" loading="lazy"></iframe>
+  <script>
+    window.addEventListener('message', function (e) {
+      if (e.origin !== 'https://stevesig718-cloud.github.io') return;
+      var h = e.data && e.data.encoreQuoteHeight;
+      if (typeof h === 'number' && h > 200 && h < 20000) document.getElementById('encore-quote').style.height = h + 'px';
+    });
+  </script>
+
+  Add ?band=booyah (or another act's theme name) to the src to change colours.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instant Quote: check your date and price</title>
+<meta name="description" content="Check if your date is open and get an instant DJ and entertainment price estimate for your wedding, corporate event, party or school dance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 40px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center}
+.kicker{color:var(--mute);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font:900 30px/1.1 Archivo,sans-serif;margin:6px 0 0}
+.stripe{height:5px;border-radius:99px;margin:14px auto 0;max-width:220px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3),var(--a4))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:800 20px Archivo,sans-serif;margin:0 0 10px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--a2);color:#000;font:800 14px Inter,sans-serif;margin-right:8px;vertical-align:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#000;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a2);border-color:var(--a2)}
+input[type=date]{color-scheme:dark}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
+.muted{color:var(--mute);font-size:14px}
+.avail{margin-top:10px;border-radius:12px;padding:10px 12px;font-weight:600;border:1px solid var(--line)}
+.avail.yes{border-color:var(--a4);color:var(--a4)}
+.avail.no{border-color:var(--a1);color:var(--a1)}
+.addons{display:grid;gap:8px;margin-top:6px}
+.addon{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin:0;font-weight:400}
+.addon:has(input:checked){border-color:var(--a2)}
+.addon input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--a2)}
+.addon b{display:block}
+.addon small{color:var(--mute);font-size:13px}
+.addon .pr{margin-left:auto;white-space:nowrap;font-weight:700}
+table{width:100%;border-collapse:collapse}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+tr.total td{font:900 22px Archivo,sans-serif;border-bottom:0;padding-top:10px}
+tr.dep td{color:var(--a3);border-bottom:0}
+tr.disc td:last-child{color:var(--a4)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:999px;font:700 16px Inter,sans-serif;color:#000;background:var(--a2);border:0;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.5;cursor:default}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--line)}
+.note.demo{border-color:var(--a2);color:var(--a2)}
+.err{color:var(--a1);font-size:14px;margin-top:8px;min-height:1em}
+.hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.hide{display:none!important}
+.done{text-align:center;padding:30px 10px}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <p class="kicker" id="kicker">Instant Quote</p>
+    <h1>Check your date &amp; price</h1>
+    <p class="muted" style="margin:8px 0 0">See if we're open and get an estimate in under a minute.</p>
+    <div class="stripe"></div>
+  </header>
+
+  <div id="demoNote" class="note demo hide">Demo mode: nothing is sent. Saturdays in the next two months show as booked so you can see both answers.</div>
+
+  <div id="app">
+    <section class="card" aria-labelledby="h1s">
+      <h2 id="h1s"><span class="step">1</span>Your date</h2>
+      <label for="date">Event date</label>
+      <input type="date" id="date" required>
+      <div id="avail" class="avail hide" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h2s">
+      <h2 id="h2s"><span class="step">2</span>Your event</h2>
+      <label for="type">Type of event</label>
+      <select id="type"></select>
+      <div class="row">
+        <div><label for="hours">Hours of music</label><select id="hours"></select></div>
+        <div><label for="guests">Guest count</label><input type="number" id="guests" min="0" max="5000" inputmode="numeric" placeholder="About how many?"></div>
+      </div>
+      <label for="venue">Venue (if you know it)</label>
+      <input type="text" id="venue" maxlength="200" autocomplete="off" placeholder="Venue name and town">
+      <fieldset style="border:0;padding:0;margin:14px 0 0">
+        <legend style="font-weight:600;font-size:14px">Add-ons</legend>
+        <div class="addons" id="addons"></div>
+      </fieldset>
+    </section>
+
+    <section class="card" aria-labelledby="h3s">
+      <h2 id="h3s"><span class="step">3</span>Your estimate</h2>
+      <table aria-describedby="estNote"><tbody id="lines"></tbody></table>
+      <p class="muted" id="estNote">This is an estimate. Your final price is confirmed in your agreement.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h4s">
+      <h2 id="h4s"><span class="step">4</span>Request this date</h2>
+      <form id="form" novalidate>
+        <label for="name">Your name</label>
+        <input id="name" name="name" autocomplete="name" maxlength="120" required>
+        <div class="row">
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        </div>
+        <label for="message">Anything else? (optional)</label>
+        <textarea id="message" name="message" rows="3" maxlength="2000"></textarea>
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" id="send" type="submit">Send my request</button>
+        <div class="err" id="err" role="alert"></div>
+      </form>
+    </section>
+  </div>
+
+  <section id="done" class="card done hide" aria-live="polite">
+    <h2 style="font-size:26px">Thanks! We got it.</h2>
+    <p id="doneTxt"></p>
+    <p class="muted">We'll reply within one business day. Keep an eye on your inbox (and spam folder, just in case).</p>
+  </section>
+
+  <p class="foot">Powered by Encore</p>
+</main>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="business-demo.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EP = window.EncorePlan, esc = EP.esc;
+  var P = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var PR = null, availState = null, availSeq = 0;
+
+  if (EP.DEMO) $('demoNote').classList.remove('hide');
+  EP.theme(P.get('band') || (window.ENCORE_PLAN_CONFIG || {}).BAND).then(function (t) { if (t && t.name) $('kicker').textContent = t.name + ' · Instant Quote'; postHeight(); });
+
+  function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  $('date').min = today();
+
+  function usd(cents) { return '$' + (Math.round(cents) / 100).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}); }
+  function cents(dollars) { return Math.round((Number(dollars) || 0) * 100); }
+  function type() { return (PR.types || []).filter(function (t) { return t.id === $('type').value; })[0] || PR.types[0]; }
+
+  /* ---------- height for the parent iframe ---------- */
+  var lastH = 0;
+  function postHeight() {
+    var h = Math.ceil(document.documentElement.scrollHeight);
+    if (h === lastH || window.parent === window) return;
+    lastH = h;
+    try { window.parent.postMessage({encoreQuoteHeight: h}, '*'); } catch (e) {}
+  }
+  if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.body);
+  window.addEventListener('load', postHeight);
+
+  /* ---------- load prices ---------- */
+  fetch('templates/pricing.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (p) {
+    PR = p;
+    $('type').innerHTML = p.types.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('');
+    var want = P.get('type');
+    if (want && p.types.some(function (t) { return t.id === want; })) $('type').value = want;
+    fillHours(); fillAddons(); render();
+  }).catch(function () {
+    $('lines').innerHTML = '<tr><td>Prices could not load. Please refresh, or just send your request below.</td><td></td></tr>';
+  });
+
+  function fillHours() {
+    var t = type(), cur = Number($('hours').value) || t.includedHours, opts = '';
+    for (var h = t.minHours; h <= t.maxHours; h++) opts += '<option value="' + h + '">' + h + ' hours' + (h === t.includedHours ? ' (standard)' : '') + '</option>';
+    $('hours').innerHTML = opts;
+    $('hours').value = String(Math.min(t.maxHours, Math.max(t.minHours, cur)));
+  }
+  function fillAddons() {
+    var t = type(), checked = selectedAddons();
+    var list = (PR.addons || []).filter(function (a) { return !a.types || a.types.indexOf(t.id) >= 0; });
+    $('addons').innerHTML = list.map(function (a) {
+      var id = 'ad-' + esc(a.id);
+      return '<label class="addon" for="' + id + '"><input type="checkbox" id="' + id + '" value="' + esc(a.id) + '"' + (checked.indexOf(a.id) >= 0 ? ' checked' : '') + '>' +
+        '<span><b>' + esc(a.name) + '</b><small>' + esc(a.desc || '') + '</small></span>' +
+        '<span class="pr">' + usd(cents(a.price)) + (a.perHour ? '/hr' : '') + '</span></label>';
+    }).join('');
+  }
+  function selectedAddons() {
+    return Array.prototype.map.call(document.querySelectorAll('#addons input:checked'), function (i) { return i.value; });
+  }
+
+  /* ---------- price ---------- */
+  function quote() {
+    var t = type(), hours = Number($('hours').value) || t.includedHours, lines = [], sub = 0;
+    var base = cents(t.base);
+    lines.push([t.name + ', ' + t.includedHours + ' hours', base]); sub += base;
+    var extra = Math.max(0, hours - t.includedHours);
+    if (extra) { var e = extra * cents(t.extraHour); lines.push([extra + ' extra hour' + (extra > 1 ? 's' : '') + ' × ' + usd(cents(t.extraHour)), e]); sub += e; }
+    var ids = selectedAddons();
+    (PR.addons || []).forEach(function (a) {
+      if (ids.indexOf(a.id) < 0) return;
+      var amt = a.perHour ? cents(a.price) * hours : cents(a.price);
+      lines.push([a.name + (a.perHour ? ' (' + hours + ' hrs)' : ''), amt]); sub += amt;
+    });
+    var r = PR.dateRules || {}, date = $('date').value, adj = [];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      var d = new Date(date + 'T12:00:00'), mo = d.getMonth() + 1;
+      if (r.saturdayPercent && d.getDay() === 6) adj.push(['Saturday rate (+' + r.saturdayPercent + '%)', Math.round(sub * r.saturdayPercent / 100)]);
+      if (r.peakPercent && (r.peakMonths || []).indexOf(mo) >= 0) adj.push(['Peak season (+' + r.peakPercent + '%)', Math.round(sub * r.peakPercent / 100)]);
+      if (r.offPeakDiscountPercent && (r.offPeakMonths || []).indexOf(mo) >= 0) adj.push(['Off-season savings (−' + r.offPeakDiscountPercent + '%)', -Math.round(sub * r.offPeakDiscountPercent / 100)]);
+    }
+    var total = sub + adj.reduce(function (s, a) { return s + a[1]; }, 0);
+    return {lines: lines, adj: adj, total: Math.max(0, total), deposit: Math.round(Math.max(0, total) * (Number(PR.depositPercent) || 0) / 100), hours: hours, addons: ids};
+  }
+  function render() {
+    if (!PR) return;
+    var q = quote(), html = '';
+    q.lines.forEach(function (l) { html += '<tr><td>' + esc(l[0]) + '</td><td>' + usd(l[1]) + '</td></tr>'; });
+    q.adj.forEach(function (l) { html += '<tr' + (l[1] < 0 ? ' class="disc"' : '') + '><td>' + esc(l[0]) + '</td><td>' + (l[1] < 0 ? '−' + usd(-l[1]) : usd(l[1])) + '</td></tr>'; });
+    html += '<tr class="total"><td>Estimated total</td><td>' + usd(q.total) + '</td></tr>';
+    if (q.deposit) html += '<tr class="dep"><td>Deposit to book (' + esc(PR.depositPercent) + '%)</td><td>' + usd(q.deposit) + '</td></tr>';
+    if (!$('date').value) html += '<tr><td class="muted" colspan="2">Pick your date to include any Saturday or seasonal pricing.</td></tr>';
+    $('lines').innerHTML = html;
+    postHeight();
+  }
+
+  /* ---------- availability ---------- */
+  function checkDate() {
+    var date = $('date').value, box = $('avail'), seq = ++availSeq;
+    availState = null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { box.classList.add('hide'); return render(); }
+    box.className = 'avail'; box.textContent = 'Checking ' + EP.fmtDate(date) + '…';
+    render();
+    if (date < today()) { box.className = 'avail no'; box.textContent = 'That date has already passed. Please pick a future date.'; availState = false; return postHeight(); }
+    EP.api({a: 'avail', date: date}).then(function (r) {
+      if (seq !== availSeq) return;
+      if (!r || !r.ok) { box.className = 'avail'; box.textContent = 'We could not check that date right now. Send your request and we\'ll confirm.'; return postHeight(); }
+      availState = !!r.available;
+      box.className = 'avail ' + (r.available ? 'yes' : 'no');
+      box.textContent = r.available ? 'Open! ' + EP.fmtDate(date) + ' is available. Request it below before someone else does.'
+        : 'Already booked on ' + EP.fmtDate(date) + '. Try another date, or send a request and ask about our other acts.';
+      postHeight();
+    });
+  }
+  $('date').addEventListener('change', checkDate);
+  $('type').addEventListener('change', function () { fillHours(); fillAddons(); render(); });
+  $('hours').addEventListener('change', render);
+  $('addons').addEventListener('change', render);
+
+  /* ---------- request ---------- */
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var err = $('err'); err.textContent = '';
+    var name = $('name').value.trim(), email = $('email').value.trim(), date = $('date').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err.textContent = 'Please pick your event date in step 1.'; $('date').focus(); return; }
+    if (!name) { err.textContent = 'Please add your name.'; $('name').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Please add a valid email.'; $('email').focus(); return; }
+    var q = PR ? quote() : {total: 0, hours: 0, addons: []};
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
+    EP.api({a: 'quote.request', lead: {
+      name: name, email: email, phone: $('phone').value.trim(), date: date, type: $('type').value,
+      hours: q.hours, venue: $('venue').value.trim(), guests: $('guests').value, addons: q.addons,
+      estimate: q.total, message: $('message').value.trim(), website: $('website').value
+    }}).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Send my request';
+      if (!r || !r.ok) { err.textContent = r && r.error === 'network' ? 'Could not send. Check your connection and try again.' : 'Could not send: ' + ((r && r.error) || 'please try again') + '.'; return postHeight(); }
+      $('app').classList.add('hide');
+      $('doneTxt').textContent = 'Your request for ' + EP.fmtDate(date) + (PR ? ' (estimate ' + usd(q.total) + ')' : '') + ' is on its way to us.';
+      $('done').classList.remove('hide');
+      window.scrollTo(0, 0);
+      postHeight();
+    });
+  });
+})();
+</script>
+</body>
+</html>

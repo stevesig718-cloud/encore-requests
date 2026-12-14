@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Encore Plan · Business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#ff2fb3;--a2:#19d3f5;--a3:#ffd930;--a4:#6dfd2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+h1{font:900 26px Archivo,sans-serif;margin:0}
+h2{font:800 18px Archivo,sans-serif;margin:0 0 10px}
+h3{font:800 16px Archivo,sans-serif;margin:16px 0 8px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:900 24px/1.1 Archivo,sans-serif}
+.stat span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+input,select,textarea{background:#111116;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a2);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border-radius:999px;font:700 14px Inter,sans-serif;text-decoration:none;color:#000;background:var(--a2);padding:6px 14px;border:0;cursor:pointer;white-space:nowrap}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.pink{background:var(--a1);color:#fff}
+.btn.green{background:var(--a4)}
+.btn.warn{background:#3a1020;color:#ff8fb8;border:1px solid #6a2040}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--mute);border:0;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#000}
+.tabs{display:flex;gap:6px;margin-top:16px;border-bottom:1px solid var(--line)}
+.tabs a{color:var(--mute);text-decoration:none;padding:10px 14px;font-weight:700;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--a1)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td,tr.sel td{background:#14141a}
+tfoot td{font-weight:700;border-bottom:0}
+.who{font-weight:700}
+.chip{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.sent{border-color:var(--a3);color:var(--a3)}
+.chip.client-signed{border-color:var(--a2);color:var(--a2)}
+.chip.signed,.chip.paid{background:var(--a4);border-color:var(--a4);color:#000}
+.chip.processing,.chip.pending{border-color:var(--a3);color:var(--a3)}
+.chip.void,.chip.expired,.chip.failed{border-color:#6a2040;color:#ff8fb8;text-decoration:line-through}
+.chip.due{background:var(--a1);border-color:var(--a1);color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.form .wide{grid-column:1/-1}
+.note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--a2);color:var(--a2)}
+.msg{min-height:20px;margin-top:8px;font-size:14px}
+.msg.err{color:#ff8fb8}
+.msg.ok{color:var(--a4)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.detail{position:sticky;top:10px}
+.money{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.money div{background:#111116;border:1px solid var(--line);border-radius:12px;padding:8px}
+.money b{display:block;font:800 18px Archivo,sans-serif}
+.money span{color:var(--mute);font-size:12px}
+.preview{background:#fff;color:#111;border-radius:12px;padding:18px;max-height:420px;overflow:auto;margin-top:10px;font:14px/1.5 Georgia,serif}
+.preview h1,.preview h2,.preview h3{font-family:Archivo,sans-serif;color:#111}
+canvas.sig{width:100%;max-width:420px;height:120px;background:#fff;border-radius:10px;touch-action:none;display:block}
+.sigimg{background:#fff;border-radius:8px;max-width:220px;max-height:70px;display:block;margin-top:4px}
+.pay{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pay .amt{font-weight:800;min-width:90px}
+.inline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:6px}
+.stars{color:var(--a3);letter-spacing:2px;font-size:18px}
+.quote{border-left:4px solid var(--a1);padding:6px 12px;margin:8px 0;font-style:italic}
+.ans{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 12px;font-size:14px;margin-top:8px}
+.ans dt{color:var(--mute)}.ans dd{margin:0;word-break:break-word}
+.hide{display:none!important}
+@media (max-width:860px){.split{grid-template-columns:1fr}.detail{position:static}}
+@media (max-width:720px){
+  thead{display:none}
+  table,tbody,tfoot,tr,td{display:block;width:100%}
+  tr{border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+  td{border:0;padding:3px 6px}
+  td.num{text-align:left}
+  .money{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div><h1>Business</h1><div class="muted">Encore Plan · contracts, payments, quote requests and surveys</div></div>
+    <div class="acts"><a class="btn ghost" href="events.html">← Events</a><button class="btn ghost" id="lockBtn" type="button">Sign out</button></div>
+  </header>
+  <div id="demoNote" class="note hide">Demo mode: the back end isn't connected yet, so this is sample data kept only in this browser. Stripe is simulated.</div>
+
+  <section class="card hide" id="keyCard">
+    <h2>Admin key</h2>
+    <p class="muted" style="margin:0 0 10px">Enter the ADMIN_KEY from the Encore Plan script properties. It is kept only on this device.</p>
+    <form id="keyForm" class="bar" style="margin:0"><input id="keyIn" type="password" autocomplete="current-password" placeholder="Admin key" style="flex:1"><button class="btn" type="submit">Open</button></form>
+    <div class="msg" id="keyMsg"></div>
+  </section>
+
+  <div id="main" class="hide">
+    <nav class="tabs" aria-label="Sections">
+      <a href="#money" data-tab="money">Money</a>
+      <a href="#leads" data-tab="leads">Quote requests</a>
+      <a href="#surveys" data-tab="surveys">Surveys</a>
+    </nav>
+
+    <!-- ===== Money ===== -->
+    <section id="tab-money">
+      <div class="stats" id="moneyStats"></div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Show" id="moneySeg">
+          <button type="button" data-f="upcoming" aria-pressed="true">Upcoming</button>
+          <button type="button" data-f="due" aria-pressed="false">Balance due</button>
+          <button type="button" data-f="all" aria-pressed="false">All</button>
+        </div>
+        <input id="mq" type="search" placeholder="Search name" style="flex:1;min-width:160px">
+      </div>
+      <div class="split">
+        <section class="card" style="padding:8px 12px">
+          <table>
+            <thead><tr><th>Date</th><th>Event</th><th>Contract</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead>
+            <tbody id="moneyRows"></tbody>
+            <tfoot id="moneyFoot"></tfoot>
+          </table>
+          <p class="muted hide" id="moneyEmpty" style="padding:12px 4px;margin:0">No events here.</p>
+          <div class="msg" id="moneyMsg"></div>
+        </section>
+        <section class="card detail" id="detail"><p class="muted" style="margin:0">Pick an event to set its price, send the agreement and record payments.</p></section>
+      </div>
+    </section>
+
+    <!-- ===== Leads ===== -->
+    <section id="tab-leads" class="hide">
+      <div class="stats" id="leadStats"></div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Show" id="leadSeg">
+          <button type="button" data-f="open" aria-pressed="true">Open</button>
+          <button type="button" data-f="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <section class="card" style="padding:8px 12px">
+        <table>
+          <thead><tr><th>Received</th><th>Who</th><th>Event</th><th class="num">Estimate</th><th>Status</th><th></th></tr></thead>
+          <tbody id="leadRows"></tbody>
+        </table>
+        <p class="muted hide" id="leadEmpty" style="padding:12px 4px;margin:0">No quote requests yet. They arrive from the Instant Quote page on your website.</p>
+        <div class="msg" id="leadMsg"></div>
+      </section>
+    </section>
+
+    <!-- ===== Surveys ===== -->
+    <section id="tab-surveys" class="hide">
+      <div class="stats" id="surveyStats"></div>
+      <div id="surveyList"></div>
+      <p class="muted hide" id="surveyEmpty">No surveys yet. Clients get the survey link by email a couple of days after their event.</p>
+      <div class="msg" id="surveyMsg"></div>
+    </section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="portal.js"></script>
+<script src="business-demo.js"></script>
+<script src="contract.js"></script>
+<script>
+(function(){
+'use strict';
+const EP=window.EncorePlan,$=s=>document.querySelector(s),esc=EP.esc;
+const LEAD_STATUSES=['New','Contacted','Quoted','Booked','Lost'];
+const CHIP={none:'No agreement',sent:'Sent, not signed','client-signed':'Client signed','signed':'Signed by both'};
+let tab='money',events=[],mFilter='upcoming',leads=[],lFilter='open',sel='',detail=null,ev=null,pad=null,cpad=null,preview=null;
+EP.theme();
+if(EP.DEMO){$('#demoNote').classList.remove('hide');$('#lockBtn').classList.add('hide')}
+
+/* ---------- helpers ---------- */
+const $$=(s,root)=>Array.from((root||document).querySelectorAll(s));
+function usd(c){const n=(Number(c)||0)/100;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+function cents(v){const n=parseFloat(String(v||'').replace(/[$,\s]/g,''));return isFinite(n)?Math.round(n*100):0}
+function dollars(c){return c?((Number(c)||0)/100).toFixed(2).replace(/\.00$/,''):''}
+function day(s){return s?EP.fmtDate(String(s).slice(0,10),{month:'short',day:'numeric',year:'numeric'}):''}
+function setMsg(el,t,kind){el=typeof el==='string'?$(el):el;if(!el)return;el.textContent=t||'';el.className='msg'+(kind?' '+kind:'')}
+function err(r){return (r&&r.error)||'network error'}
+function siteUrl(page,k){return new URL(page+'?event='+encodeURIComponent(k)+(EP.DEMO&&/demo=1/.test(location.search)?'&demo=1':''),location.href).href}
+function copy(btn,text){navigator.clipboard.writeText(text).then(()=>{const t=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=t,1500)},()=>{btn.textContent='Copy failed'})}
+function call(action,extra){return EP.admin(action,extra).then(r=>{if(r&&r.error==='not allowed'){EP.adminKey('');needKey('That key was not accepted.')}return r})}
+function chip(status){return `<span class="chip ${esc(status)}">${esc(CHIP[status]||status)}</span>`}
+function isDue(e){return e.balance>0&&e.balanceDue&&(EP.daysUntil(e.balanceDue)??99)<=14}
+
+/* ---------- key + tabs ---------- */
+function needKey(msg){$('#keyCard').classList.remove('hide');$('#main').classList.add('hide');$('#keyMsg').textContent=msg||'';$('#keyIn').focus()}
+function route(){
+  const h=(location.hash||'#money').slice(1);
+  tab=['money','leads','surveys'].includes(h)?h:'money';
+  $$('.tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  ['money','leads','surveys'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!==tab));
+  load();
+}
+function load(){
+  if(!EP.DEMO&&!EP.adminKey()){needKey();return}
+  $('#keyCard').classList.add('hide');$('#main').classList.remove('hide');
+  if(tab==='money')loadMoney();else if(tab==='leads')loadLeads();else loadSurveys();
+}
+
+/* ---------- Money ---------- */
+function loadMoney(){
+  setMsg('#moneyMsg','Loading…');
+  call('admin.money.list').then(r=>{
+    if(!r||!r.ok){setMsg('#moneyMsg','Could not load ('+err(r)+').','err');return}
+    setMsg('#moneyMsg','');
+    events=(r.events||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    renderMoney();
+    if(sel)openDetail(sel,true);
+  });
+}
+function renderMoney(){
+  const q=$('#mq').value.trim().toLowerCase();
+  const live=events.filter(e=>String(e.status||'').toLowerCase()!=='cancelled');
+  const up=live.filter(e=>(EP.daysUntil(e.date)??0)>=0);
+  const sum=(l,f)=>l.reduce((a,e)=>a+(Number(e[f])||0),0);
+  $('#moneyStats').innerHTML=[
+    [usd(sum(up,'total')),'booked (upcoming)'],
+    [usd(sum(live,'paid')),'collected'+(sum(live,'processing')?' · '+usd(sum(live,'processing'))+' clearing':'')],
+    [usd(sum(up,'balance')),'still owed (upcoming)'],
+    [live.filter(e=>e.contract==='sent'||e.contract==='client-signed').length,'agreements waiting on a signature']
+  ].map(s=>`<div class="stat"><b>${s[0]}</b><span>${esc(s[1])}</span></div>`).join('');
+  let list=events.filter(e=>{
+    const d=EP.daysUntil(e.date)??0;
+    if(mFilter==='upcoming'&&d<0)return false;
+    if(mFilter==='due'&&!(e.balance>0&&String(e.status||'').toLowerCase()!=='cancelled'))return false;
+    if(q&&!String(e.couple||'').toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(mFilter==='due')list.sort((a,b)=>String(a.balanceDue||a.date).localeCompare(String(b.balanceDue||b.date)));
+  $('#moneyEmpty').classList.toggle('hide',list.length>0);
+  $('#moneyRows').innerHTML=list.map(e=>`<tr class="click${e.key===sel?' sel':''}" data-k="${esc(e.key)}" tabindex="0">
+    <td>${esc(day(e.date))}</td>
+    <td><div class="who">${esc(e.couple)}</div><div class="muted small">${esc([e.type,e.status].filter(Boolean).join(' · '))}</div></td>
+    <td>${chip(e.contract||'none')}</td>
+    <td class="num">${e.total?usd(e.total):'<span class="muted">not set</span>'}</td>
+    <td class="num">${usd(e.paid)}${e.processing?`<div class="muted small">+${usd(e.processing)} clearing</div>`:''}</td>
+    <td class="num">${e.total?usd(e.balance):''}${isDue(e)?`<div><span class="chip due">due ${esc(day(e.balanceDue))}</span></div>`:(e.balance>0&&e.balanceDue?`<div class="muted small">due ${esc(day(e.balanceDue))}</div>`:'')}</td>
+  </tr>`).join('');
+  $('#moneyFoot').innerHTML=list.length?`<tr><td></td><td>${list.length} event${list.length===1?'':'s'}</td><td></td><td class="num">${usd(sum(list,'total'))}</td><td class="num">${usd(sum(list,'paid'))}</td><td class="num">${usd(sum(list,'balance'))}</td></tr>`:'';
+}
+$('#moneyRows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(tr)openDetail(tr.dataset.k)});
+$('#moneyRows').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-k]');if(tr)openDetail(tr.dataset.k)}});
+$$('#moneySeg button').forEach(b=>b.onclick=()=>{mFilter=b.dataset.f;$$('#moneySeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderMoney()});
+$('#mq').oninput=renderMoney;
+
+function openDetail(k,keepMsg){
+  sel=k;preview=null;
+  $$('#moneyRows tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.k===k));
+  if(!keepMsg)$('#detail').innerHTML='<p class="muted">Loading…</p>';
+  Promise.all([call('admin.money',{k}),call('admin.detail',{k})]).then(([m,d])=>{
+    if(sel!==k)return;
+    if(!m||!m.ok){$('#detail').innerHTML=`<p class="msg err">Could not load (${esc(err(m))}).</p>`;return}
+    detail=m;ev=(d&&d.ok&&d.event)||{};
+    renderDetail();
+    if(window.innerWidth<=860)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+}
+function renderDetail(){
+  const m=detail,k=sel,cs=m.contract||'none';
+  const pays=(m.payments||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('#detail').innerHTML=`
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:start">
+      <div><h2 style="margin:0">${esc(m.couple)}</h2><div class="muted small">${esc([day(m.date),m.type,m.venue,m.status].filter(Boolean).join(' · '))}${m.email?' · '+esc(m.email):''}</div></div>
+      <button class="btn ghost sm" type="button" id="dClose">Close</button>
+    </div>
+    <div class="money">
+      <div><b>${usd(m.total)}</b><span>total</span></div>
+      <div><b>${usd(m.paid)}</b><span>paid${m.processing?' (+'+usd(m.processing)+' clearing)':''}</span></div>
+      <div><b>${usd(m.balance)}</b><span>balance</span></div>
+      <div><b>${m.deposit?usd(m.deposit):'none'}</b><span>deposit${m.depositPaid?' ✓ paid':''}</span></div>
+    </div>
+    <div class="acts" style="margin-top:8px">
+      <button class="btn sm" type="button" id="cpSign">Copy signing link</button>
+      <button class="btn sm" type="button" id="cpPay">Copy payment link</button>
+      <a class="btn ghost sm" href="${esc(siteUrl('contract.html',k))}" target="_blank" rel="noopener">Open agreement</a>
+      <a class="btn ghost sm" href="${esc(siteUrl('pay.html',k))}" target="_blank" rel="noopener">Open pay page</a>
+    </div>
+
+    <h3>Price and terms</h3>
+    <form id="termsForm" class="form">
+      <label class="wide">Package<input name="package" value="${esc(m.package)}" placeholder="Premium DJ + MC, 5 hours"></label>
+      <label>Total ($)<input name="total" inputmode="decimal" value="${esc(dollars(m.total))}"></label>
+      <label>Deposit ($)<input name="deposit" inputmode="decimal" value="${esc(dollars(m.deposit))}"></label>
+      <label>Deposit due<input name="depositDue" type="date" value="${esc(m.depositDue||'')}"></label>
+      <label>Balance due<input name="balanceDue" type="date" value="${esc(m.balanceDue||'')}"></label>
+      <label class="wide">Extra terms for this event (added to the agreement)<textarea name="terms" placeholder="Optional">${esc(m.terms||'')}</textarea></label>
+      <div class="acts wide"><button class="btn" type="submit">Save price and terms</button></div>
+    </form>
+    <div class="msg" id="termsMsg"></div>
+
+    <h3>Agreement ${chip(cs)}</h3>
+    <div id="contractBox"></div>
+    <div class="msg" id="contractMsg"></div>
+
+    <h3>Payments</h3>
+    <div id="payList">${pays.length?pays.map(p=>`<div class="pay" data-id="${esc(p.id||'')}">
+      <span class="amt">${usd(p.amount)}</span>
+      <span class="chip ${esc(p.status)}">${esc(p.status)}</span>
+      <span>${esc(p.kind||'payment')} · ${esc(p.method||'')}</span>
+      <span class="muted small">${esc(day(p.at))}</span>
+      ${p.note?`<span class="muted small">${esc(p.note)}</span>`:''}
+      ${p.id&&p.status!=='void'?'<button class="btn ghost sm" type="button" data-void style="margin-left:auto">Void</button>':''}
+    </div>`).join(''):'<p class="muted small" style="margin:0">No payments yet.</p>'}</div>
+    <div class="msg" id="payMsg"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Record a payment (cash, check, Venmo…)</summary>
+      <form id="payForm" class="form" style="margin-top:10px">
+        <label>Amount ($)<input name="amount" inputmode="decimal" required placeholder="${esc(dollars(m.balance))}"></label>
+        <label>Method<select name="method">${['cash','check','venmo','zelle','paypal','card','other'].map(x=>`<option value="${x}">${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label>
+        <label>For<select name="kind"><option value="deposit"${m.depositPaid?'':' selected'}>Deposit</option><option value="balance"${m.depositPaid?' selected':''}>Balance</option><option value="payment">Other payment</option></select></label>
+        <label>Date<input name="date" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+        <label class="wide">Note<input name="note" placeholder="Check #, who paid…"></label>
+        <div class="acts wide"><button class="btn green" type="submit">Record payment</button></div>
+      </form>
+    </details>
+    <p class="muted small" style="margin-top:12px">Stripe refunds are done in the Stripe dashboard; then void the payment here so the balance is right.</p>`;
+  $('#dClose').onclick=()=>{sel='';detail=null;$$('#moneyRows tr').forEach(tr=>tr.classList.remove('sel'));$('#detail').innerHTML='<p class="muted" style="margin:0">Pick an event to set its price, send the agreement and record payments.</p>'};
+  $('#cpSign').onclick=e=>copy(e.target,siteUrl('contract.html',k));
+  $('#cpPay').onclick=e=>copy(e.target,siteUrl('pay.html',k));
+  $('#termsForm').onsubmit=saveTerms;
+  $('#payForm').onsubmit=addPayment;
+  $('#payList').addEventListener('click',voidClick);
+  renderContract();
+}
+function saveTerms(e){
+  e.preventDefault();const f=e.target;
+  const t={package:f.package.value.trim(),total:cents(f.total.value),deposit:cents(f.deposit.value),depositDue:f.depositDue.value,balanceDue:f.balanceDue.value,terms:f.terms.value.trim()};
+  if(t.deposit>t.total){setMsg('#termsMsg','The deposit is more than the total.','err');return}
+  setMsg('#termsMsg','Saving…');
+  call('admin.terms',{k:sel,terms:t}).then(r=>{
+    if(!r||!r.ok){setMsg('#termsMsg','Not saved ('+err(r)+').','err');return}
+    const warn=detail.contract&&detail.contract!=='none'&&detail.contract!=='signed'&&detail.contract!=='client-signed'?' The agreement already sent still shows the old terms: preview and send it again.':'';
+    setMsg('#termsMsg','Saved.'+warn,'ok');reloadKeep();
+  });
+}
+function reloadKeep(){const m1=$('#termsMsg')&&$('#termsMsg').textContent,m2=$('#contractMsg')&&$('#contractMsg').textContent,m3=$('#payMsg')&&$('#payMsg').textContent;
+  call('admin.money.list').then(r=>{if(r&&r.ok){events=(r.events||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));renderMoney()}});
+  const k=sel;call('admin.money',{k}).then(m=>{if(sel!==k||!m||!m.ok)return;detail=m;renderDetail();
+    if(m1)setMsg('#termsMsg',m1,'ok');if(m2)setMsg('#contractMsg',m2,'ok');if(m3)setMsg('#payMsg',m3,'ok')});
+}
+
+/* contract */
+function renderContract(){
+  const box=$('#contractBox'),cs=detail.contract||'none',EC=window.EncoreContract;
+  let h='';
+  if(cs==='signed'){h=`<p class="muted small" style="margin:0">Signed by the client and by you. Open the agreement to view or print it.</p>`}
+  else if(cs==='client-signed'){
+    h=`<p class="muted small" style="margin:0 0 8px">The client signed. Countersign to finish; they get an email with the signed copy.</p>
+      <form id="csForm" class="form">
+        <label class="wide">Your name<input name="name" required autocomplete="name" placeholder="Your full name"></label>
+        <div class="wide"><div class="muted small" style="margin-bottom:4px">Signature (optional)</div><canvas class="sig" id="csPad" aria-label="Draw your signature"></canvas>
+        <button class="btn ghost sm" type="button" id="csClear" style="margin-top:6px">Clear</button></div>
+        <div class="acts wide"><button class="btn pink" type="submit">Countersign</button></div>
+      </form>`;
+  } else {
+    h=`<p class="muted small" style="margin:0 0 8px">${cs==='sent'?'Sent and waiting on the client. If you change the price or terms, preview and send it again (this replaces the unsigned copy).':'Set the price and terms above, then preview the agreement and send it.'}</p>
+      <div class="acts"><button class="btn" type="button" id="prevBtn"${EC?'':' disabled'}>Preview${cs==='sent'?' & resend':' & send'} agreement</button></div>
+      ${EC?'':'<p class="msg err">The agreement template (contract.js) did not load.</p>'}
+      <div id="prevBox"></div>`;
+  }
+  box.innerHTML=h;
+  if(cs==='client-signed'){
+    cpad=EC?EC.sigPad($('#csPad')):null;
+    if(!cpad){$('#csPad').parentNode.classList.add('hide')}
+    else $('#csClear').onclick=()=>cpad.clear();
+    $('#csForm').onsubmit=countersign;
+  }
+  const pb=$('#prevBtn');if(pb)pb.onclick=buildPreview;
+}
+function buildPreview(){
+  const EC=window.EncoreContract;if(!EC)return;
+  if(!detail.total){setMsg('#contractMsg','Set and save the total price first.','err');return}
+  setMsg('#contractMsg','Building the agreement…');
+  EC.loadTemplate().then(tpl=>{
+    const cfg=window.ENCORE_PLAN_CONFIG||{};
+    const info={couple:detail.couple,date:detail.date,venue:ev.venue||detail.venue||'',start:ev.start||'',end:ev.end||'',type:detail.type||ev.type||'',
+      package:detail.package,total:detail.total,deposit:detail.deposit,depositDue:detail.depositDue,balanceDue:detail.balanceDue,terms:detail.terms||'',
+      djName:cfg.DJ_NAME||'',business:cfg.BUSINESS||''};
+    preview=EC.render(tpl,info);
+    setMsg('#contractMsg','');
+    $('#prevBox').innerHTML=`<div class="preview">${EC.toHtml(preview.text)}</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="sendEmail" checked> Email the client the signing link${detail.email?' ('+esc(detail.email)+')':' (no email on file)'}</label>
+      <div class="acts" style="margin-top:10px"><button class="btn pink" type="button" id="sendBtn">Send agreement</button><button class="btn ghost" type="button" id="cancelPrev">Cancel</button></div>`;
+    $('#cancelPrev').onclick=()=>{preview=null;$('#prevBox').innerHTML=''};
+    $('#sendBtn').onclick=sendContract;
+  }).catch(e=>setMsg('#contractMsg','Could not load the agreement template ('+(e&&e.message||e)+').','err'));
+}
+function sendContract(){
+  if(!preview)return;
+  if(detail.contract==='client-signed'||detail.contract==='signed'){setMsg('#contractMsg','Already signed by the client; it cannot be changed.','err');return}
+  const btn=$('#sendBtn');btn.disabled=true;setMsg('#contractMsg','Sending…');
+  call('admin.contract.send',{k:sel,title:preview.title,text:preview.text,email:$('#sendEmail').checked}).then(r=>{
+    btn.disabled=false;
+    if(!r||!r.ok){setMsg('#contractMsg','Not sent ('+err(r)+').','err');return}
+    setMsg('#contractMsg',$('#sendEmail').checked?'Sent. The client got the signing link (or it is in the email log as a dry run).':'Saved. Copy the signing link to send it yourself.','ok');
+    reloadKeep();
+  });
+}
+function countersign(e){
+  e.preventDefault();const name=e.target.elements['name'].value.trim();
+  if(name.length<2){setMsg('#contractMsg','Type your name.','err');return}
+  const sig=cpad&&!cpad.isEmpty()?cpad.toDataURL():'';
+  setMsg('#contractMsg','Signing…');
+  call('admin.contract.countersign',{k:sel,name,sig}).then(r=>{
+    if(!r||!r.ok){setMsg('#contractMsg','Not signed ('+err(r)+').','err');return}
+    setMsg('#contractMsg','Countersigned. The agreement is complete.','ok');reloadKeep();
+  });
+}
+
+/* payments */
+function addPayment(e){
+  e.preventDefault();const f=e.target,amt=cents(f.amount.value);
+  if(amt<=0){setMsg('#payMsg','Enter an amount.','err');return}
+  setMsg('#payMsg','Saving…');
+  call('admin.payment.add',{k:sel,payment:{amount:amt,method:f.elements['method'].value,kind:f.kind.value,date:f.date.value,note:f.note.value.trim()}}).then(r=>{
+    if(!r||!r.ok){setMsg('#payMsg','Not saved ('+err(r)+').','err');return}
+    setMsg('#payMsg','Recorded '+usd(amt)+'.','ok');reloadKeep();
+  });
+}
+function voidClick(e){
+  const row=e.target.closest('.pay');if(!row)return;
+  if(e.target.matches('[data-void]')){
+    if(row.querySelector('.inline'))return;
+    const d=document.createElement('div');d.className='inline';
+    d.innerHTML='<input placeholder="Reason (optional)" style="flex:1;min-width:140px"><button class="btn warn sm" type="button" data-yes>Void this payment</button><button class="btn ghost sm" type="button" data-no>Keep it</button>';
+    row.appendChild(d);d.querySelector('input').focus();return;
+  }
+  if(e.target.matches('[data-no]')){row.querySelector('.inline').remove();return}
+  if(e.target.matches('[data-yes]')){
+    const note=row.querySelector('.inline input').value.trim();e.target.disabled=true;
+    setMsg('#payMsg','Voiding…');
+    call('admin.payment.void',{id:row.dataset.id,note}).then(r=>{
+      if(!r||!r.ok){e.target.disabled=false;setMsg('#payMsg','Not voided ('+err(r)+').','err');return}
+      setMsg('#payMsg','Payment voided.','ok');reloadKeep();
+    });
+  }
+}
+
+/* ---------- Leads ---------- */
+function loadLeads(){
+  setMsg('#leadMsg','Loading…');
+  call('admin.leads').then(r=>{
+    if(!r||!r.ok){setMsg('#leadMsg','Could not load ('+err(r)+').','err');return}
+    setMsg('#leadMsg','');leads=r.leads||[];renderLeads();
+  });
+}
+function addonsText(a){
+  if(typeof a==='string'){try{a=JSON.parse(a.replace(/^'/,''))}catch(e){return a}}
+  if(!Array.isArray(a))return '';
+  return a.map(x=>typeof x==='string'?x:(x&&(x.name||x.label||x.id))||'').filter(Boolean).join(', ');
+}
+function renderLeads(){
+  const open=leads.filter(l=>!['Booked','Lost'].includes(l.status));
+  const month=leads.filter(l=>l.created&&(Date.now()-new Date(l.created))<30*864e5);
+  const booked=leads.filter(l=>l.status==='Booked');
+  $('#leadStats').innerHTML=[[open.length,'open requests'],[month.length,'in the last 30 days'],[booked.length,'booked'],[leads.length?Math.round(booked.length/leads.length*100)+'%':'–','booked rate']]
+    .map(s=>`<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+  const list=lFilter==='open'?open:leads;
+  $('#leadEmpty').classList.toggle('hide',list.length>0);
+  $('#leadRows').innerHTML=list.map(l=>{
+    const extras=[l.hours?l.hours+' hrs':'',l.guests?l.guests+' guests':'',addonsText(l.addons)].filter(Boolean).join(' · ');
+    const avail=l.available===true||l.available==='yes'?'<span class="chip signed">date was open</span>':(l.available===false||l.available==='no'?'<span class="chip sent">date looked taken</span>':'');
+    return `<tr data-id="${esc(l.id)}">
+      <td>${esc(day(l.created))}</td>
+      <td><div class="who">${esc(l.name)}</div><div class="small"><a href="mailto:${esc(l.email)}" style="color:var(--a2)">${esc(l.email)}</a>${l.phone?` · <a href="tel:${esc(l.phone)}" style="color:var(--a2)">${esc(l.phone)}</a>`:''}</div></td>
+      <td><div>${esc([l.type,day(l.date)].filter(Boolean).join(' · '))}</div><div class="muted small">${esc([l.venue,extras].filter(Boolean).join(' · '))}</div>${avail}${l.message?`<div class="small" style="margin-top:4px">“${esc(l.message)}”</div>`:''}</td>
+      <td class="num">${l.estimate?usd(l.estimate):''}</td>
+      <td><select data-status aria-label="Status">${LEAD_STATUSES.map(s=>`<option${s===l.status?' selected':''}>${s}</option>`).join('')}</select></td>
+      <td>${l.eventKey?`<button class="btn ghost sm" type="button" data-goto="${esc(l.eventKey)}">Open event</button>`:'<button class="btn sm" type="button" data-create>Create event</button>'}<div class="msg small" data-m></div></td>
+    </tr>`;
+  }).join('');
+}
+$$('#leadSeg button').forEach(b=>b.onclick=()=>{lFilter=b.dataset.f;$$('#leadSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLeads()});
+$('#leadRows').addEventListener('change',e=>{
+  if(!e.target.matches('[data-status]'))return;
+  const tr=e.target.closest('tr'),id=tr.dataset.id,l=leads.find(x=>x.id===id),m=tr.querySelector('[data-m]');
+  setMsg(m,'Saving…');
+  call('admin.lead.update',{id,lead:{status:e.target.value}}).then(r=>{
+    if(!r||!r.ok){setMsg(m,'Not saved ('+err(r)+')','err');e.target.value=l.status;return}
+    l.status=e.target.value;setMsg(m,'Saved','ok');setTimeout(()=>setMsg(m,''),1500);
+  });
+});
+$('#leadRows').addEventListener('click',e=>{
+  const g=e.target.closest('[data-goto]');
+  if(g){sel=g.dataset.goto;location.hash='#money';return}
+  if(!e.target.matches('[data-create]'))return;
+  const tr=e.target.closest('tr'),l=leads.find(x=>x.id===tr.dataset.id),m=tr.querySelector('[data-m]');
+  e.target.disabled=true;setMsg(m,'Creating…');
+  const type=['Wedding','Corporate','Private party','School dance'].find(t=>String(l.type||'').toLowerCase().startsWith(t.toLowerCase().split(' ')[0]))||l.type||'Wedding';
+  call('admin.create',{event:{couple:l.name,email:l.email,phone:l.phone,date:String(l.date||'').slice(0,10),venue:l.venue||'',type,status:'Booked'}}).then(r=>{
+    if(!r||!r.ok){e.target.disabled=false;setMsg(m,'Not created ('+err(r)+')','err');return Promise.reject()}
+    const key=r.key;
+    return Promise.all([
+      call('admin.lead.update',{id:l.id,lead:{status:'Booked',eventKey:key}}),
+      l.estimate?call('admin.terms',{k:key,terms:{total:Math.round(Number(l.estimate)||0),package:[l.type,l.hours?l.hours+' hours':''].filter(Boolean).join(', ')}}):Promise.resolve({ok:true})
+    ]).then(()=>{l.status='Booked';l.eventKey=key;renderLeads();
+      const row=$(`#leadRows tr[data-id="${CSS.escape(l.id)}"] [data-m]`);if(row)setMsg(row,'Event created. Set the deposit and send the agreement on the Money tab.','ok')});
+  }).catch(()=>{});
+});
+
+/* ---------- Surveys ---------- */
+const LABELS={overall:'Overall',rating:'Rating',music:'Music',mc:'MC / announcements',communication:'Communication',planning:'Planning tools',recommend:'Would recommend',best:'Best part',improve:'Could be better',testimonial:'Testimonial',quote:'Testimonial',comments:'Comments',canQuote:'OK to quote',permission:'OK to quote'};
+function label(k){return LABELS[k]||String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase())}
+function val(v){if(v===true)return 'Yes';if(v===false)return 'No';if(Array.isArray(v))return v.join(', ');if(v&&typeof v==='object')return JSON.stringify(v);return String(v==null?'':v)}
+function stars(n){n=Math.max(0,Math.min(5,Math.round(Number(n)||0)));return '★'.repeat(n)+'<span style="color:var(--line)">'+'★'.repeat(5-n)+'</span>'}
+function testimonial(a){
+  if(!a||typeof a!=='object')return '';
+  const ok=['canQuote','permission','quoteOk','allowQuote','okToQuote','publish'].some(k=>a[k]===true||/^(yes|true|ok)/i.test(String(a[k]||'')));
+  if(!ok)return '';
+  return a.testimonial||a.quote||a.review||a.comments||a.best||'';
+}
+function loadSurveys(){
+  setMsg('#surveyMsg','Loading…');
+  call('admin.surveys').then(r=>{
+    if(!r||!r.ok){setMsg('#surveyMsg','Could not load ('+err(r)+').','err');return}
+    setMsg('#surveyMsg','');
+    const list=(r.surveys||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    const avg=list.length?list.reduce((s,x)=>s+(Number(x.rating)||0),0)/list.length:0;
+    const quotes=list.filter(s=>testimonial(s.answers));
+    $('#surveyStats').innerHTML=[[list.length?avg.toFixed(1)+' ★':'–','average rating'],[list.length,'surveys back'],[list.filter(s=>s.rating>=5).length,'five-star'],[quotes.length,'testimonials you may quote']]
+      .map(s=>`<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+    $('#surveyEmpty').classList.toggle('hide',list.length>0);
+    $('#surveyList').innerHTML=list.map(s=>{
+      const a=s.answers&&typeof s.answers==='object'?s.answers:{},q=testimonial(a);
+      const rows=Object.keys(a).filter(k=>a[k]!==''&&a[k]!=null).map(k=>`<dt>${esc(label(k))}</dt><dd>${esc(val(a[k]))}</dd>`).join('');
+      return `<section class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><span class="who">${esc(s.couple||s.name||'Client')}</span> <span class="muted small">${esc(day(s.date))}</span></div><span class="muted small">answered ${esc(day(s.at))}</span></div>
+        <div class="stars" aria-label="${esc(s.rating)} of 5 stars">${stars(s.rating)}</div>
+        ${q?`<div class="quote">“${esc(q)}”${s.name?` <span class="muted small">— ${esc(s.name)}</span>`:''}</div><div class="acts"><button class="btn sm" type="button" data-q="${esc(q)}${s.name?' — '+esc(s.name):''}">Copy testimonial</button></div>`:''}
+        ${rows?`<dl class="ans">${rows}</dl>`:''}
+      </section>`;
+    }).join('');
+  });
+}
+$('#surveyList').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)copy(b,b.dataset.q)});
+
+/* ---------- start ---------- */
+$('#keyForm').onsubmit=e=>{e.preventDefault();const v=$('#keyIn').value.trim();if(v.length<16){$('#keyMsg').textContent='The key is at least 16 characters.';return}EP.adminKey(v);$('#keyIn').value='';load()};
+$('#lockBtn').onclick=()=>{EP.adminKey('');events=[];leads=[];sel='';needKey('Signed out.')};
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
