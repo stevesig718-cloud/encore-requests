@@ -108,6 +108,15 @@ $('#name').textContent=a.name;
 if(a.logo_url&&/^https:\/\//.test(a.logo_url)){$('#logo').src=a.logo_url;$('#logo').alt=a.name+' logo';$('#logo').classList.remove('hide')}
 $('#where').textContent=a.is_open&&a.venue?`Live tonight at ${a.venue}`:(a.city||'');
 $('#status').innerHTML=a.is_open?`<strong>Requests are open${a.venue?' at '+esc(a.venue):''}!</strong><p class="mute" style="margin:.4em 0 0">Pick a song below and send it in.</p>`:'<strong>Requests are closed right now.</strong><p class="mute" style="margin:.4em 0 0">Follow along below for the next show.</p>';
+// Event guest link (?e=<guestId>) from Encore Plan: the client's Do Not Play list and closing date.
+let ev=null;const eid=q.get('e')||'';
+if(/^[A-Za-z0-9_-]{16}$/.test(eid)){try{const {data:g}=await sb.rpc('plan_guest',{g:eid});if(g&&g.ok&&g.band===h)ev=g}catch(_){}}
+if(ev){
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(ev.date||'')?new Date(ev.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
+  $('#where').textContent=[ev.couple,d].filter(Boolean).join(' · ');
+  if(ev.closed){a.is_open=false;$('#status').innerHTML='<strong>Requests for this event are closed.</strong><p class="mute" style="margin:.4em 0 0">Thanks for celebrating! Follow along below for the next show.</p>'}
+  else if(ev.couple)$('#status').insertAdjacentHTML('afterbegin',`<p class="mute" style="margin:0 0 .4em">Song requests for ${esc(ev.couple)}</p>`);
+}
 if(a.about){$('#about').textContent=a.about;$('#aboutBox').classList.remove('hide')}
 const L=$('#links'),add=(href,txt,ghost)=>{if(!href)return;const x=document.createElement('a');x.className='btn'+(ghost?' ghost':'');x.href=href;x.textContent=txt;x.target=/^https:/.test(href)?'_blank':'';x.rel='noopener';L.appendChild(x)};
 const s=a.socials||{};
@@ -117,7 +126,7 @@ else if(a.email)add('mailto:'+a.email,`Book ${a.name}`);
 if(a.phone)add('tel:'+a.phone.replace(/[^0-9+]/g,''),`Call ${a.phone}`,true);
 $('#msg').classList.add('hide');$('#act').classList.remove('hide');
 follow(sb,a,h);
-guest(sb,a,h);
+guest(sb,a,h,ev);
 })();
 
 /* ---------- follow the act (email list, text alerts) ---------- */
@@ -145,7 +154,7 @@ function follow(sb,a,h){
 
 /* ---------- guest requests ---------- */
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function guest(sb,a,h){
+async function guest(sb,a,h,ev){
 const $=s=>document.querySelector(s),CFG=window.ENCORE||{};
 const money=n=>'$'+(+n%1?(+n).toFixed(2):String(+n));
 let token=localStorage.getItem('encore_guest');
@@ -184,7 +193,11 @@ if(!a.is_open)return;
 
 /* song list */
 const {data:list}=await sb.rpc('act_songs',{act_handle:h});
-const songs=list||[];
+// The client's Do Not Play songs never show in the list and can't be typed in.
+const nk=t=>String(t||'').toLowerCase().replace(/&/g,' and ').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/^the /,'').trim();
+const dnp=((ev&&ev.dnp)||[]).map(x=>({t:nk(x.t),a:nk(x.a)})).filter(x=>x.t);
+const blocked=(t,ar)=>{const T=nk(t),A=nk(ar);return dnp.some(x=>x.t===T&&(!x.a||!A||x.a===A||A.includes(x.a)||x.a.includes(A)))};
+const songs=(list||[]).filter(s=>!blocked(s.title,s.artist));
 const groups=[...new Set([...(a.decades||[]),...(a.styles||[])])].filter(g=>songs.some(s=>s.decade===g||(s.styles||'').split('|').includes(g)));
 let group=groups.includes(a.open_on)?a.open_on:'',pick=null;
 $('#reqBox').classList.remove('hide');
@@ -246,6 +259,7 @@ $('#send').onclick=async()=>{
   const song=pick?pick.title:$('#oSong').value.trim(),artist=pick?pick.artist:$('#oArtist').value.trim();
   const m=$('#sendMsg');m.className='';
   if(!song){m.className='bad';m.textContent='Pick a song above or type one in.';return}
+  if(blocked(song,artist)){m.className='bad';m.textContent='Sorry, the hosts asked us not to play that one tonight. Please pick another song.';return}
   if(pays.length&&tip>0&&(tip<1||tip>500)){m.className='bad';m.textContent='Tips can be $1 to $500.';return}
   if(pays.length&&tip<min){m.className='bad';m.textContent=`The minimum tip is ${money(min)}.`;return}
   const card=tip>0&&pay==='card';
