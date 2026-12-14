@@ -22,3 +22,12 @@ Until Booyah! moves to the new request page, its short link forwards to the curr
 
 ## Data separation
 Every table has row-level security. Members see and edit only their own act; guests read only the `acts_public` view; acts are created only by redeeming an invite (`claim_invite`). Logos live in the public `logos` bucket, one folder per act id, writable only by that act's members.
+
+## Phase 2: song lists, requests, live queue
+
+Run `supabase/phase2.sql` in the SQL editor once (safe to run again). It adds:
+
+- `songs`: each act's request list (only its members can read or edit it directly; guests read it through `act_songs(handle)`).
+- `requests`: guest requests. Guests can only add through `submit_request(...)`, which checks the act is open, the tip is $0 or $1 to $500 and meets the act's minimum, and limits 15 requests per phone per hour.
+- `my_requests(token)`: a guest's own requests from the last 12 hours. The guest page checks it every 20 seconds and shows a Pay button only after the act taps Played. Skipped songs are never charged.
+- Realtime on `requests`, so the act's Queue tab updates live.
