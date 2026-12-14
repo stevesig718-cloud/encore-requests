@@ -76,6 +76,17 @@ someone sends a message, or run `setup` again after updating Code.gs.
 Finishing a section already emails `NOTIFY_EMAIL` ("Sam & Pat finished their
 timeline", plus what is still open).
 
+## Shared files
+
+The couple's Overview has a **Shared files** card, and the admin page's
+**Messages & files** panel lists the same files with a **Share a file** button.
+Files (PDF, photos, Word, Excel, text, audio; up to 10 MB, 40 per event) are saved
+in your Google Drive in a private folder **Encore Plan Files**, one sub-folder per
+event, and listed in the `Plan Files` tab. Nothing is shared publicly: downloads
+go through the script, which only hands out files listed for that event's private
+key. Nothing ever deletes a file. Because this uses Drive, Google asks you to
+approve Drive access the next time you run `setup` after updating Code.gs.
+
 ## Planning forms
 
 `plan/form.js` draws the planning form from a JSON template and is shared by

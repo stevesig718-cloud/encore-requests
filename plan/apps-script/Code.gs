@@ -31,6 +31,11 @@ var MSG_TAB = 'Plan Messages';
 var MSG_COLS = ['key', 'at', 'from', 'text', 'read'];
 var MAX_MSGS = 300;   // per event, stops a runaway link from filling the Sheet
 var MAX_MSG_LEN = 2000;
+var FILE_TAB = 'Plan Files';
+var FILE_COLS = ['key', 'id', 'name', 'size', 'mime', 'from', 'at'];
+var MAX_FILE = 10 * 1024 * 1024;  // 10 MB per file
+var MAX_FILES = 40;               // per event
+var FILE_TYPES = /^(application\/pdf|image\/(jpeg|png|gif|webp|heic|heif)|text\/(plain|csv)|audio\/(mpeg|mp3|mp4|x-m4a|m4a|wav|x-wav|aac)|application\/(msword|vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|vnd\.ms-excel))$/;
 var MAX_JSON = 45000; // stays under the 50,000-character Sheet cell limit
 
 function setup() {
@@ -39,6 +44,7 @@ function setup() {
   ensureTab_(ss, DATA_TAB, DATA_COLS);
   ensureTab_(ss, LOG_TAB, LOG_COLS);
   ensureTab_(ss, MSG_TAB, MSG_COLS);
+  ensureTab_(ss, FILE_TAB, FILE_COLS);
 }
 
 function doGet(e) {
@@ -65,6 +71,10 @@ function handle_(p) {
       case 'message': return out_(postMessage_(p.k, 'client', p.text));
       case 'admin.messages': admin_(p); return out_(adminMessages_(p.k));
       case 'admin.reply': admin_(p); return out_(postMessage_(p.k, 'dj', p.text));
+      case 'file.upload': return out_(uploadFile_(p.k, 'client', p));
+      case 'file.get': return out_(getFile_(p.k, p.id));
+      case 'admin.file.upload': admin_(p); return out_(uploadFile_(p.k, 'dj', p));
+      case 'admin.file.get': admin_(p); return out_(getFile_(p.k, p.id));
       default: return out_({ok: false, error: 'unknown action'});
     }
   } catch (err) {
@@ -90,6 +100,7 @@ function getEvent_(key, full) {
     pub.sections[r.section] = {data: data, updated: r.updated ? new Date(r.updated).toISOString() : '', complete: r.complete === true || r.complete === 'TRUE'};
   });
   pub.messages = messages_(key);
+  pub.files = files_(key);
   return {ok: true, event: pub};
 }
 
@@ -175,7 +186,7 @@ function adminMessages_(key) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try { markRead_(msgSheet_(), key); } finally { lock.releaseLock(); }
-  return {ok: true, messages: messages_(key)};
+  return {ok: true, messages: messages_(key), files: files_(key)};
 }
 
 function markRead_(sh, key) {
@@ -205,6 +216,65 @@ function notifyMessage_(ev, from, text) {
     mail_(ev.key, 'msg-out', String(ev.email), 'A reply about your event',
       ['Hi ' + ev.couple + ', you have a new message in your planner:', short, 'Read and reply here: ' + planLink_(ev)]);
   }
+}
+
+/* ---------- shared files ---------- */
+
+// Files are stored in Steve's Google Drive, in a private folder "Encore Plan Files"
+// (one sub-folder per event). Nothing is shared publicly: downloads go through this
+// script, which only hands out files listed for that event's key in the Plan Files tab.
+// Nothing here ever deletes a file.
+function filesFolder_(ev) {
+  var props = PropertiesService.getScriptProperties();
+  var rootId = props.getProperty('FILES_FOLDER_ID'), root = null;
+  if (rootId) { try { root = DriveApp.getFolderById(rootId); } catch (err) { root = null; } }
+  if (!root) { root = DriveApp.createFolder('Encore Plan Files'); props.setProperty('FILES_FOLDER_ID', root.getId()); }
+  var name = ymd_(ev.date) + ' ' + String(ev.couple || 'Event').replace(/[\/\\]/g, '-') + ' (' + String(ev.key).slice(0, 6) + ')';
+  var it = root.getFoldersByName(name);
+  return it.hasNext() ? it.next() : root.createFolder(name);
+}
+
+function files_(key) {
+  var sh = sheet_().getSheetByName(FILE_TAB);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0] === key; }).map(function (r) {
+    return {id: String(r[1]), name: unclean_(r[2]), size: Number(r[3]) || 0, mime: String(r[4]), from: r[5] === 'dj' ? 'dj' : 'client', at: r[6] ? new Date(r[6]).toISOString() : ''};
+  });
+}
+
+function uploadFile_(key, from, p) {
+  var name = String(p.name || '').replace(/[\u0000-\u001f\/\\]/g, ' ').trim().slice(0, 120);
+  var mime = String(p.mime || '').toLowerCase();
+  if (!name || !p.data) return {ok: false, error: 'no file'};
+  if (!FILE_TYPES.test(mime)) return {ok: false, error: 'That file type is not allowed. Use PDF, photos, Word, Excel, text or audio files.'};
+  var bytes = Utilities.base64Decode(String(p.data));
+  if (bytes.length > MAX_FILE) return {ok: false, error: 'That file is over 10 MB.'};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var ev;
+  try {
+    ev = findEvent_(key);
+    if (!ev) return {ok: false, error: 'not found'};
+    var ss = sheet_(), sh = ss.getSheetByName(FILE_TAB) || ensureTab_(ss, FILE_TAB, FILE_COLS);
+    var count = sh.getDataRange().getValues().filter(function (r) { return r[0] === key; }).length;
+    if (count >= MAX_FILES) return {ok: false, error: 'This event already has ' + MAX_FILES + ' files. Please email anything else.'};
+    var file = filesFolder_(ev).createFile(Utilities.newBlob(bytes, mime, name));
+    sh.appendRow([key, file.getId(), clean_(name), bytes.length, mime, from, new Date()]);
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    notifyMessage_(ev, from, (from === 'dj' ? 'We shared a file with you: ' : 'Shared a file: ') + name);
+  } catch (err) { /* never block an upload on email */ }
+  return {ok: true, files: files_(key)};
+}
+
+function getFile_(key, id) {
+  if (!findEvent_(key)) return {ok: false, error: 'not found'};
+  var f = files_(key).filter(function (x) { return x.id === String(id || ''); })[0];
+  if (!f) return {ok: false, error: 'not found'};
+  var blob = DriveApp.getFileById(f.id).getBlob();
+  return {ok: true, name: f.name, mime: f.mime, data: Utilities.base64Encode(blob.getBytes())};
 }
 
 /* ---------- shareable timeline (read only) ---------- */
