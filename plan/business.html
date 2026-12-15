@@ -294,7 +294,7 @@ function renderDetail(){
 
     <h3>Price and terms</h3>
     <form id="termsForm" class="form">
-      <label class="wide">Package<input name="package" value="${esc(m.package)}" placeholder="Premium DJ + MC, 5 hours"></label>
+      <label class="wide">Package<textarea name="package" rows="3" maxlength="2000" placeholder="Premium DJ + MC, 5 hours">${esc(m.package)}</textarea></label>
       <label>Total ($)<input name="total" inputmode="decimal" value="${esc(dollars(m.total))}"></label>
       <label>Deposit ($)<input name="deposit" inputmode="decimal" value="${esc(dollars(m.deposit))}"></label>
       <label>Deposit due<input name="depositDue" type="date" value="${esc(m.depositDue||'')}"></label>
