@@ -37,14 +37,45 @@ The old Google Apps Script back end (`plan/apps-script/`) is untouched and still
 
 ## Per-act settings
 
-`plan_settings` (one row per act, defaults used until saved): time zone (default America/New_York),
-events per day for the availability checker (1), no planning lockout by default (0 days),
-survey and balance reminder timing, notify email, review link, emails on/off.
-Read/write with `admin.settings` / `admin.settings.save`.
+Each act edits them on `plan/settings.html` (Settings button on Events). `plan_settings` holds one row per act,
+with defaults until saved:
+- business name, contract signer, standard package and deposit %
+- time zone (default America/New_York)
+- events per day for the availability checker (default 1)
+- planning lock (default 0 days, meaning no lockout)
+- alert email
+- "Email my clients automatically" (`emails_on`)
+- survey timing
+- review links (`reviews`)
+- Instant Quote prices (`pricing`)
+
+Read/write with `admin.settings` / `admin.settings.save`. Contracts, the quote page (public `pricing` action)
+and surveys use them. An act without prices gets a quote page that only checks the date and sends the request.
+
+## Emails (Resend)
+
+Mail goes from `plan@encoremix.com` through a free Resend account (domain encoremix.com, DNS in Cloudflare).
+
+1. Run `supabase/plan-mail.sql` (it adds `svc_plan_mail_due`, `svc_plan_mail_claim` and `svc_plan_mail_done`).
+2. Deploy `supabase/functions/plan-mail` with **Verify JWT OFF**. It is self-contained and can be pasted into the dashboard editor.
+3. Add the Edge Function secret `RESEND_API_KEY`. Steve creates it in Resend; it never goes in the repo.
+4. Run `supabase/plan-mail-cron.sql`, which calls the function every 15 minutes (pg_cron + pg_net).
+
+**What gets sent.** Each email is claimed in `plan_email_log` first, so it goes out at most once.
+- **Client emails**, only when the act turned them on:
+  - welcome with planning links (events created in the last 3 days)
+  - reminders 45 days out (form), 30 days (music), 14 days (timeline) and 7 days (anything still open)
+  - thank-you with the survey and review links, sent survey-days after the event
+- **Alerts to the act**, always:
+  - a client message
+  - a section marked complete
+  - a survey filled in
+  - a new Instant Quote request
+
+Client emails come from the act's business name, and replies go to its alert email. The function sends
+at most 60 per run (the Resend free plan allows 100 a day).
 
 ## Not moved yet
 
-- **Emails** (welcome, reminders, "client finished", new message, balance due, survey). On Google these are
-  still dry-run only. Next step: a scheduled Edge Function with an email service (for example Resend) using
-  `plan_email_log` so nothing is sent twice. Until then the act sends the links by hand.
+- **Balance-due reminders** for card payments wait until Stripe is connected.
 - **Old Google data**: the "Plan Events" tab holds test events only; nothing needs to be copied.

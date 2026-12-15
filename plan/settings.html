@@ -91,8 +91,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--a2);outline-offs
         </select></label>
         <label>Events you can play per day<input name="max_events_per_day" type="number" min="1" max="20" inputmode="numeric"></label>
         <label>Planning locks (days before the event, 0 = never)<input name="default_lockout_days" type="number" min="0" max="120" inputmode="numeric"></label>
-        <label>Send client alerts to (email)<input name="notify_email" type="email" maxlength="200" placeholder="you@example.com"></label>
       </div>
+    </section>
+
+    <section class="card">
+      <h2>Emails</h2>
+      <label class="toggle"><input type="checkbox" name="emails_on"> Email my clients automatically</label>
+      <p class="muted small" style="margin:6px 0 0">Sent from your business name. When a client replies, it goes to your alert email below.</p>
+      <ul class="muted small" style="margin:6px 0 0;padding-left:20px">
+        <li>Welcome email with their planning links when you add an event with a client email</li>
+        <li>Reminders 45 days out (planning form), 30 days (music), 14 days (timeline) and 7 days (anything still open)</li>
+        <li>Thank-you with your survey and review links a few days after the event</li>
+      </ul>
+      <div class="form">
+        <label>Your alert email<input name="notify_email" type="email" maxlength="200" placeholder="you@example.com"></label>
+        <label>Survey email (days after the event)<input name="survey_days_after" type="number" min="0" max="60" inputmode="numeric"></label>
+      </div>
+      <p class="muted small" style="margin:8px 0 0">We always email you when a client sends a message, finishes a planning step or fills in the survey, and when someone requests a date on your quote page. Leave the alert email blank to use your profile or sign-in email.</p>
     </section>
 
     <section class="card">
@@ -197,6 +212,8 @@ function fill(r){
   if(!f.business_name.value)f.business_name.placeholder=act.name||'Your DJ or band name';
   f.deposit_percent.value=s.deposit_percent!=null?s.deposit_percent:30;
   f.max_events_per_day.value=s.max_events_per_day||1;
+  f.emails_on.checked=!!s.emails_on;
+  f.survey_days_after.value=s.survey_days_after!=null?s.survey_days_after:2;
   f.default_lockout_days.value=s.default_lockout_days!=null?s.default_lockout_days:0;
   const tz=s.timezone||'America/New_York';if(![...f.timezone.options].some(o=>o.value===tz))f.timezone.add(new Option(tz,tz));f.timezone.value=tz;
   $('#revs').innerHTML='';(Array.isArray(s.reviews)?s.reviews:[]).forEach(revRow);
@@ -255,7 +272,8 @@ function collect(){
     business_name:f.business_name.value,signer_name:f.signer_name.value,package_default:f.package_default.value,
     deposit_percent:num(f.deposit_percent.value,0,100)??30,timezone:f.timezone.value,
     max_events_per_day:num(f.max_events_per_day.value,1,20)||1,default_lockout_days:num(f.default_lockout_days.value,0,120)??0,
-    notify_email:f.notify_email.value.trim(),reviews:reviews,pricing:pricing}};
+    notify_email:f.notify_email.value.trim(),emails_on:f.emails_on.checked,
+    survey_days_after:num(f.survey_days_after.value,0,60)??2,reviews:reviews,pricing:pricing}};
 }
 f.addEventListener('submit',ev=>{
   ev.preventDefault();
