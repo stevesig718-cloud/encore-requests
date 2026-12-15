@@ -42,9 +42,9 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;word-break:break-word}
 input[type=text],input[type=number],textarea{width:100%;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px Inter,sans-serif}
 input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
 label.lab{display:block;font-weight:600;margin:14px 0 6px}
-.big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:4px 0 12px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:4px 0 12px}
 .big div{border:1px solid var(--line);border-radius:14px;padding:8px 4px}
-.big b{display:block;font:900 22px/1.1 Archivo,sans-serif}
+.big b{display:block;font:900 clamp(16px,4.6vw,22px)/1.1 Archivo,sans-serif;white-space:nowrap}
 .big span{color:var(--mute);font-size:12px}
 .big .bal b{color:var(--a3)}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
