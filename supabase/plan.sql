@@ -35,6 +35,14 @@ create table if not exists public.plan_settings (
   updated_at          timestamptz not null default now()
 );
 
+-- Added 2026-12-15: what each act sets on plan/settings.html (contract, quote page, survey).
+alter table public.plan_settings add column if not exists business_name   text check (char_length(business_name) <= 100);   -- on contracts; default = act name
+alter table public.plan_settings add column if not exists signer_name     text check (char_length(signer_name) <= 100);     -- who countersigns
+alter table public.plan_settings add column if not exists package_default text check (char_length(package_default) <= 200);
+alter table public.plan_settings add column if not exists deposit_percent int  not null default 30 check (deposit_percent between 0 and 100);
+alter table public.plan_settings add column if not exists pricing         jsonb;                                            -- Instant Quote prices (same shape as plan/templates/pricing.json)
+alter table public.plan_settings add column if not exists reviews         jsonb not null default '[]'::jsonb;              -- [{name, url}] shown after a good survey
+
 create table if not exists public.plan_events (
   id               uuid primary key default gen_random_uuid(),
   act_id           uuid not null references public.acts(id) on delete cascade,
@@ -279,10 +287,13 @@ end $$;
 -- What the client pages show about the act (name, logo, contact, colours). Nothing private.
 create or replace function public.plan_act_info(p_act uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('handle', handle, 'name', name, 'logo', coalesce(logo_url, ''), 'email', coalesce(email, ''),
-    'phone', coalesce(phone, ''), 'colors', colors, 'booking', coalesce(booking_url, ''),
-    'requestLink', 'https://encorerequest.com/' || handle)
-  from acts where id = p_act
+  select jsonb_build_object('handle', a.handle, 'name', a.name, 'logo', coalesce(a.logo_url, ''), 'email', coalesce(a.email, ''),
+    'phone', coalesce(a.phone, ''), 'colors', a.colors, 'booking', coalesce(a.booking_url, ''),
+    'requestLink', 'https://encorerequest.com/' || a.handle,
+    'plan', jsonb_build_object('business', coalesce(nullif(s.business_name, ''), a.name), 'signer', coalesce(s.signer_name, ''),
+      'package', coalesce(s.package_default, ''), 'depositPercent', coalesce(s.deposit_percent, 30),
+      'reviews', coalesce(s.reviews, '[]'::jsonb), 'hasPricing', s.pricing is not null))
+  from acts a left join plan_settings s on s.act_id = a.id where a.id = p_act
 $$;
 
 create or replace function public.plan_iso(t timestamptz) returns text language sql immutable as $$
@@ -574,11 +585,13 @@ begin
 
     when 'admin.settings' then
       select * into s from plan_settings where plan_settings.act_id = v_act;
-      return jsonb_build_object('ok', true, 'settings', coalesce(to_jsonb(s) - 'act_id', jsonb_build_object(
-        'timezone', 'America/New_York', 'max_events_per_day', 1, 'survey_days_after', 2, 'balance_remind_days', 7, 'default_lockout_days', 0, 'emails_on', false)));
+      return jsonb_build_object('ok', true, 'act', public.plan_act_info(v_act), 'settings', coalesce(to_jsonb(s) - 'act_id', jsonb_build_object(
+        'timezone', 'America/New_York', 'max_events_per_day', 1, 'survey_days_after', 2, 'balance_remind_days', 7, 'default_lockout_days', 0,
+        'emails_on', false, 'deposit_percent', 30, 'reviews', '[]'::jsonb)));
 
     when 'admin.settings.save' then
       e := coalesce(body->'settings', '{}'::jsonb);
+      if octet_length(e::text) > 40000 then return jsonb_build_object('ok', false, 'error', 'too large'); end if;
       if e ? 'timezone' and not exists (select 1 from pg_timezone_names where name = e->>'timezone') then
         return jsonb_build_object('ok', false, 'error', 'unknown time zone');
       end if;
@@ -592,7 +605,17 @@ begin
         survey_days_after = coalesce(nullif(e->>'survey_days_after', '')::int, survey_days_after),
         balance_remind_days = coalesce(nullif(e->>'balance_remind_days', '')::int, balance_remind_days),
         default_lockout_days = coalesce(nullif(e->>'default_lockout_days', '')::int, default_lockout_days),
-        emails_on = coalesce((e->>'emails_on')::boolean, emails_on), updated_at = now()
+        emails_on = coalesce((e->>'emails_on')::boolean, emails_on),
+        business_name = case when e ? 'business_name' then nullif(left(trim(e->>'business_name'), 100), '') else business_name end,
+        signer_name = case when e ? 'signer_name' then nullif(left(trim(e->>'signer_name'), 100), '') else signer_name end,
+        package_default = case when e ? 'package_default' then nullif(left(trim(e->>'package_default'), 200), '') else package_default end,
+        deposit_percent = least(100, greatest(0, coalesce(nullif(e->>'deposit_percent', '')::int, deposit_percent))),
+        pricing = case when e ? 'pricing' then (case when jsonb_typeof(e->'pricing') = 'object' and jsonb_typeof(e->'pricing'->'types') = 'array'
+                                                         and jsonb_array_length(e->'pricing'->'types') > 0 then e->'pricing' end) else pricing end,
+        reviews = case when e ? 'reviews' then coalesce((select jsonb_agg(jsonb_build_object('name', left(r->>'name', 40), 'url', r->>'url'))
+                         from jsonb_array_elements(case when jsonb_typeof(e->'reviews') = 'array' then e->'reviews' else '[]'::jsonb end) r
+                         where coalesce(r->>'url', '') ~ '^https://[^\s]+$' and coalesce(r->>'name', '') <> ''), '[]'::jsonb) else reviews end,
+        updated_at = now()
       where plan_settings.act_id = v_act;
       return jsonb_build_object('ok', true);
 
@@ -603,6 +626,13 @@ begin
   end if;
 
   -- ===== public: quote page and availability (by the act's link name) =====
+  if a = 'pricing' then
+    select id into v_act from acts where handle = lower(coalesce(body->>'act', body->>'band', '')) and status = 'active';
+    if v_act is null then return jsonb_build_object('ok', false, 'error', 'not found'); end if;
+    return jsonb_build_object('ok', true, 'act', public.plan_act_info(v_act),
+      'pricing', (select pricing from plan_settings where plan_settings.act_id = v_act));
+  end if;
+
   if a in ('avail', 'quote.request') then
     select id into v_act from acts where handle = lower(coalesce(body->>'act', body->>'band', '')) and status = 'active';
     if v_act is null then return jsonb_build_object('ok', false, 'error', 'not found'); end if;

@@ -40,9 +40,12 @@
     tpl = tpl || {};
     info = info || {};
     var d = tpl.defaults || {};
+    // Cloud (encoremix.com): each act's own settings replace the Booyah! template defaults.
+    var cp = window.EncoreCloud && EncoreCloud.act && EncoreCloud.act.plan;
+    if (cp) d = {business: cp.business || (EncoreCloud.act.name) || 'Your DJ/band', djName: cp.signer || '', package: cp.package || ''};
     var total = Math.round(Number(info.total) || 0), deposit = Math.round(Number(info.deposit) || 0);
     var raw = {
-      business: info.business || d.business || 'Booyah!',
+      business: info.business || d.business || (cp ? 'Your DJ/band' : 'Booyah!'),
       djName: info.djName || d.djName || '',
       couple: info.couple || '',
       type: info.type || 'Event',
