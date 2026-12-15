@@ -119,6 +119,8 @@ function fill(){
   $('#dTip').value=a.tip_default??5;$('#dMin').value=a.tip_min??0;$('#dOpts').value=(a.tip_options||[]).join(', ');
   $('#dDecades').value=(a.decades||[]).join(', ');$('#dStyles').value=(a.styles||[]).join(', ');setOpenOptions();
   $('#pV').value=p.venmo||'';$('#pCa').value=p.cashapp||'';$('#pPp').value=p.paypal||'';
+  const off=Array.isArray(p.off)?p.off:[];$$('[data-pay]').forEach(x=>x.checked=!off.includes(x.dataset.pay));
+  const st=a.settings||{};$('#dMode').value=['list','any','both'].includes(st.song_mode)?st.song_mode:'list';
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
@@ -150,7 +152,8 @@ $$('[data-save]').forEach(b=>b.onclick=async()=>{
     const opts=[...new Set(list($('#dOpts').value).map(n=>Math.round(+n)).filter(n=>n>0&&n<=500))].sort((x,y)=>x-y).slice(0,8);
     if(tip&&tip<min){toast('The suggested tip cannot be below the minimum.',true);b.disabled=false;return}
     patch={tip_default:tip,tip_min:min,tip_options:opts.length?opts:[2,5,10,20],decades:list($('#dDecades').value),styles:list($('#dStyles').value),open_on:$('#dOpen').value||null,
-      pay_handles:{venmo:$('#pV').value.trim().replace(/^@/,'')||undefined,cashapp:$('#pCa').value.trim().replace(/^\$/,'')||undefined,paypal:$('#pPp').value.trim()||undefined}};
+      pay_handles:{venmo:$('#pV').value.trim().replace(/^@/,'')||undefined,cashapp:$('#pCa').value.trim().replace(/^\$/,'')||undefined,paypal:$('#pPp').value.trim()||undefined,off:$$('[data-pay]').filter(x=>!x.checked).map(x=>x.dataset.pay)},
+      settings:Object.assign({},act.settings||{},{song_mode:$('#dMode').value})};
   }
   await save(patch);b.disabled=false;
 });
@@ -169,18 +172,41 @@ $('#logoFile').onchange=async e=>{
 };
 
 /* ---------- link, QR ---------- */
+// QR codes use the highest error correction (H), so they still scan when printed huge, scuffed or partly covered.
+let qrM=null;
 function drawQr(link){
   if(!window.qrcode){$('#qr').textContent='';return}
-  const q=qrcode(0,'M');q.addData(link);q.make();
-  $('#qr').innerHTML=q.createSvgTag({cellSize:8,margin:4,scalable:true});
+  const q=qrcode(0,'H');q.addData(link);q.make();
+  const n=q.getModuleCount();qrM=[];for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(q.isDark(r,c));qrM.push(row)}
+  $('#qr').innerHTML=qrSvg(false);
 }
-$('#dlQr').onclick=()=>{
-  const svg=$('#qr svg');if(!svg)return;
-  const img=new Image(),c=document.createElement('canvas');c.width=c.height=1200;
-  img.onload=()=>{const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.drawImage(img,0,0,1200,1200);
-    const a=document.createElement('a');a.download=`${act.handle}-request-qr.png`;a.href=c.toDataURL('image/png');a.click()};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-};
+function qrSvg(print){
+  const n=qrM.length,m=4,t=n+2*m;let d='';
+  qrM.forEach((row,r)=>row.forEach((on,c)=>{if(on)d+=`M${c+m} ${r+m}h1v1h-1z`}));
+  const size=print?' width="36in" height="36in"':'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}"${size} shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+function qrPdf(){
+  // One 36 x 36 inch page (2592 pt), black squares on white: vector, sharp at any size.
+  const n=qrM.length,m=4,t=n+2*m,P=2592,u=P/t;let ops='1 1 1 rg 0 0 '+P+' '+P+' re f\n0 0 0 rg\n';
+  qrM.forEach((row,r)=>row.forEach((on,c)=>{if(on)ops+=`${((c+m)*u).toFixed(3)} ${(P-(r+m+1)*u).toFixed(3)} ${u.toFixed(3)} ${u.toFixed(3)} re\n`}));ops+='f\n';
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${P} ${P}] /Contents 4 0 R /Resources << >> >>`,
+    `<< /Length ${ops.length} >>\nstream\n${ops}endstream`];
+  let out='%PDF-1.4\n';const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  return out;
+}
+function dl(name,blob){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+$('#dlQr').onclick=()=>{if(!qrM)return;
+  const n=qrM.length,m=4,t=n+2*m,S=4000,u=Math.floor(S/t),W=u*t,c=document.createElement('canvas');c.width=c.height=W;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,W);x.fillStyle='#000';
+  qrM.forEach((row,r)=>row.forEach((on,k)=>{if(on)x.fillRect((k+m)*u,(r+m)*u,u,u)}));
+  c.toBlob(b=>dl(`${act.handle}-qr-${W}px.png`,b),'image/png')};
+$('#dlSvg').onclick=()=>{if(qrM)dl(`${act.handle}-qr-print.svg`,new Blob([qrSvg(true)],{type:'image/svg+xml'}))};
+$('#dlPdf').onclick=()=>{if(qrM)dl(`${act.handle}-qr-36in.pdf`,new Blob([qrPdf()],{type:'application/pdf'}))};
 const copy=async()=>{try{await navigator.clipboard.writeText(linkFor(act.handle));toast('Link copied')}catch(e){toast(linkFor(act.handle))}};
 $('#copyLink').onclick=copy;$('#copyLink2').onclick=copy;
 $('#hSave').onclick=async()=>{
@@ -343,6 +369,33 @@ async function addSongs(list,msg){
 }
 $('#sAdd').onclick=async()=>{const l=parseSongs($('#sPaste').value);if(!l.length){toast('Paste at least one song first.',true);return}
   $('#sAdd').disabled=true;await addSongs(l);$('#sAdd').disabled=false;$('#sPaste').value=''};
+$('#oAdd').onclick=async()=>{const t=$('#oT').value.trim();if(!t){toast('Type the song title first.',true);return}
+  $('#oAdd').disabled=true;await addSongs([{title:t.slice(0,120),artist:$('#oA').value.trim().slice(0,120),decade:$('#oD').value.trim().slice(0,20),styles:$('#oS').value.split(/[|,/]/).map(x=>x.trim()).filter(Boolean).join('|').slice(0,80)}],'Song added');
+  $('#oAdd').disabled=false;['#oT','#oA','#oD','#oS'].forEach(i=>$(i).value='');$('#oT').focus()};
+$('#sTpl').onclick=()=>{const csv='Title,Artist,Decade,Genre\r\nMr. Brightside,The Killers,2000s,Rock\r\nWagon Wheel,Darius Rucker,2010s,Country\r\n';
+  const a=document.createElement('a');a.download='encore-song-list-template.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000)};
+function csvRows(text){const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','||c==='\t'||c===';'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);out.push(row)}return out}
+function rowsToSongs(rows){
+  rows=rows.map(r=>r.map(x=>String(x??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return[];
+  const hd=rows[0].map(x=>x.toLowerCase());const find=re=>hd.findIndex(x=>re.test(x));
+  let ti=find(/^(title|song|song title|track|name)$/),ai=find(/^(artist|band|performer|by)$/),di=find(/^(decade|year|era)$/),si=find(/^(genre|style|styles|category)$/);
+  let body=rows;if(ti>=0)body=rows.slice(1);else{ti=0;ai=1;di=2;si=3}
+  return body.map(r=>{let d=r[di]||'';
+    if(/^\d{4}$/.test(r[di]||''))d=(+r[di]<2000?String(r[di]).slice(2,3)+'0s':String(r[di]).slice(0,3)+'0s');
+    return {title:(r[ti]||'').slice(0,120),artist:(ai>=0?r[ai]||'':'').slice(0,120),decade:(di>=0?d:'').slice(0,20),styles:(si>=0?r[si]||'':'').split(/[|,/]/).map(x=>x.trim()).filter(Boolean).join('|').slice(0,80)}}).filter(s=>s.title)}
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+$('#sFile').onchange=async()=>{const f=$('#sFile').files[0];if(!f)return;const m=$('#sFileMsg');m.className='mute';m.textContent='Reading '+f.name+'...';
+  try{let rows;
+    if(/\.(xlsx|xls)$/i.test(f.name)){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
+    else rows=csvRows(await f.text());
+    const list=rowsToSongs(rows);if(!list.length){m.className='bad';m.textContent='No songs found. Make sure the first column is the song title.';return}
+    m.textContent=`Found ${list.length} songs. Adding...`;await addSongs(list);m.textContent=`Done: ${f.name}`;
+  }catch(e){m.className='bad';m.textContent='Could not read that file. Try saving it as .xlsx or .csv.'}
+  $('#sFile').value=''};
 $('#sClear').onclick=async()=>{
   if(!songs.length)return;
   if(!$('#sClear').dataset.armed){$('#sClear').dataset.armed='1';$('#sClear').textContent='Tap again to delete all songs';setTimeout(()=>{delete $('#sClear').dataset.armed;$('#sClear').textContent='Delete all songs'},5000);return}

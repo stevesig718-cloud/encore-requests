@@ -23,7 +23,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .song{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 4px;min-height:56px;font-weight:400;color:var(--ink)}
 .song b{display:block}.song span{color:var(--mute);font-size:.95rem}.song.on{background:var(--sel)}
-#songs{max-height:52vh;overflow-y:auto}
+#songs{max-height:52vh;overflow-y:auto}#catBox{max-height:52vh;overflow-y:auto}
 .tips{display:flex;flex-wrap:wrap;gap:8px}.tips button{flex:1 1 28%;min-width:80px;background:var(--field);border:1px solid var(--line);color:var(--ink)}.tips button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .pick{font-size:1.15rem;font-weight:800}.big{display:block;width:100%;font-size:1.15rem;padding:18px;margin-top:16px}
 .mine{border-top:1px solid var(--line);padding:12px 0}.mine:first-child{border-top:0}.mine a.btn{margin:10px 0 0}
@@ -44,6 +44,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
       <input id="find" type="search" placeholder="Search songs or artists" autocomplete="off" aria-label="Search songs">
       <div class="chips" id="chips"></div>
       <div id="songs" role="list"></div>
+      <div id="catBox" role="list"></div>
       <button class="ghost" id="other" style="width:100%;margin-top:10px">My song isn't listed</button>
       <div id="otherBox" class="hide">
         <label for="oSong">Song</label><input id="oSong" maxlength="120">
@@ -200,26 +201,50 @@ const nk=t=>String(t||'').toLowerCase().replace(/&/g,' and ').replace(/\(.*?\)|\
 const dnp=((ev&&ev.dnp)||[]).map(x=>({t:nk(x.t),a:nk(x.a)})).filter(x=>x.t);
 const blocked=(t,ar)=>{const T=nk(t),A=nk(ar);return dnp.some(x=>x.t===T&&(!x.a||!A||x.a===A||A.includes(x.a)||x.a.includes(A)))};
 const songs=(list||[]).filter(s=>!blocked(s.title,s.artist));
+// Song choice: the act's own list, any song from the public catalog, or both.
+const MODE=['list','any','both'].includes((a.settings||{}).song_mode)?a.settings.song_mode:'list';
+if(MODE==='any')songs.length=0;
+let cat=[],catQ='',catT=null;
+function catalog(q){
+  return new Promise(res=>{const cb='itc'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script');let done=false;
+    const fin=r=>{if(done)return;done=true;try{delete window[cb]}catch(_){window[cb]=undefined}sc.remove();res(r)};
+    window[cb]=d=>fin(((d&&d.results)||[]).map(x=>({title:x.trackName,artist:x.artistName})).filter(x=>x.title&&!blocked(x.title,x.artist)));
+    sc.onerror=()=>fin([]);setTimeout(()=>fin([]),8000);
+    sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=25&country=US&term='+encodeURIComponent(q)+'&callback='+cb;document.head.appendChild(sc)})}
+function catDraw(){
+  const seen=new Set(songs.map(s=>nk(s.title)+'|'+nk(s.artist)));
+  const rows=cat.filter(c=>!seen.has(nk(c.title)+'|'+nk(c.artist)));
+  $('#catBox').innerHTML=rows.length?`<p class="mute" style="margin:12px 4px 0;font-size:.9rem">${MODE==='any'?'Songs':'More songs'}</p>`+rows.map(c=>`<button type="button" class="song${pick&&pick.title===c.title&&pick.artist===c.artist?' on':''}" data-c="${cat.indexOf(c)}" role="listitem"><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></button>`).join(''):(catQ&&MODE==='any'?'<p class="mute">No match yet. Keep typing, or tap "My song isn\'t listed".</p>':'');
+}
+function catSearch(){const q=$('#find').value.trim();clearTimeout(catT);if(MODE==='list')return;
+  if(q.length<3){cat=[];catQ='';catDraw();return}
+  catT=setTimeout(async()=>{catQ=q;const r=await catalog(q);if($('#find').value.trim()!==q)return;cat=r;catDraw()},350)}
 const groups=[...new Set([...(a.decades||[]),...(a.styles||[])])].filter(g=>songs.some(s=>s.decade===g||(s.styles||'').split('|').includes(g)));
 let group=groups.includes(a.open_on)?a.open_on:'',pick=null;
 $('#reqBox').classList.remove('hide');
-if(!songs.length){$('#find').classList.add('hide');$('#other').classList.add('hide');$('#otherBox').classList.remove('hide');$('#songs').innerHTML='<p class="mute">Type your request below.</p>';showSend()}
+if(MODE==='any'){$('#find').placeholder='Search any song or artist';$('#songs').innerHTML='<p class="mute">Start typing a song or artist to search.</p>'}
+else if(!songs.length&&MODE==='list'){$('#find').classList.add('hide');$('#other').classList.add('hide');$('#otherBox').classList.remove('hide');$('#songs').innerHTML='<p class="mute">Type your request below.</p>';showSend()}
+else if(MODE==='both')$('#find').placeholder='Search songs or artists (any song)';
 function chips(){$('#chips').innerHTML=['',...groups].map(g=>`<button type="button" data-g="${esc(g)}" class="${g===group?'on':''}">${g?esc(g):'All'}</button>`).join('');$('#chips').classList.toggle('hide',!groups.length)}
 function draw(){
   const f=$('#find').value.trim().toLowerCase();
   const rows=songs.filter(s=>(f||!group||s.decade===group||(s.styles||'').split('|').includes(group))&&(!f||(s.title+' '+s.artist).toLowerCase().includes(f))).slice(0,300);
-  $('#songs').innerHTML=rows.map((s,i)=>`<button type="button" class="song${pick&&pick.title===s.title&&pick.artist===s.artist?' on':''}" data-i="${songs.indexOf(s)}" role="listitem"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></button>`).join('')||'<p class="mute">No match. Tap "My song isn\'t listed".</p>';
+  if(MODE==='any'){if(!f)$('#songs').innerHTML='<p class="mute">Start typing a song or artist to search.</p>';else $('#songs').innerHTML='';catDraw();return}
+  $('#songs').innerHTML=rows.map((s,i)=>`<button type="button" class="song${pick&&pick.title===s.title&&pick.artist===s.artist?' on':''}" data-i="${songs.indexOf(s)}" role="listitem"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></button>`).join('')||(MODE==='both'&&f.length>=3?'':'<p class="mute">No match. Tap "My song isn\'t listed".</p>');
+  catDraw();
 }
 if(songs.length){chips();draw()}
 $('#chips').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;group=b.dataset.g;$('#find').value='';chips();draw()};
-$('#find').oninput=draw;
+$('#find').oninput=()=>{draw();catSearch()};
+$('#catBox').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;pick=cat[+b.dataset.c];$('#otherBox').classList.add('hide');draw();showSend();$('#sendBox').scrollIntoView({behavior:'smooth'})};
 $('#songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;pick=songs[+b.dataset.i];$('#otherBox').classList.add('hide');draw();showSend();$('#sendBox').scrollIntoView({behavior:'smooth'})};
 $('#other').onclick=()=>{pick=null;draw();$('#otherBox').classList.remove('hide');showSend();$('#oSong').focus()};
 ['#oSong','#oArtist'].forEach(i=>$(i).oninput=showSend);
 
 /* tip + pay */
 const CARD=!!(a.card_ready&&a.stripe_account&&CFG.stripePublishableKey);
-const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>k==='card'?CARD:P[k]);
+const OFF=Array.isArray(P.off)?P.off:[];
+const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>!OFF.includes(k)&&(k==='card'?CARD:P[k]));
 const opts=[...new Set((a.tip_options||[]).map(Number).filter(n=>n>=Math.max(1,min)&&n<=500))];
 let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none';
 if(!pays.length){tip=0}
