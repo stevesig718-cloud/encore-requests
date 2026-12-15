@@ -173,8 +173,30 @@ tr.disc td:last-child{color:var(--a4)}
   window.addEventListener('load', postHeight);
 
   /* ---------- load prices ---------- */
-  fetch('templates/pricing.json', {cache: 'no-cache'}).then(function (r) { return r.json(); }).then(function (p) {
+  // Cloud (encoremix.com): each act's own prices from its Plan settings. An act with no prices
+  // yet still gets the page: event types from forms.json, no estimate, just the date request.
+  var CLOUD = !!window.EncoreCloud && (window.ENCORE_PLAN_CONFIG || {}).API === 'cloud';
+  function loadPricing() {
+    if (!CLOUD) return fetch('templates/pricing.json', {cache: 'no-cache'}).then(function (r) { return r.json(); });
+    return EP.api({a: 'pricing'}).then(function (r) {
+      var plan = (r && r.act && r.act.plan) || {};
+      if (r && r.pricing && (r.pricing.types || []).length) {
+        var p = r.pricing; if (p.depositPercent == null) p.depositPercent = plan.depositPercent || 0; return p;
+      }
+      return fetch('templates/forms.json', {cache: 'no-cache'}).then(function (x) { return x.json(); }).then(function (f) {
+        return {noPrices: true, depositPercent: 0, addons: [], types: (f.types || []).map(function (t) {
+          return {id: t.type, name: t.type, base: 0, includedHours: 4, extraHour: 0, minHours: 1, maxHours: 12};
+        })};
+      });
+    });
+  }
+  loadPricing().then(function (p) {
     PR = p;
+    if (p.noPrices) {
+      $('h3s').parentNode.hidden = true;
+      $('addons').parentNode.hidden = true;
+      $('h4s').querySelector('.step').textContent = '3';
+    }
     $('type').innerHTML = p.types.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('');
     var want = P.get('type');
     if (want && p.types.some(function (t) { return t.id === want; })) $('type').value = want;
@@ -227,7 +249,7 @@ tr.disc td:last-child{color:var(--a4)}
     return {lines: lines, adj: adj, total: Math.max(0, total), deposit: Math.round(Math.max(0, total) * (Number(PR.depositPercent) || 0) / 100), hours: hours, addons: ids};
   }
   function render() {
-    if (!PR) return;
+    if (!PR || PR.noPrices) { postHeight(); return; }
     var q = quote(), html = '';
     q.lines.forEach(function (l) { html += '<tr><td>' + esc(l[0]) + '</td><td>' + usd(l[1]) + '</td></tr>'; });
     q.adj.forEach(function (l) { html += '<tr' + (l[1] < 0 ? ' class="disc"' : '') + '><td>' + esc(l[0]) + '</td><td>' + (l[1] < 0 ? '−' + usd(-l[1]) : usd(l[1])) + '</td></tr>'; });
@@ -279,7 +301,7 @@ tr.disc td:last-child{color:var(--a4)}
       btn.disabled = false; btn.textContent = 'Send my request';
       if (!r || !r.ok) { err.textContent = r && r.error === 'network' ? 'Could not send. Check your connection and try again.' : 'Could not send: ' + ((r && r.error) || 'please try again') + '.'; return postHeight(); }
       $('app').classList.add('hide');
-      $('doneTxt').textContent = 'Your request for ' + EP.fmtDate(date) + (PR ? ' (estimate ' + usd(q.total) + ')' : '') + ' is on its way to us.';
+      $('doneTxt').textContent = 'Your request for ' + EP.fmtDate(date) + (PR && !PR.noPrices ? ' (estimate ' + usd(q.total) + ')' : '') + ' is on its way to us.';
       $('done').classList.remove('hide');
       window.scrollTo(0, 0);
       postHeight();

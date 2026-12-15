@@ -46,6 +46,7 @@ td .who{font-weight:700}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.steps{margin:0;padding-left:22px;line-height:1.6}.steps li{margin:4px 0}.steps a{color:var(--a1)}
 .note{border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;border:1px solid var(--a2);color:var(--a2)}
 .msg{min-height:20px;margin-top:8px;font-size:14px}
 .hide{display:none!important}
@@ -61,7 +62,7 @@ td .who{font-weight:700}
 <main class="wrap">
   <header>
     <div><h1>Events</h1><div class="muted">Encore Plan · every event, what's done and what's left</div></div>
-    <div class="acts"><button class="btn pink" id="newBtn" type="button">+ New event</button><button class="btn ghost" id="lockBtn" type="button">Sign out</button></div>
+    <div class="acts"><button class="btn pink" id="newBtn" type="button">+ New event</button><a class="btn ghost hide" id="setBtn" href="settings.html">Settings</a><button class="btn ghost" id="lockBtn" type="button">Sign out</button></div>
   </header>
   <div id="demoNote" class="note hide">Demo mode: the back end isn't connected yet, so these are sample events kept only in this browser.</div>
 
@@ -88,6 +89,17 @@ td .who{font-weight:700}
       <div style="display:flex;gap:8px;align-items:end"><button class="btn" type="submit" id="saveBtn">Create</button><button class="btn ghost" type="button" id="newCancel">Cancel</button></div>
     </form>
     <div class="msg" id="newMsg"></div>
+  </section>
+
+  <section class="card hide" id="startCard">
+    <h2>Get started with Encore Plan</h2>
+    <ol class="steps">
+      <li><a href="settings.html">Open Settings</a>: add your business name, prices, deposit and review links. Your contracts, quote page and surveys use them.</li>
+      <li>Click <b>+ New event</b> and add your client, date and venue.</li>
+      <li>Click <b>Copy client link</b> and send it to your client. They fill in the planning form, timeline and music lists, and can message you.</li>
+      <li>Click <b>Copy guest link</b> for a song-request link (and QR) just for that event's guests.</li>
+      <li id="quoteStep">Put your Instant Quote link on your website so new clients can check your date and request it.</li>
+    </ol>
   </section>
 
   <div id="main" class="hide">
@@ -131,6 +143,14 @@ function load(){
     if(!r||!r.ok){if(r&&r.error==='not allowed'){EP.adminKey('');needKey('That key was not accepted.')}else $('#listMsg').textContent='Could not load events ('+((r&&r.error)||'error')+').';return}
     $('#keyCard').classList.add('hide');$('#main').classList.remove('hide');
     events=(r.events||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    if(window.EncoreCloud&&(window.ENCORE_PLAN_CONFIG||{}).API==='cloud'){
+      $('#setBtn').classList.remove('hide');
+      const act=r.act||{},plan=act.plan||{};
+      // Welcome card: show until the act has events and has filled in its settings.
+      $('#startCard').classList.toggle('hide',events.length>0&&!!plan.hasPricing);
+      if(act.handle){const q='https://encoremix.com/plan/quote.html?band='+encodeURIComponent(act.handle);
+        $('#quoteStep').innerHTML='Put your Instant Quote link on your website so new clients can check your date and request it: <a href="'+esc(q)+'" target="_blank" rel="noopener">'+esc(q)+'</a>';}
+    }
     render();
   });
 }

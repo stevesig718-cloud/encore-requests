@@ -188,6 +188,11 @@ Promise.all([
 ]).then(([s,t])=>{
   if(!s||!s.ok){fail(s&&s.error==='network'?'We could not reach the server. Check your connection and try again.':null);return}
   tpl=t||{questions:[],reviews:{}};
+  // Cloud (encoremix.com): the act's own review links from its Plan settings, never the template's.
+  if(window.EncoreCloud&&(window.ENCORE_PLAN_CONFIG||{}).API==='cloud'){
+    const cp=(s.act&&s.act.plan)||{};
+    tpl.reviews={intro:(tpl.reviews||{}).intro,links:Array.isArray(cp.reviews)?cp.reviews:[]};
+  }
   EP.theme(s.band).then(th=>{if(th&&/^data:image\/|^https:\/\//.test(th.logo||'')){const im=$('#logo');im.src=th.logo;im.alt=th.name||'';im.style.display='block'}});
   document.title=(tpl.title||'How did we do?')+' · '+(s.couple||'');
   $('#kicker').textContent=s.couple||'Your event';

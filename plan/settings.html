@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Encore Plan · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0f;--ink:#fff;--mute:#b9b9c6;--line:#2a2a33;--a1:#f5b700;--a2:#19d3f5;--on:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 90px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+h1{font:900 26px Archivo,sans-serif;margin:0}
+h2{font:800 18px Archivo,sans-serif;margin:0 0 4px}
+h3{font:700 15px Inter,sans-serif;margin:16px 0 6px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+input,select,textarea{background:#111116;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;width:100%}
+textarea{resize:vertical}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a2);outline-offset:1px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.form label,.lbl{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.full{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border-radius:999px;font:700 14px Inter,sans-serif;text-decoration:none;color:var(--on);background:var(--a1);padding:6px 16px;border:0;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.x{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:8px;width:34px;height:38px;cursor:pointer;font-size:16px}
+.grid{display:grid;gap:8px;margin-top:6px}
+.row{display:grid;gap:6px;align-items:end}
+.rev{grid-template-columns:150px 1fr 34px}
+.typ{grid-template-columns:1.6fr repeat(5,minmax(70px,1fr)) 34px}
+.add{grid-template-columns:1.2fr 1.6fr 90px 80px 34px}
+.row .h{font-size:12px;color:var(--mute)}
+.months{display:flex;flex-wrap:wrap;gap:6px}
+.months label{display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink)}
+.toggle{display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);border-top:1px solid var(--line);padding:10px 16px}
+.savebar .in{max-width:900px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.msg{font-size:14px}
+.ok{color:#6dfd2b}.bad{color:#ff6b6b}
+.hide{display:none!important}
+@media (max-width:640px){
+  .typ{grid-template-columns:1fr 1fr 1fr}
+  .typ .nm{grid-column:1/-1}
+  .add{grid-template-columns:1fr 1fr}
+  .add .ds{grid-column:1/-1}
+  .rev{grid-template-columns:1fr 34px}.rev .nm{grid-column:1/-1}
+  .row .h{display:none}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div><h1>Settings</h1><div class="muted">Encore Plan · your business details, prices and review links</div></div>
+    <a class="btn ghost" href="events.html">← Events</a>
+  </header>
+
+  <section class="card hide" id="keyCard">
+    <h2>Sign in</h2>
+    <p class="muted">Sign in with your Encore account (the same one as your dashboard), then come back to this page.</p>
+    <a class="btn" href="../act.html">Sign in to Encore</a>
+  </section>
+
+  <form id="form" class="hide" novalidate>
+    <section class="card">
+      <h2>Your business</h2>
+      <p class="muted small" style="margin:0">Used on your contracts, quote page and client emails.</p>
+      <div class="form">
+        <label>Business name<input name="business_name" maxlength="100" placeholder="Your DJ or band name"></label>
+        <label>Who signs your contracts<input name="signer_name" maxlength="100" placeholder="Your full name"></label>
+        <label>Deposit to book (%)<input name="deposit_percent" type="number" min="0" max="100" inputmode="numeric"></label>
+        <label class="full">Standard package (shown in contracts)<textarea name="package_default" rows="2" maxlength="200" placeholder="e.g. DJ and MC services with sound system, wireless mics and dance lighting"></textarea></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Bookings</h2>
+      <div class="form">
+        <label>Time zone<select name="timezone">
+          <option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option>
+          <option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option>
+          <option value="America/Los_Angeles">Pacific</option><option value="America/Anchorage">Alaska</option>
+          <option value="Pacific/Honolulu">Hawaii</option><option value="America/Puerto_Rico">Atlantic (Puerto Rico)</option>
+        </select></label>
+        <label>Events you can play per day<input name="max_events_per_day" type="number" min="1" max="20" inputmode="numeric"></label>
+        <label>Planning locks (days before the event, 0 = never)<input name="default_lockout_days" type="number" min="0" max="120" inputmode="numeric"></label>
+        <label>Send client alerts to (email)<input name="notify_email" type="email" maxlength="200" placeholder="you@example.com"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Review links</h2>
+      <p class="muted small" style="margin:0">Shown to every client after their post-event survey. Paste the link to your review page on each site.</p>
+      <div class="grid" id="revs"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="revAdd"></div>
+    </section>
+
+    <section class="card">
+      <h2>Prices for your Instant Quote page</h2>
+      <p class="muted small" style="margin:0">Clients pick a date, event type, hours and add-ons and see an estimate. Leave prices off and the page just checks your date and sends you the request.</p>
+      <label class="toggle"><input type="checkbox" id="showPrices"> Show prices on my quote page</label>
+      <div id="priceBox">
+        <h3>Event types</h3>
+        <div class="row typ"><span class="h">Type</span><span class="h">Base price $ (blank = not offered)</span><span class="h">Hours included</span><span class="h">Extra hour $</span><span class="h">Min hours</span><span class="h">Max hours</span><span></span></div>
+        <div class="grid" id="types"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn ghost sm" type="button" id="addType">+ Event type</button>
+          <button class="btn ghost sm" type="button" id="sample">Fill in sample prices</button>
+        </div>
+        <h3>Add-ons</h3>
+        <div class="row add"><span class="h">Add-on</span><span class="h">Description</span><span class="h">Price $</span><span class="h">Per hour</span><span></span></div>
+        <div class="grid" id="addons"></div>
+        <button class="btn ghost sm" type="button" id="addAddon" style="margin-top:8px">+ Add-on</button>
+        <h3>Date pricing</h3>
+        <div class="form">
+          <label>Saturday extra (%)<input id="satPct" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></label>
+          <label>Busy-season extra (%)<input id="peakPct" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></label>
+          <div class="lbl full">Busy-season months<div class="months" id="peakMonths"></div></div>
+        </div>
+      </div>
+      <p class="small muted" id="quoteLink" style="margin:12px 0 0"></p>
+    </section>
+  </form>
+</main>
+<div class="savebar hide" id="saveBar"><div class="in"><span class="msg" id="msg"></span><button class="btn" type="submit" form="form" id="saveBtn">Save settings</button></div></div>
+
+<script src="config.js"></script>
+<script src="../encore-config.js"></script>
+<script src="cloud.js"></script>
+<script src="portal.js"></script>
+<script>
+(function(){
+'use strict';
+const EP=window.EncorePlan,$=s=>document.querySelector(s),esc=EP.esc;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const REVIEW_SITES=['Google','The Knot','WeddingWire','Facebook','Yelp','GigSalad','Thumbtack'];
+const f=$('#form');
+let otherRules={};
+EP.theme();
+
+$('#peakMonths').innerHTML=MONTHS.map((m,i)=>`<label><input type="checkbox" value="${i+1}">${m}</label>`).join('');
+$('#revAdd').innerHTML=REVIEW_SITES.map(n=>`<button class="btn ghost sm" type="button" data-site="${esc(n)}">+ ${esc(n)}</button>`).join('')+'<button class="btn ghost sm" type="button" data-site="">+ Other</button>';
+
+/* ---------- rows ---------- */
+function revRow(r){
+  const d=document.createElement('div');d.className='row rev';
+  d.innerHTML=`<input class="nm" aria-label="Site name" maxlength="40" placeholder="Site" value="${esc(r.name||'')}"><input class="url" aria-label="Review page link" type="url" placeholder="https://…" value="${esc(r.url||'')}"><button class="x" type="button" aria-label="Remove">×</button>`;
+  $('#revs').appendChild(d);return d;
+}
+function typeRow(t){
+  const d=document.createElement('div');d.className='row typ';
+  const n=(k,v,min,max)=>`<input class="${k}" type="number" min="${min}" max="${max}" step="1" inputmode="numeric" aria-label="${k}" value="${v==null?'':esc(v)}">`;
+  d.innerHTML=`<input class="nm" aria-label="Event type" maxlength="60" value="${esc(t.name||'')}">${n('base',t.base,0,100000)}${n('inc',t.includedHours,1,24)}${n('extra',t.extraHour,0,10000)}${n('min',t.minHours,1,24)}${n('max',t.maxHours,1,24)}<button class="x" type="button" aria-label="Remove">×</button>`;
+  $('#types').appendChild(d);return d;
+}
+function addonRow(a){
+  const d=document.createElement('div');d.className='row add';
+  d.innerHTML=`<input class="nm" aria-label="Add-on" maxlength="60" value="${esc(a.name||'')}"><input class="ds" aria-label="Description" maxlength="200" value="${esc(a.desc||'')}"><input class="pr" type="number" min="0" max="100000" inputmode="numeric" aria-label="Price" value="${a.price==null?'':esc(a.price)}"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input class="ph" type="checkbox"${a.perHour?' checked':''}>per hour</label><button class="x" type="button" aria-label="Remove">×</button>`;
+  $('#addons').appendChild(d);return d;
+}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('.x');if(x){x.parentNode.remove();dirty();return}
+  const s=e.target.closest('[data-site]');if(s){const r=revRow({name:s.dataset.site});r.querySelector(s.dataset.site?'.url':'.nm').focus();dirty()}
+});
+$('#addType').onclick=()=>{typeRow({includedHours:4,minHours:2,maxHours:8}).querySelector('.nm').focus();dirty()};
+$('#addAddon').onclick=()=>{addonRow({}).querySelector('.nm').focus();dirty()};
+$('#sample').onclick=()=>{
+  fetch('templates/pricing.json',{cache:'no-cache'}).then(r=>r.json()).then(p=>{
+    const have={};[...$('#types').children].forEach(r=>{have[r.querySelector('.nm').value.trim().toLowerCase()]=r});
+    p.types.forEach(t=>{const r=have[t.name.toLowerCase()]||typeRow({name:t.name});
+      if(r.querySelector('.base').value)return; // keep prices already set
+      [['base',t.base],['inc',t.includedHours],['extra',t.extraHour],['min',t.minHours],['max',t.maxHours]].forEach(([k,v])=>{r.querySelector('.'+k).value=v})});
+    if(!$('#addons').children.length)p.addons.forEach(addonRow);
+    if(!$('#satPct').value)$('#satPct').value=(p.dateRules||{}).saturdayPercent||'';
+    $('#showPrices').checked=true;togglePrices();dirty();
+    say('Sample prices filled in. Change them to your own, then save.','');
+  });
+};
+function togglePrices(){$('#priceBox').classList.toggle('hide',!$('#showPrices').checked)}
+$('#showPrices').onchange=()=>{togglePrices();dirty()};
+
+/* ---------- load ---------- */
+function say(t,c){const m=$('#msg');m.textContent=t||'';m.className='msg '+(c||'')}
+function dirty(){say('Unsaved changes','')}
+f.addEventListener('input',dirty);
+
+function fill(r){
+  const s=r.settings||{},act=r.act||{},plan=act.plan||{};
+  ['business_name','signer_name','package_default','notify_email'].forEach(k=>{f[k].value=s[k]||''});
+  if(!f.business_name.value)f.business_name.placeholder=act.name||'Your DJ or band name';
+  f.deposit_percent.value=s.deposit_percent!=null?s.deposit_percent:30;
+  f.max_events_per_day.value=s.max_events_per_day||1;
+  f.default_lockout_days.value=s.default_lockout_days!=null?s.default_lockout_days:0;
+  const tz=s.timezone||'America/New_York';if(![...f.timezone.options].some(o=>o.value===tz))f.timezone.add(new Option(tz,tz));f.timezone.value=tz;
+  $('#revs').innerHTML='';(Array.isArray(s.reviews)?s.reviews:[]).forEach(revRow);
+  if(!$('#revs').children.length&&s.review_link)revRow({name:'Google',url:s.review_link});
+  const p=s.pricing&&Array.isArray(s.pricing.types)?s.pricing:null;
+  $('#types').innerHTML='';$('#addons').innerHTML='';
+  if(p){
+    p.types.forEach(typeRow);(p.addons||[]).forEach(addonRow);
+    const dr=p.dateRules||{};otherRules=dr;
+    $('#satPct').value=dr.saturdayPercent||'';$('#peakPct').value=dr.peakPercent||'';
+    (dr.peakMonths||[]).forEach(m=>{const c=$('#peakMonths input[value="'+m+'"]');if(c)c.checked=true});
+  }
+  $('#showPrices').checked=!!p;togglePrices();
+  if(!p)fetch('templates/forms.json',{cache:'no-cache'}).then(x=>x.json()).then(fj=>{
+    if($('#types').children.length)return;
+    (fj.types||[]).slice(0,6).forEach(t=>typeRow({name:t.type,includedHours:4,minHours:2,maxHours:8}));
+  }).catch(()=>{});
+  if(act.handle){const q='https://encoremix.com/plan/quote.html?band='+encodeURIComponent(act.handle);
+    $('#quoteLink').innerHTML='Your Instant Quote page: <a style="color:var(--a1)" href="'+esc(q)+'" target="_blank" rel="noopener">'+esc(q)+'</a>';}
+  say('','');
+}
+function load(){
+  if(!EP.adminKey()){$('#keyCard').classList.remove('hide');return}
+  EP.admin('admin.settings').then(r=>{
+    if(!r||!r.ok){$('#keyCard').classList.remove('hide');$('#keyCard p').textContent=r&&r.error==='not allowed'?'This sign-in is not linked to an act yet. Set up your act in the dashboard first.':'Could not load your settings ('+((r&&r.error)||'error')+').';return}
+    $('#form').classList.remove('hide');$('#saveBar').classList.remove('hide');fill(r);
+  });
+}
+
+/* ---------- save ---------- */
+const num=(v,lo,hi)=>{const n=Math.round(Number(v));return isFinite(n)&&String(v).trim()!==''?Math.min(hi,Math.max(lo,n)):null};
+function collect(){
+  const errs=[];
+  const reviews=[...$('#revs').children].map(r=>({name:r.querySelector('.nm').value.trim(),url:r.querySelector('.url').value.trim()})).filter(r=>r.name||r.url);
+  reviews.forEach(r=>{if(!r.name)errs.push('Give each review link a site name.');else if(!/^https:\/\/\S+$/.test(r.url))errs.push('The '+r.name+' review link must start with https://');});
+  let pricing=null;
+  if($('#showPrices').checked){
+    const seen={};
+    const types=[...$('#types').children].map(r=>{const g=k=>r.querySelector('.'+k).value;
+      const name=g('nm').trim();if(!name)return null;
+      const inc=num(g('inc'),1,24)||4,min=Math.min(num(g('min'),1,24)||1,inc),max=Math.max(num(g('max'),1,24)||inc,inc);
+      if(seen[name.toLowerCase()])errs.push('"'+name+'" is listed twice.');seen[name.toLowerCase()]=1;
+      if(num(g('base'),0,100000)===null)return null; // no price = not offered on the quote page
+      return {id:name,name:name,base:num(g('base'),0,100000)||0,includedHours:inc,extraHour:num(g('extra'),0,10000)||0,minHours:min,maxHours:max};
+    }).filter(Boolean);
+    if(!types.length)errs.push('Add at least one event type with a price, or turn prices off.');
+    const addons=[...$('#addons').children].map((r,i)=>{const name=r.querySelector('.nm').value.trim();if(!name)return null;
+      const a={id:'a'+(i+1)+'-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,20),name:name,desc:r.querySelector('.ds').value.trim(),price:num(r.querySelector('.pr').value,0,100000)||0};
+      if(r.querySelector('.ph').checked)a.perHour=true;return a}).filter(Boolean);
+    const dr=Object.assign({},otherRules,{saturdayPercent:num($('#satPct').value,0,100)||0,peakPercent:num($('#peakPct').value,0,100)||0,
+      peakMonths:[...document.querySelectorAll('#peakMonths input:checked')].map(c=>Number(c.value))});
+    pricing={currency:'usd',types:types,addons:addons,dateRules:dr};
+  }
+  if(f.notify_email.value.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.notify_email.value.trim()))errs.push('Check the alert email address.');
+  return {errs:errs,settings:{
+    business_name:f.business_name.value,signer_name:f.signer_name.value,package_default:f.package_default.value,
+    deposit_percent:num(f.deposit_percent.value,0,100)??30,timezone:f.timezone.value,
+    max_events_per_day:num(f.max_events_per_day.value,1,20)||1,default_lockout_days:num(f.default_lockout_days.value,0,120)??0,
+    notify_email:f.notify_email.value.trim(),reviews:reviews,pricing:pricing}};
+}
+f.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const c=collect();if(c.errs.length){say(c.errs[0],'bad');return}
+  const b=$('#saveBtn');b.disabled=true;say('Saving…','');
+  EP.admin('admin.settings.save',{settings:c.settings}).then(r=>{
+    b.disabled=false;
+    if(r&&r.ok){say('Saved ✓','ok');EP.admin('admin.settings').then(x=>{if(x&&x.ok)fill(x),say('Saved ✓','ok')})}
+    else say('Could not save ('+((r&&r.error)||'error')+').','bad');
+  });
+});
+load();
+})();
+</script>
+</body>
+</html>
