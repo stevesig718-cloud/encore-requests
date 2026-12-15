@@ -108,7 +108,7 @@ let items=[],first=true,seen=new Set(),newIds=new Map(),view='queue',tipsFirst=f
 const local={};// optimistic status changes not yet confirmed by the feed
 try{tipsFirst=localStorage.getItem('stage-sort')==='tips';sound=localStorage.getItem('stage-sound')==='on'}catch(e){}
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').replace(/^the /,'').trim();
-const money=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const money=n=>{const v=Math.round(n*100)/100;return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000|0);if(s<60)return'just now';if(s<3600)return(s/60|0)+' min ago';return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
 const stOf=it=>local[it.id]!==undefined?local[it.id]:it.st;
 
