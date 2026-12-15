@@ -101,6 +101,9 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
       <div class="prefix"><span id="jDom">encorerequest.com/</span><input id="jHandle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="yourname"></div>
       <p id="jAvail" class="mute" role="status"></p>
       <button id="jGo">Create my act</button>
+      <p class="mute" style="margin-top:16px">Joining a band or DJ that's already on Encore? Open the invite link they sent you, or paste it here:</p>
+      <input id="jTeam" placeholder="Paste your team invite link" autocomplete="off">
+      <button class="ghost" id="jTeamGo">Join my team</button>
       <p id="jMsg" class="bad" role="alert"></p>
     </div>
   </section>
@@ -306,6 +309,24 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <h2>Your plan</h2>
         <p id="planTxt"></p>
         <div id="planBtns"></div>
+      </div>
+      <div class="card" id="teamCard">
+        <h2>Team logins</h2>
+        <p class="mute" style="margin-top:0">Band members, managers or planners can each sign in with their own Google or email account and use this dashboard.</p>
+        <div id="teamList"><p class="mute">Loading...</p></div>
+        <div id="teamInvite" class="hide">
+          <label for="tEmail">Invite someone by email</label>
+          <input id="tEmail" type="email" inputmode="email" maxlength="120" placeholder="bandmate@example.com">
+          <label for="tRole">Access</label>
+          <select id="tRole"><option value="member">Member: run the show, songs, profile, payments</option><option value="owner">Owner: everything, plus invite and remove people</option></select>
+          <button id="tGo">Create invite link</button>
+          <div id="tOut" class="hide" style="margin-top:12px">
+            <p class="mute" style="margin:0">Send them this link. It works once and expires in 14 days.</p>
+            <div class="link" id="tLink" style="font-size:1rem;margin:8px 0"></div>
+            <div class="row"><button class="ghost" id="tCopy" type="button">Copy link</button><a class="btn ghost" id="tMail" style="margin-top:12px">Email it</a></div>
+            <a class="btn ghost" id="tText">Text it</a>
+          </div>
+        </div>
       </div>
       <button class="ghost" id="signOut">Sign out</button>
     </div>
