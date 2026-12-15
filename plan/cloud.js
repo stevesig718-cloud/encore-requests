@@ -57,7 +57,7 @@
     delete body.admin;   // old admin key: not used here
     if (!body.act) {
       var act = isAdmin ? (localStorage.getItem(ACT_KEY) || '') : (Q.get('act') || Q.get('band') || Q.get('b') || '');
-      if (!act && (a === 'avail' || a === 'quote.request')) act = PC.BAND || '';
+      if (!act && (a === 'avail' || a === 'quote.request' || a === 'pricing')) act = PC.BAND || '';
       if (/^[a-z0-9-]{1,30}$/.test(act)) body.act = act;
     }
     var url, payload;
