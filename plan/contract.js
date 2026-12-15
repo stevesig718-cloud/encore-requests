@@ -56,7 +56,7 @@
     };
     var tokens = {
       business: raw.business, djName: raw.djName, couple: raw.couple || 'Client', type: raw.type, venue: raw.venue,
-      package: raw.package, terms: raw.terms,
+      package: raw.package.replace(/[.\s]+$/, ''), terms: raw.terms,   // template adds its own full stop
       date: date(info.date) || 'to be confirmed',
       start: time(info.start) || 'to be confirmed',
       end: time(info.end) || 'to be confirmed',

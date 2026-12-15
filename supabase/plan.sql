@@ -38,7 +38,10 @@ create table if not exists public.plan_settings (
 -- Added 2026-12-15: what each act sets on plan/settings.html (contract, quote page, survey).
 alter table public.plan_settings add column if not exists business_name   text check (char_length(business_name) <= 100);   -- on contracts; default = act name
 alter table public.plan_settings add column if not exists signer_name     text check (char_length(signer_name) <= 100);     -- who countersigns
-alter table public.plan_settings add column if not exists package_default text check (char_length(package_default) <= 200);
+alter table public.plan_settings add column if not exists package_default text;
+-- 2026-12-15: room for a full package description (was 200 characters).
+alter table public.plan_settings drop constraint if exists plan_settings_package_default_check;
+alter table public.plan_settings add constraint plan_settings_package_default_check check (char_length(package_default) <= 2000);
 alter table public.plan_settings add column if not exists deposit_percent int  not null default 30 check (deposit_percent between 0 and 100);
 alter table public.plan_settings add column if not exists pricing         jsonb;                                            -- Instant Quote prices (same shape as plan/templates/pricing.json)
 alter table public.plan_settings add column if not exists reviews         jsonb not null default '[]'::jsonb;              -- [{name, url}] shown after a good survey
@@ -608,7 +611,7 @@ begin
         emails_on = coalesce((e->>'emails_on')::boolean, emails_on),
         business_name = case when e ? 'business_name' then nullif(left(trim(e->>'business_name'), 100), '') else business_name end,
         signer_name = case when e ? 'signer_name' then nullif(left(trim(e->>'signer_name'), 100), '') else signer_name end,
-        package_default = case when e ? 'package_default' then nullif(left(trim(e->>'package_default'), 200), '') else package_default end,
+        package_default = case when e ? 'package_default' then nullif(left(trim(e->>'package_default'), 2000), '') else package_default end,
         deposit_percent = least(100, greatest(0, coalesce(nullif(e->>'deposit_percent', '')::int, deposit_percent))),
         pricing = case when e ? 'pricing' then (case when jsonb_typeof(e->'pricing') = 'object' and jsonb_typeof(e->'pricing'->'types') = 'array'
                                                          and jsonb_array_length(e->'pricing'->'types') > 0 then e->'pricing' end) else pricing end,
