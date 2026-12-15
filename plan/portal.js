@@ -84,8 +84,12 @@
         return {ok: true, events: Object.keys(d.events).map(function (k) {
           var e = d.events[k], p = pub(e, true), prog = {};
           Object.keys(e.sections || {}).forEach(function (s) { prog[s] = {started: true, complete: !!e.sections[s].complete, updated: e.sections[s].updated || ''}; });
-          return {key: k, couple: e.couple, date: e.date, venue: e.venue, type: e.type, status: e.status, email: e.email, band: e.band, lockout: p.lockout, locked: p.locked, progress: prog};
+          return {key: k, couple: e.couple, date: e.date, venue: e.venue, type: e.type, status: e.status, email: e.email, band: e.band, guestLink: e.guestLink, lockout: p.lockout, locked: p.locked, progress: prog};
         })};
+      case 'admin.update':
+        if (!ev) return {ok: false, error: 'not found'};
+        Object.keys(b.event || {}).forEach(function (k) { if (['couple','email','phone','date','start','end','venue','type','status','lockoutDays','notes'].indexOf(k) >= 0 && b.event[k] !== '') ev[k] = b.event[k]; });
+        saveDb(d); return {ok: true};
       case 'admin.create':
         var id = 'demo-' + randomId(8), e = b.event || {};
         d.events[id] = {couple: e.couple || 'New event', date: e.date || ymd(new Date()), venue: e.venue || '', start: e.start || '', end: e.end || '',

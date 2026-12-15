@@ -73,7 +73,7 @@ td .who{font-weight:700}
   </section>
 
   <section class="card hide" id="newCard">
-    <h2>New event</h2>
+    <h2 id="formH">New event</h2>
     <form id="newForm" class="form">
       <label>Couple or client<input name="couple" required placeholder="Alex & Jordan"></label>
       <label>Client email<input name="email" type="email" placeholder="name@example.com"></label>
@@ -85,7 +85,7 @@ td .who{font-weight:700}
       <label>Type<select name="type"><option>Wedding</option><option>Corporate event</option><option>Holiday party</option><option>Gala or fundraiser</option><option>Birthday or private party</option><option>Bar or bat mitzvah</option><option>Quinceañera or sweet 16</option><option>School dance</option><option>Theme party</option><option>Reunion</option><option>Concert, festival or public show</option><option>Celebration of life</option></select></label>
       <label>Status<select name="status"><option>Booked</option><option>Pending</option><option>Prospect</option></select></label>
       <label>Planning locks (days before, 0 = open until the event)<input name="lockoutDays" type="number" min="0" max="120" value="0"></label>
-      <div style="display:flex;gap:8px;align-items:end"><button class="btn" type="submit">Create</button><button class="btn ghost" type="button" id="newCancel">Cancel</button></div>
+      <div style="display:flex;gap:8px;align-items:end"><button class="btn" type="submit" id="saveBtn">Create</button><button class="btn ghost" type="button" id="newCancel">Cancel</button></div>
     </form>
     <div class="msg" id="newMsg"></div>
   </section>
@@ -134,6 +134,8 @@ function load(){
     render();
   });
 }
+// Guest song-request link: the saved one, or the default the server makes (encoremix.com/r/?a=act&e=guestId).
+function guestLink(e){if(/^https:\/\//.test(e.guestLink||''))return e.guestLink;return e.band&&e.guestId?'https://encoremix.com/r/?a='+encodeURIComponent(e.band)+'&e='+encodeURIComponent(e.guestId):''}
 function doneCount(e){return Object.keys(SEC).filter(s=>e.progress&&e.progress[s]&&e.progress[s].complete).length}
 function render(){
   const q=$('#q').value.trim().toLowerCase();
@@ -162,11 +164,20 @@ function render(){
       <td><div class="who">${esc(e.couple)}</div><div class="muted" style="font-size:13px">${esc([e.type,e.venue].filter(Boolean).join(' · '))}</div></td>
       <td><div class="chips">${chips}</div></td>
       <td>${tags}</td>
-      <td><div class="acts"><button class="btn sm" type="button" data-copy="${esc(L.portal)}">Copy client link</button><a class="btn ghost sm" href="${esc(L.portal)}" target="_blank" rel="noopener">Open</a><a class="btn ghost sm" href="${esc(L.print)}" target="_blank" rel="noopener">Print</a></div></td>
+      <td><div class="acts"><button class="btn sm" type="button" data-copy="${esc(L.portal)}">Copy client link</button>${guestLink(e)?`<button class="btn ghost sm" type="button" data-copy="${esc(guestLink(e))}">Copy guest link</button>`:''}<button class="btn ghost sm" type="button" data-edit="${esc(e.key)}">Edit</button><a class="btn ghost sm" href="${esc(L.portal)}" target="_blank" rel="noopener">Open</a><a class="btn ghost sm" href="${esc(L.print)}" target="_blank" rel="noopener">Print</a></div></td>
     </tr>`;
   }).join('');
 }
+let editKey='';
+function openForm(key,e){
+  editKey=key||'';const f=$('#newForm');f.reset();$('#newMsg').textContent='';
+  $('#formH').textContent=key?'Edit event':'New event';$('#saveBtn').textContent=key?'Save changes':'Create';
+  if(e)['couple','email','phone','date','start','end','venue','type','status','lockoutDays'].forEach(k=>{if(f[k]&&e[k]!=null&&e[k]!==''){if(f[k].tagName==='SELECT'&&![...f[k].options].some(o=>o.value===String(e[k])))f[k].add(new Option(e[k]));f[k].value=e[k]}});
+  $('#newCard').classList.remove('hide');$('#newCard').scrollIntoView({behavior:'smooth',block:'start'});f.couple.focus();
+}
 $('#rows').addEventListener('click',ev=>{
+  const ed=ev.target.closest('[data-edit]');
+  if(ed){const k=ed.dataset.edit;ed.disabled=true;EP.admin('admin.detail',{k}).then(r=>{ed.disabled=false;if(!r||!r.ok){$('#listMsg').textContent='Could not open that event ('+((r&&r.error)||'error')+').';return}openForm(k,r.event)});return}
   const b=ev.target.closest('[data-copy]');if(!b)return;
   navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1500)});
 });
@@ -174,12 +185,20 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{filter=b.data
 $('#q').oninput=render;
 $('#keyForm').onsubmit=ev=>{ev.preventDefault();const v=$('#keyIn').value.trim();if(v.length<16){$('#keyMsg').textContent='The key is at least 16 characters.';return}EP.adminKey(v);$('#keyIn').value='';load()};
 $('#lockBtn').onclick=()=>{EP.adminKey('');events=[];if(EP.DEMO)load();else needKey('Signed out.')};
-$('#newBtn').onclick=()=>{$('#newCard').classList.remove('hide');$('#newForm').couple.focus()};
-$('#newCancel').onclick=()=>$('#newCard').classList.add('hide');
+$('#newBtn').onclick=()=>openForm('');
+$('#newCancel').onclick=()=>{editKey='';$('#newCard').classList.add('hide')};
 $('#newForm').onsubmit=ev=>{
   ev.preventDefault();const f=ev.target,o={};
   ['couple','email','phone','date','start','end','venue','type','status','lockoutDays'].forEach(k=>o[k]=f[k].value.trim());
   o.lockoutDays=Math.max(0,Number(o.lockoutDays)||0);
+  if(editKey){
+    $('#newMsg').textContent='Saving…';
+    EP.admin('admin.update',{k:editKey,event:o}).then(r=>{
+      if(!r||!r.ok){$('#newMsg').textContent='Could not save it ('+((r&&r.error)||'error')+').';return}
+      editKey='';$('#newMsg').textContent='Saved.';$('#newCard').classList.add('hide');load();
+    });
+    return;
+  }
   $('#newMsg').textContent='Creating…';
   EP.admin('admin.create',{event:o}).then(r=>{
     if(!r||!r.ok){$('#newMsg').textContent='Could not create it ('+((r&&r.error)||'error')+').';return}

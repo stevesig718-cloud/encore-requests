@@ -113,11 +113,12 @@ $('#where').textContent=a.is_open&&a.venue?`Live tonight at ${a.venue}`:(a.city|
 $('#status').innerHTML=a.is_open?`<strong>Requests are open${a.venue?' at '+esc(a.venue):''}!</strong><p class="mute" style="margin:.4em 0 0">Pick a song below and send it in.</p>`:'<strong>Requests are closed right now.</strong><p class="mute" style="margin:.4em 0 0">Follow along below for the next show.</p>';
 // Event guest link (?e=<guestId>) from Encore Plan: the client's Do Not Play list and closing date.
 let ev=null;const eid=q.get('e')||'';
-if(/^[A-Za-z0-9_-]{16}$/.test(eid)){try{const {data:g}=await sb.rpc('plan_guest',{g:eid});if(g&&g.ok&&g.band===h)ev=g}catch(_){}}
+if(/^[A-Za-z0-9_-]{16}$/.test(eid)){try{const {data:g}=await sb.rpc('plan_guest',{g:eid});if(g&&g.ok&&g.band===h){ev=g;ev.gid=eid}}catch(_){}}
 if(ev){
   const d=/^\d{4}-\d{2}-\d{2}$/.test(ev.date||'')?new Date(ev.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
   $('#where').textContent=[ev.couple,d].filter(Boolean).join(' · ');
   if(ev.closed){a.is_open=false;$('#status').innerHTML='<strong>Requests for this event are closed.</strong><p class="mute" style="margin:.4em 0 0">Thanks for celebrating! Follow along below for the next show.</p>'}
+  else if(!a.is_open)$('#status').innerHTML=`<strong>Request songs for ${esc(ev.couple||'the event')}!</strong><p class="mute" style="margin:.4em 0 0">Send your favorites now and ${esc(a.name)} will see them before the event. Pass this link around to everyone coming. On the night, scan the QR code to request more.</p>`;
   else if(ev.couple)$('#status').insertAdjacentHTML('afterbegin',`<p class="mute" style="margin:0 0 .4em">Song requests for ${esc(ev.couple)}</p>`);
 }
 if(a.about){$('#about').textContent=a.about;$('#aboutBox').classList.remove('hide')}
@@ -192,7 +193,10 @@ async function mine(){
 }
 mine();setInterval(()=>{if(!document.hidden)mine()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mine()});
-if(!a.is_open)return;
+// Before the event (act not live yet), an Encore Plan guest link still takes requests: they go to the event's list, no tips.
+const PRE=!!(ev&&!ev.closed&&!a.is_open&&ev.gid);
+if(!a.is_open&&!PRE)return;
+if(PRE){$('#gMsg').classList.add('hide');$('label[for=gMsg]').classList.add('hide')}
 
 /* song list */
 const {data:list}=await sb.rpc('act_songs',{act_handle:h});
@@ -247,7 +251,7 @@ const OFF=Array.isArray(P.off)?P.off:[];
 const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>!OFF.includes(k)&&(k==='card'?CARD:P[k]));
 const opts=[...new Set((a.tip_options||[]).map(Number).filter(n=>n>=Math.max(1,min)&&n<=500))];
 let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none';
-if(!pays.length){tip=0}
+if(!pays.length||PRE){tip=0;pays.length=0}
 function tips(){
   const list=[...(min===0?[0]:[]),...opts];
   $('#tips').innerHTML=list.map(n=>`<button type="button" data-t="${n}" class="${n===tip&&$('#tipOther').classList.contains('hide')?'on':''}">${n?money(n):'No tip'}</button>`).join('')+`<button type="button" data-t="other" class="${$('#tipOther').classList.contains('hide')?'':'on'}">Other</button>`;
@@ -294,6 +298,13 @@ $('#send').onclick=async()=>{
   if(card){if(!elements){m.className='bad';m.textContent='Card form is still loading. Try again in a moment.';return}
     const v=await elements.submit();if(v.error){m.className='bad';m.textContent=v.error.message;return}}
   $('#send').disabled=true;m.textContent='Sending...';
+  if(PRE){
+    const {data:r,error:er}=await sb.rpc('plan_guest_add',{g:ev.gid,p_song:song,p_artist:artist,p_name:$('#gName').value.trim(),p_token:token});
+    $('#send').disabled=false;
+    if(er||!r||!r.ok){m.className='bad';m.textContent=(r&&r.error)||(er&&er.message)||'Could not send it. Please try again.';return}
+    m.className='ok';m.textContent=r.dup?`You already sent "${song}". Pick another one!`:`Sent! "${song}" is on the list for ${ev.couple||'the event'}. Add another?`;
+    pick=null;$('#oSong').value='';$('#oArtist').value='';draw();return;
+  }
   const {data:rid,error}=await sb.rpc('submit_request',{act_handle:h,p_song:song,p_artist:artist,p_name:$('#gName').value.trim(),p_message:$('#gMsg').value.trim(),p_tip:pays.length?tip:0,p_pay:tip>0?pay:'none',p_token:token});
   if(error){$('#send').disabled=false;m.className='bad';m.textContent=error.message;return}
   if(card){

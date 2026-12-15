@@ -172,6 +172,19 @@ create table if not exists public.plan_email_log (
 );
 create unique index if not exists plan_email_once on public.plan_email_log(event_id, kind) where event_id is not null;
 
+-- Songs guests ask for before the event, from the shared guest link (encoremix.com/r/?a=act&e=guestId).
+-- On the night, live requests use the act's normal queue instead.
+create table if not exists public.plan_guest_requests (
+  id       bigint generated always as identity primary key,
+  event_id uuid not null references public.plan_events(id) on delete cascade,
+  at       timestamptz not null default now(),
+  song     text not null check (char_length(song) between 1 and 120),
+  artist   text not null default '' check (char_length(artist) <= 120),
+  name     text not null default '' check (char_length(name) <= 60),
+  token    text not null default '' check (char_length(token) <= 40)
+);
+create index if not exists plan_guest_requests_event on public.plan_guest_requests(event_id, at);
+
 -- ---------- row-level security ----------
 -- Members can read their own act's rows (for future dashboard screens). All writes go
 -- through plan_api / svc_* functions, so there are no insert/update policies.
@@ -182,7 +195,7 @@ do $$ declare t text; begin
     execute format('drop policy if exists %I on public.%I', t || '_member_read', t);
     execute format('create policy %I on public.%I for select using (public.is_member(act_id) or public.is_admin())', t || '_member_read', t);
   end loop;
-  foreach t in array array['plan_sections','plan_messages','plan_files','plan_contracts','plan_payments','plan_surveys','plan_email_log'] loop
+  foreach t in array array['plan_sections','plan_messages','plan_files','plan_contracts','plan_payments','plan_surveys','plan_email_log','plan_guest_requests'] loop
     execute format('alter table public.%I enable row level security', t);
   end loop;
 end $$;
@@ -298,6 +311,16 @@ language sql stable security definer set search_path = public as $$
   from plan_files where event_id = p_event
 $$;
 
+-- Guest requests for one event, most asked first: [{song, artist, n, names}].
+create or replace function public.plan_guest_requests_json(p_event uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('song', song, 'artist', artist, 'n', n, 'names', names) order by n desc, last desc), '[]'::jsonb)
+  from (select min(song) as song, min(artist) as artist, count(*) as n, max(at) as last,
+               coalesce(jsonb_agg(distinct name) filter (where name <> ''), '[]'::jsonb) as names
+        from plan_guest_requests where event_id = p_event
+        group by lower(trim(song)), lower(trim(artist)) limit 500) t
+$$;
+
 create or replace function public.plan_event_json(ev public.plan_events, p_full boolean) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare o jsonb;
@@ -307,7 +330,8 @@ begin
     'type', ev.type, 'band', (select handle from acts where id = ev.act_id), 'guestLink', ev.guest_link,
     'lockout', public.plan_ymd(public.plan_lockout(ev)), 'locked', public.plan_locked(ev),
     'sections', public.plan_sections_json(ev.id), 'messages', public.plan_messages_json(ev.id),
-    'files', public.plan_files_json(ev.id), 'act', public.plan_act_info(ev.act_id));
+    'files', public.plan_files_json(ev.id), 'act', public.plan_act_info(ev.act_id),
+    'guestRequests', public.plan_guest_requests_json(ev.id));
   if p_full then
     o := o || jsonb_build_object('key', ev.key, 'guestId', ev.guest_id, 'email', ev.email, 'phone', ev.phone, 'status', ev.status,
       'staff', ev.staff, 'notes', ev.notes, 'lockoutDays', ev.lockout_days, 'guestCloseDays', ev.guest_close_days);
@@ -738,7 +762,38 @@ begin
     'band', (select handle from acts where id = ev.act_id));
 end $$;
 
+
+-- A guest asks for a song before the event (shared guest link). No tips, no sign-in.
+create or replace function public.plan_guest_add(g text, p_song text, p_artist text, p_name text, p_token text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r jsonb; sg text := left(trim(coalesce(p_song, '')), 120); ar text := left(trim(coalesce(p_artist, '')), 120);
+        nm text := left(trim(coalesce(p_name, '')), 60); tk text := left(coalesce(p_token, ''), 40); ev plan_events; n int;
+begin
+  r := public.plan_guest(g);
+  if not coalesce((r->>'ok')::boolean, false) then return jsonb_build_object('ok', false, 'error', 'not found'); end if;
+  if (r->>'closed')::boolean then return jsonb_build_object('ok', false, 'error', 'Requests for this event are closed.'); end if;
+  if sg = '' then return jsonb_build_object('ok', false, 'error', 'Pick a song first.'); end if;
+  select * into ev from plan_events where guest_id = g;
+  if exists (select 1 from jsonb_array_elements(r->'dnp') x
+             where lower(regexp_replace(x->>'t', '[^a-zA-Z0-9]+', '', 'g')) = lower(regexp_replace(sg, '[^a-zA-Z0-9]+', '', 'g'))) then
+    return jsonb_build_object('ok', false, 'error', 'Sorry, the hosts asked us not to play that one. Please pick another song.');
+  end if;
+  if tk <> '' then
+    select count(*) into n from plan_guest_requests where event_id = ev.id and token = tk;
+    if n >= 10 then return jsonb_build_object('ok', false, 'error', 'You have sent 10 requests for this event. Thank you!'); end if;
+    if exists (select 1 from plan_guest_requests where event_id = ev.id and token = tk and lower(song) = lower(sg) and lower(artist) = lower(ar)) then
+      return jsonb_build_object('ok', true, 'dup', true);
+    end if;
+  end if;
+  select count(*) into n from plan_guest_requests where event_id = ev.id;
+  if n >= 2000 then return jsonb_build_object('ok', false, 'error', 'This event has all the requests it can take. Thank you!'); end if;
+  insert into plan_guest_requests(event_id, song, artist, name, token) values (ev.id, sg, ar, nm, tk);
+  return jsonb_build_object('ok', true);
+end $$;
+
 grant execute on function public.plan_api(jsonb) to anon, authenticated;
+grant execute on function public.plan_guest_add(text, text, text, text, text) to anon, authenticated;
+revoke all on function public.plan_guest_requests_json(uuid) from public, anon, authenticated;
 grant execute on function public.plan_guest(text) to anon, authenticated;
 
 -- ---------- for the Edge Functions only (service role) ----------
