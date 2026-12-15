@@ -101,6 +101,9 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
       <div class="prefix"><span id="jDom">encorerequest.com/</span><input id="jHandle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="yourname"></div>
       <p id="jAvail" class="mute" role="status"></p>
       <button id="jGo">Create my act</button>
+      <p class="mute" style="margin-top:16px">Joining a band or DJ that's already on Encore? Open the invite link they sent you, or paste it here:</p>
+      <input id="jTeam" placeholder="Paste your team invite link" autocomplete="off">
+      <button class="ghost" id="jTeamGo">Join my team</button>
       <p id="jMsg" class="bad" role="alert"></p>
     </div>
   </section>
@@ -110,6 +113,25 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
     <h1 id="hName" class="hide">Your act</h1>
     <div data-tab="home">
       <div class="hello"><img id="hLogo" class="hide" alt=""><div><h1 id="hName2">Your act</h1><small id="hLinkTxt"></small></div></div>
+      <div class="card" id="pagesCard">
+        <label for="pageSel" style="margin-top:0">Which page are you running?</label>
+        <select id="pageSel" aria-label="Choose your page"></select>
+        <p class="mute" id="pagesHint" style="margin:.5em 0 0;font-size:.9rem">Have a solo, DJ or full-band show? Give each its own page with its own link, songs and look.</p>
+        <button class="ghost" id="pAddBtn" type="button">+ Add another page</button>
+        <div id="pAdd" class="hide">
+          <label for="pName">Page name</label>
+          <input id="pName" maxlength="60" placeholder="e.g. Steve Solo Acoustic">
+          <label for="pKind">This page is for a</label>
+          <select id="pKind"><option value="solo">Solo artist</option><option value="dj">DJ</option><option value="band">Band</option><option value="duo">Duo</option><option value="other">Other</option></select>
+          <label for="pHandle">Its request link</label>
+          <div class="prefix"><span id="pDom">encorerequest.com/</span><input id="pHandle" autocapitalize="none" autocomplete="off" maxlength="30" placeholder="stevesolo"></div>
+          <small id="pAvail" class="mute"></small>
+          <div class="switch" style="font-size:1rem;margin-top:12px"><span>Copy this page's song list</span><input id="pCopy" type="checkbox" aria-label="Copy song list"></div>
+          <p class="mute" style="font-size:.9rem">Your profile, payment accounts, logo, colors and team logins are copied too. You can change any of them on the new page.</p>
+          <button id="pGo" type="button">Create page</button>
+        </div>
+        <div class="switch" id="pFwdRow" style="font-size:1rem;margin-top:14px"><span>When this page is off, send its guests to my live page</span><input id="pFwd" type="checkbox" aria-label="Forward guests to my live page" checked></div>
+      </div>
       <div class="card"><div class="switch"><span id="openTxt2">Requests are OFF</span><input id="isOpen2" type="checkbox" aria-label="Take requests tonight"></div>
         <p class="mute" style="margin:.5em 0 0;font-size:.9rem">Flip this on when you start playing. Guests can request songs from your link and QR code.</p></div>
       <div class="tiles">
@@ -306,6 +328,24 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <h2>Your plan</h2>
         <p id="planTxt"></p>
         <div id="planBtns"></div>
+      </div>
+      <div class="card" id="teamCard">
+        <h2>Team logins</h2>
+        <p class="mute" style="margin-top:0">Band members, managers or planners can each sign in with their own Google or email account and use this dashboard.</p>
+        <div id="teamList"><p class="mute">Loading...</p></div>
+        <div id="teamInvite" class="hide">
+          <label for="tEmail">Invite someone by email</label>
+          <input id="tEmail" type="email" inputmode="email" maxlength="120" placeholder="bandmate@example.com">
+          <label for="tRole">Access</label>
+          <select id="tRole"><option value="member">Member: run the show, songs, profile, payments</option><option value="owner">Owner: everything, plus invite and remove people</option></select>
+          <button id="tGo">Create invite link</button>
+          <div id="tOut" class="hide" style="margin-top:12px">
+            <p class="mute" style="margin:0">Send them this link. It works once and expires in 14 days.</p>
+            <div class="link" id="tLink" style="font-size:1rem;margin:8px 0"></div>
+            <div class="row"><button class="ghost" id="tCopy" type="button">Copy link</button><a class="btn ghost" id="tMail" style="margin-top:12px">Email it</a></div>
+            <a class="btn ghost" id="tText">Text it</a>
+          </div>
+        </div>
       </div>
       <button class="ghost" id="signOut">Sign out</button>
     </div>

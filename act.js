@@ -14,6 +14,7 @@ $$('#jDom,.dom').forEach(e=>e.textContent=(CFG.requestDomain||'encorerequest.com
 if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){show('vSetup');return}
 if(!CFG.googleSignIn){$('#google').classList.add('hide');$('#google').nextElementSibling.classList.add('hide')}
 const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+let pages=[];
 let act=null,recovering=/type=recovery/.test(location.hash);
 
 /* ---------- sign in ---------- */
@@ -43,6 +44,38 @@ $('#pwNewGo').onclick=async()=>{
   recovering=false;toast('Password saved');load();
 };
 $('#google').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back}});
+/* ---------- team logins ---------- */
+// An invite link looks like https://encoremix.com/act.html#team=CODE. Keep the code through sign-in.
+(function(){const m=location.hash.match(/team=([A-Za-z0-9]{6,20})/);if(m){localStorage.setItem('encore_team',m[1].toUpperCase());history.replaceState(null,'',location.pathname)}})();
+function teamCode(){return localStorage.getItem('encore_team')||''}
+function teamLink(code){return `${location.origin}/act.html#team=${code}`}
+async function loadTeam(){
+  if(!act)return;const {data,error}=await sb.rpc('team_list',{p_act:act.id});
+  if(error){$('#teamList').innerHTML=`<p class="bad">${esc(error.message)}</p>`;return}
+  const own=!!data.owner;$('#teamInvite').classList.toggle('hide',!own);
+  $('#teamList').innerHTML=(data.members||[]).map(m=>`<div class="req"><b style="font-size:1rem">${esc(m.email||'')}</b>${m.me?' <span class="pill">you</span>':''} <span class="pill">${m.role==='owner'?'Owner':'Member'}</span>
+    ${own&&!m.me?`<div class="acts"><button class="ghost" data-trole="${m.user_id}" data-r="${m.role==='owner'?'member':'owner'}">${m.role==='owner'?'Make member':'Make owner'}</button><button class="ghost" data-tdel="${m.user_id}">Remove</button></div>`:''}</div>`).join('')
+    +(data.invites||[]).map(i=>`<div class="req"><b style="font-size:1rem">${esc(i.email)}</b> <span class="pill">invited</span>${own?`<div class="acts"><button class="ghost" data-tcopy="${i.code}">Copy link</button><button class="ghost" data-tcancel="${i.code}">Cancel</button></div>`:''}</div>`).join('');
+}
+$('#teamList').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;b.disabled=true;let r;
+  if(b.dataset.tdel){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to remove';b.disabled=false;return}r=await sb.rpc('team_remove',{p_act:act.id,p_user:b.dataset.tdel})}
+  else if(b.dataset.trole)r=await sb.rpc('team_role',{p_act:act.id,p_user:b.dataset.trole,p_role:b.dataset.r});
+  else if(b.dataset.tcancel)r=await sb.rpc('team_remove',{p_act:act.id,p_code:b.dataset.tcancel});
+  else if(b.dataset.tcopy){try{await navigator.clipboard.writeText(teamLink(b.dataset.tcopy));toast('Invite link copied')}catch(_){toast(teamLink(b.dataset.tcopy))}b.disabled=false;return}
+  if(r&&r.error)toast(r.error.message,true);loadTeam()};
+$('#tGo').onclick=async()=>{const em=$('#tEmail').value.trim();$('#tGo').disabled=true;
+  const {data:code,error}=await sb.rpc('team_invite',{p_act:act.id,p_email:em,p_role:$('#tRole').value});$('#tGo').disabled=false;
+  if(error){toast(error.message,true);return}
+  const link=teamLink(code),msg=`You're invited to help run ${act.name} on Encore. Sign in with Google or your email here: ${link}`;
+  $('#tLink').textContent=link;$('#tOut').classList.remove('hide');
+  $('#tMail').href=`mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent('Join '+act.name+' on Encore')}&body=${encodeURIComponent(msg)}`;
+  $('#tText').href=`sms:?&body=${encodeURIComponent(msg)}`;
+  $('#tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Invite link copied')}catch(_){toast(link)}};
+  $('#tEmail').value='';loadTeam()};
+$('#jTeamGo').onclick=async()=>{const m=$('#jTeam').value.match(/team=([A-Za-z0-9]{6,20})/)||$('#jTeam').value.trim().match(/^([A-Za-z0-9]{6,20})$/);
+  if(!m){toast('Paste the whole invite link you were sent.',true);return}localStorage.setItem('encore_team',m[1].toUpperCase());await load()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-go=account]'))loadTeam()});
 $('#signOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 /* ---------- handle availability ---------- */
@@ -61,6 +94,28 @@ function watchHandle(input,out,current){
   });
 }
 watchHandle($('#jHandle'),$('#jAvail'));
+/* ---------- several pages per account (solo / DJ / full band) ---------- */
+const KINDS={band:'Band',dj:'DJ',solo:'Solo',duo:'Duo',other:'Other'};
+function drawPages(uid){
+  const sel=$('#pageSel');sel.innerHTML='';
+  pages.slice().sort((x,y)=>(x.acts.name||'').localeCompare(y.acts.name||'')).forEach(x=>{const a=x.acts,o=document.createElement('option');
+    const live=a.is_open&&(!a.closes_at||new Date(a.closes_at)>new Date());
+    o.value=x.act_id;o.textContent=`${a.name} (${KINDS[a.kind]||a.kind}) · /${a.handle}${live?' · LIVE':''}`;o.selected=x.act_id===act.id;sel.appendChild(o)});
+  const owner=pages.some(x=>x.act_id===act.id&&x.role==='owner');
+  $('#pAddBtn').classList.toggle('hide',!owner);$('#pagesHint').textContent=pages.length>1?'Each page has its own link, QR code, songs, look and queue. Switch here, then flip requests on for tonight.':'Have a solo, DJ or full-band show? Give each its own page with its own link, songs and look.';
+  sel.classList.toggle('hide',pages.length<2);$('label[for=pageSel]').classList.toggle('hide',pages.length<2);$('#pFwdRow').classList.toggle('hide',pages.length<2);
+  $('#pFwd').checked=(act.settings||{}).forward!==false;$('#pDom').textContent=(CFG.requestDomain||'encorerequest.com')+'/';
+}
+$('#pageSel').onchange=()=>{try{localStorage.setItem('encore_act',$('#pageSel').value)}catch(_){}location.reload()};
+$('#pAddBtn').onclick=()=>{$('#pAdd').classList.toggle('hide');$('#pName').focus()};
+watchHandle($('#pHandle'),$('#pAvail'));
+$('#pName').addEventListener('input',()=>{if(!$('#pHandle').dataset.touched){$('#pHandle').value=cleanHandle($('#pName').value.replace(/\s+/g,''));$('#pHandle').dispatchEvent(new Event('input'));$('#pHandle').dataset.touched=''}});
+$('#pHandle').addEventListener('keydown',()=>{$('#pHandle').dataset.touched='1'});
+$('#pGo').onclick=async()=>{const name=$('#pName').value.trim(),h=cleanHandle($('#pHandle').value);
+  if(!name)return toast('Please enter a page name.',true);if(!HANDLE.test(h))return toast('Please pick a request link (2 to 30 letters, numbers or dashes).',true);
+  $('#pGo').disabled=true;const {data,error}=await sb.rpc('add_page',{p_from:act.id,p_name:name,p_handle:h,p_kind:$('#pKind').value,p_copy_songs:$('#pCopy').checked});$('#pGo').disabled=false;
+  if(error)return toast(error.message,true);try{localStorage.setItem('encore_act',data)}catch(_){}toast('Page created!');setTimeout(()=>location.reload(),600)};
+$('#pFwd').onchange=()=>save({settings:Object.assign({},act.settings||{},{forward:$('#pFwd').checked})},$('#pFwd').checked?'Guests will be sent to your live page':'Guests stay on this page');
 $('#jName').addEventListener('input',()=>{if(!$('#jHandle').dataset.touched){$('#jHandle').value=cleanHandle($('#jName').value.replace(/\s+/g,''));$('#jHandle').dispatchEvent(new Event('input'));$('#jHandle').dataset.touched=''}});
 $('#jHandle').addEventListener('keydown',()=>$('#jHandle').dataset.touched='1');
 
@@ -95,10 +150,13 @@ async function load(){
   if(recovering){show('vReset');$('#nav').classList.add('hide');return}
   const {data:{session}}=await sb.auth.getSession();
   if(!session){show('vLogin');$('#nav').classList.add('hide');return}
-  const {data,error}=await sb.from('act_members').select('act_id, acts(*)').eq('user_id',session.user.id).limit(1);
+  const tc=teamCode();if(tc){localStorage.removeItem('encore_team');const {data:aid,error:te}=await sb.rpc('team_accept',{p_code:tc});if(te)toast(te.message,true);else{try{localStorage.setItem('encore_act',aid)}catch(_){}toast('Welcome to the team!')}}
+  const {data,error}=await sb.from('act_members').select('act_id, role, acts(*)').eq('user_id',session.user.id);
   if(error){toast('Could not load your act: '+error.message,true);return}
-  if(!data.length||!data[0].acts){show('vJoin');$('#nav').classList.add('hide');return}
-  act=data[0].acts;fill();show('vApp');$('#nav').classList.remove('hide');
+  const mine=(data||[]).filter(x=>x.acts);if(!mine.length){show('vJoin');$('#nav').classList.add('hide');return}
+  let pref='';try{pref=localStorage.getItem('encore_act')||''}catch(_){}
+  act=(mine.find(x=>x.act_id===pref)||mine[0]).acts;pages=mine;drawPages(session.user.id);
+  try{localStorage.setItem('encore_act',act.id);localStorage.setItem('encore-plan-act',act.handle)}catch(_){}fill();show('vApp');$('#nav').classList.remove('hide');
   if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data){$('#adminLink').classList.remove('hide');$('#tAdmin').classList.remove('hide')}if(data||CFG.planOn){$('#planLink').classList.remove('hide');$('#tPlan').classList.remove('hide');$('#tPlanSoon').classList.add('hide')}});startQueue();loadSongs();offerImport();loadFans();cardStatus('status');if(/#stripe/.test(location.hash)){go('defaults');history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){go('account');if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
@@ -134,7 +192,7 @@ function openTxt(){$('#openTxt').textContent=$('#isOpen').checked?'Requests are 
 async function save(patch,msg){
   const {data,error}=await sb.from('acts').update(patch).eq('id',act.id).select().single();
   if(error){toast(error.message,true);return false}
-  act=data;fill();toast(msg||'Saved');return true;
+  act=data;fill();const pg=pages.find(x=>x.act_id===act.id);if(pg){pg.acts=act;drawPages()}toast(msg||'Saved');return true;
 }
 $('#isOpen').onchange=()=>{openTxt();save({is_open:$('#isOpen').checked},$('#isOpen').checked?'Requests are ON':'Requests are OFF')};
 $$('[data-save]').forEach(b=>b.onclick=async()=>{

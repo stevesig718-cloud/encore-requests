@@ -105,6 +105,8 @@ if(error)return fail('Could not load this page. Check your connection and try ag
 if(!a)return fail(`We couldn't find "${h}". Check the link and try again.`);
 // Acts already live on the original request page keep using it until their switch-over.
 if(a.legacy_link&&/^https:\/\//.test(a.legacy_link)){location.replace(a.legacy_link);return}
+// This page is off but another page of the same act is live tonight: send guests there (one QR for every page).
+if(!a.is_open&&!q.get('e')&&!q.get('stay')){const {data:to}=await sb.rpc('live_page',{p_handle:h});if(to&&to!==h&&/^[a-z0-9-]{1,30}$/.test(to)){location.replace('/r/?a='+encodeURIComponent(to));return}}
 if(window.EncoreBrand)EncoreBrand.apply(a.colors);
 document.title=`${a.name} · Request a song`;
 $('#name').textContent=a.name;
