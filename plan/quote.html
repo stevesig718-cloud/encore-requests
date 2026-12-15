@@ -157,7 +157,7 @@ tr.disc td:last-child{color:var(--a4)}
   function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   $('date').min = today();
 
-  function usd(cents) { return '$' + (Math.round(cents) / 100).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}); }
+  function usd(cents) { const n = Math.round(cents) / 100; return '$' + n.toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}); }
   function cents(dollars) { return Math.round((Number(dollars) || 0) * 100); }
   function type() { return (PR.types || []).filter(function (t) { return t.id === $('type').value; })[0] || PR.types[0]; }
 
