@@ -132,7 +132,8 @@ async function load(){
   if(error){toast('Could not load your act: '+error.message,true);return}
   const mine=(data||[]).filter(x=>x.acts);if(!mine.length){show('vJoin');$('#nav').classList.add('hide');return}
   let pref='';try{pref=localStorage.getItem('encore_act')||''}catch(_){}
-  act=(mine.find(x=>x.act_id===pref)||mine[0]).acts;fill();show('vApp');$('#nav').classList.remove('hide');
+  act=(mine.find(x=>x.act_id===pref)||mine[0]).acts;
+  try{localStorage.setItem('encore_act',act.id);localStorage.setItem('encore-plan-act',act.handle)}catch(_){}fill();show('vApp');$('#nav').classList.remove('hide');
   if(!load.started){load.started=true;sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle().then(({data})=>{if(data){$('#adminLink').classList.remove('hide');$('#tAdmin').classList.remove('hide')}if(data||CFG.planOn){$('#planLink').classList.remove('hide');$('#tPlan').classList.remove('hide');$('#tPlanSoon').classList.add('hide')}});startQueue();loadSongs();offerImport();loadFans();cardStatus('status');if(/#stripe/.test(location.hash)){go('defaults');history.replaceState(null,'',location.pathname)}if(/#plan/.test(location.hash)){go('account');if(/done/.test(location.hash))toast('Thanks! Your plan updates in a moment.');history.replaceState(null,'',location.pathname);setTimeout(load,4000)}}
 }
 function setOpenOptions(){
