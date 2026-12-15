@@ -205,6 +205,8 @@ function render(ev,formTpl,listCfg,flags){
   if(!any)p3.append(el('p',{class:'empty'},'The couple has not added any songs yet.'));
   p3.append(cols);
   const pl=M.data&&(M.data.playlist||M.data.spotify);if(pl)p3.append(el('h3',{},'Playlist link'),el('div',{style:'word-break:break-all'},pl));
+  const GR=Array.isArray(ev.guestRequests)?ev.guestRequests:[];
+  if(GR.length)p3.append(el('h3',{},`Guest requests before the event (${GR.reduce((t,r)=>t+(+r.n||1),0)})`),el('ol',{},GR.map(r=>el('li',{},el('b',{},r.song),r.artist?' – '+r.artist:'',(+r.n||1)>1?' ×'+r.n:''))));
   if(/^https:\/\//.test(ev.guestLink||'')){const box=el('div',{class:'qrbox'});
     if(window.qrcode){const q=qrcode(0,'M');q.addData(ev.guestLink);q.make();const h=el('div');h.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});box.append(h)}
     box.append(el('div',{},el('b',{},'Guest song requests'),el('div',{style:'word-break:break-all;color:#555'},ev.guestLink)));p3.append(el('h3',{},'Guest request link'),box)}
