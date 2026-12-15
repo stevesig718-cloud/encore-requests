@@ -90,6 +90,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;word-break:break-word}
       <h2 id="guestH">Guest song requests</h2>
       <p class="muted" style="margin:0">Share this link (or the QR code we bring) so your guests can request songs on the night.</p>
       <div class="btns"><a class="btn" id="guestLink" target="_blank" rel="noopener">Open guest request page</a><button class="btn ghost" id="guestCopy" type="button">Copy link</button></div>
+      <div id="guestReqs" class="hide" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">Requested by guests so far (<span id="guestN">0</span>)</h3><ol id="guestList" style="margin:0;padding-left:1.3em"></ol></div>
     </section>
 
     <section class="card hide" id="contactCard" aria-labelledby="conH">
@@ -169,6 +170,9 @@ EP.getEvent(id).then(res=>{
 
   if(/^https:\/\//.test(ev.guestLink||'')){
     $('#guestCard').classList.remove('hide');$('#guestLink').href=ev.guestLink;
+    const gr=Array.isArray(ev.guestRequests)?ev.guestRequests:[];
+    if(gr.length){$('#guestReqs').classList.remove('hide');$('#guestN').textContent=gr.reduce((t,r)=>t+(+r.n||1),0);
+      $('#guestList').innerHTML=gr.slice(0,50).map(r=>`<li>${esc(r.song)}${r.artist?' · <span class="muted">'+esc(r.artist)+'</span>':''}${(+r.n||1)>1?' <b>×'+(+r.n)+'</b>':''}</li>`).join('')}
     $('#guestCopy').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(ev.guestLink).then(()=>{$('#guestCopy').textContent='Copied'});
   }
   $('#loading').classList.add('hide');$('#app').classList.remove('hide');
