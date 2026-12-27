@@ -128,8 +128,9 @@ body.themed .done .big{color:var(--a4)}
     <label>Email<input id="jEmail" name="email" type="email" autocomplete="email" inputmode="email"></label>
     <label class="chk"><input type="checkbox" id="optEmail"> <span>Email me about upcoming shows and promotions. Unsubscribe anytime.</span></label>
     <label>Mobile number<input id="jPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
-    <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.</span></label>
+    <label class="chk"><input type="checkbox" id="optText"> <span id="textConsent">Text me about upcoming shows and promotions. Recurring automated texts. Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel. Consent is not a condition of any purchase.</span></label>
     <p class="small mute" id="privNote" style="margin:10px 0 0">We'll only use this to send you show news. Reply STOP or unsubscribe anytime.</p>
+    <p class="small mute" style="margin:4px 0 0"><a href="/terms.html#sms" style="color:inherit">SMS Terms</a> · <a href="/privacy.html#sms" style="color:inherit">Privacy</a></p>
     <div class="err" id="jErr" role="alert"></div>
     <button class="btn ghost" id="joinBtn">Sign me up</button>
   </form>
@@ -152,7 +153,7 @@ $('#actName').textContent=C.d?('Request a song from '+C.d):'Request a song';
 if(C.n)$('#evName').textContent=C.n+(C.vn?' · '+C.vn:'')+(C.ct?' · '+C.ct:'');
 if(C.w)$('#welcome').textContent=C.w;
 $('#followName').textContent=act;document.title=(C.d?C.d+' · ':'')+'Request a Song';
-if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of any purchase.`;
+if(C.d)$('#textConsent').textContent=`Text me about ${C.d}'s upcoming shows and promotions. Recurring automated texts from ${C.d} via Encore. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel. Consent is not a condition of any purchase.`;
 if(C.d)$('#privNote').textContent=`We'll only use this to send you ${C.d} show news. Reply STOP or unsubscribe anytime.`;
 if(C.off){$('#reqForm').innerHTML='<h2>Requests are closed</h2><p class="mute">Thanks for coming out! Follow along below for the next show.</p>'}
 
