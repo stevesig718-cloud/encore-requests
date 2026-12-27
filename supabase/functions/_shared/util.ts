@@ -27,7 +27,7 @@ function form(obj: Record<string, unknown>, prefix = "", out = new URLSearchPara
     if (v === undefined || v === null) continue;
     const key = prefix ? `${prefix}[${k}]` : k;
     if (typeof v === "object" && !Array.isArray(v)) form(v as Record<string, unknown>, key, out);
-    else if (Array.isArray(v)) v.forEach((x, i) => out.append(`${key}[${i}]`, String(x)));
+    else if (Array.isArray(v)) v.forEach((x, i) => x && typeof x === "object" ? form(x as Record<string, unknown>, `${key}[${i}]`, out) : out.append(`${key}[${i}]`, String(x)));
     else out.append(key, String(v));
   }
   return out;

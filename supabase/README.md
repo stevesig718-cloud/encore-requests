@@ -54,12 +54,21 @@ Run `supabase/phase4.sql`. It adds `invite_requests` (the home page form, throug
 
 ## Phase 5: membership levels (Stripe subscriptions)
 
-Proposed levels: Free (5% of card tips), Pro (2%), Premium (0%). Steve sets the prices.
+One membership: $10 a month ("pro" in the code). It opens the act's own Venmo and Cash App links (Phase 11). "premium" is not sold.
 1. Run `supabase/phase5.sql`.
-2. In Stripe (test mode): Products > add "Encore Pro" and "Encore Premium", each with a monthly price. Turn on the customer portal (Settings > Billing > Customer portal).
-3. Supabase Edge Function secrets: `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` (price ids), `STRIPE_WEBHOOK_SECRET`.
-4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`, plus a Connect endpoint for `account.updated`.
-5. In `encore-config.js` set `plans: { pro: '$15/month', premium: '$35/month' }` (the text shown on the buttons). Until then the dashboard says "coming soon".
+2. In Stripe (test mode first): Products > add "Encore membership" at $10 a month. Turn on the customer portal (Settings > Billing > Customer portal).
+3. Supabase Edge Function secrets: `STRIPE_PRICE_PRO` (the price id) and `STRIPE_WEBHOOK_SECRET`.
+4. Deploy `billing` (JWT on) and `stripe-webhook` (JWT **off**). In Stripe > Developers > Webhooks, add `https://<project>.supabase.co/functions/v1/stripe-webhook` for `customer.subscription.created/updated/deleted`.
+5. In `encore-config.js` set `plans: { pro: '$10/month' }`. Until then the dashboard says "coming soon".
+
+## Phase 11: direct Venmo and Cash App links need the membership
+
+`supabase/phase11.sql` adds the rule, switched **off**. Turn it on last, when no show is running:
+1. Card tips work with live Stripe keys, and steps 1 to 5 above are done with live keys.
+2. Give Booyah! and any free testers a membership: `select svc_set_plan(id, 'pro', null, null) from acts where handle = 'booyah';`
+3. Tell acts that use Venmo or Cash App links, then run the `links_need_plan()` statement with `true`.
+
+One membership covers every page with the same owner. PayPal links are not part of the rule.
 
 ## Phase 6: fans (email list and text alerts)
 
