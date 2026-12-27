@@ -139,7 +139,7 @@ guest(sb,a,h,ev);
 function follow(sb,a,h){
   const $=s=>document.querySelector(s);
   $('#fTitle').textContent=`Follow ${a.name}`;
-  $('#fConsent').textContent=`By checking this box you agree to get texts from ${a.name} via Encore about upcoming shows. Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help. Consent is not required to request a song.`;
+  $('#fConsent').textContent=`By checking this box you agree to get recurring automated texts from ${a.name} via Encore about upcoming shows. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel. Consent is not required to request a song. `;$('#fConsent').insertAdjacentHTML('beforeend','<a href="/terms.html#sms" style="color:inherit">SMS Terms</a> · <a href="/privacy.html#sms" style="color:inherit">Privacy</a>');
   const sync=()=>{$('#fEmail').classList.toggle('hide',!$('#fWantE').checked);const t=$('#fWantT').checked;$('#fPhone').classList.toggle('hide',!t);$('#fConsent').classList.toggle('hide',!t)};
   $('#fWantE').onchange=sync;$('#fWantT').onchange=sync;sync();
   if(localStorage.getItem('encore_follow_'+h))return;
