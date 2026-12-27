@@ -29,10 +29,12 @@ Deno.serve(async (req) => {
       if (!actId) return json({ ignored: "no act" });
       const priceId = fresh.items?.data?.[0]?.price?.id;
       const plan = priceId === Deno.env.get("STRIPE_PRICE_PREMIUM") ? "premium" : priceId === Deno.env.get("STRIPE_PRICE_PRO") ? "pro" : "free";
+      // Newer Stripe API versions keep the renewal date on the subscription item.
+      const ends = fresh.current_period_end ?? fresh.items?.data?.[0]?.current_period_end;
       const live = ["active", "trialing", "past_due"].includes(fresh.status);
       await db.rpc("svc_set_plan", {
         p_act: actId, p_plan: live ? plan : "free",
-        p_renews: live && fresh.current_period_end ? new Date(fresh.current_period_end * 1000).toISOString() : null,
+        p_renews: live && ends ? new Date(ends * 1000).toISOString() : null,
         p_customer: typeof fresh.customer === "string" ? fresh.customer : null,
       });
     } else if (ev.type === "account.updated") {

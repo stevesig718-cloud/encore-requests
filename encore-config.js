@@ -8,5 +8,6 @@ window.ENCORE = {
   siteUrl: 'https://encoremix.com',
   googleSignIn: true
   ,planOn: false   // true = every act sees "Events and planning" (Encore Plan) on its dashboard. Encore admins always see it.
+  ,plans: null   // { pro: '$10/month' } once the membership can be bought (supabase/README.md, Phase 11). null = "coming soon".
   ,stripePublishableKey: ''   // pk_test_... or pk_live_... from Stripe (safe in a browser). Empty = card tips hidden.
 };

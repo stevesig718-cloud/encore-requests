@@ -182,7 +182,7 @@ function fill(){
   const link=linkFor(a.handle);['#myLink','#shareLink'].forEach(i=>$(i).textContent=link.replace('https://',''));
   $('#hNew').value=a.handle;watchHandle($('#hNew'),$('#hAvail'),a.handle);
   drawQr(link);
-  drawPlan();
+  loadLinks();
   $('#tvLink').href='tv.html?a='+encodeURIComponent(a.handle);
 }
 ['#dDecades','#dStyles'].forEach(i=>$(i).addEventListener('input',setOpenOptions));
@@ -326,25 +326,35 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- membership plan ---------- */
-const PLANS={free:{name:'Free',fee:5},pro:{name:'Pro',fee:2},premium:{name:'Premium',fee:0}};
-function drawPlan(){
-  const p=act.plan||'free',P=CFG.plans; // CFG.plans = {pro:'$15/month', premium:'$35/month'} once prices are set
-  $('#planTxt').innerHTML=`<b>${PLANS[p].name}</b>. Encore takes no cut of your tips. Guests who tip by card pay Encore a small service fee on top, and Stripe's card fee comes out of the payment.`+(act.plan_renews_at&&p!=='free'?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'');
-  let h='';
-  if(!P)h='<p class="mute">Pro and Premium plans are coming soon.</p>';
-  else{
-    if(p!=='pro'&&P.pro&&p!=='premium')h+=`<button data-plan="pro">Go Pro: ${esc(P.pro)}, 2% card fee</button>`;
-    if(p!=='premium'&&P.premium)h+=`<button data-plan="premium" class="${p==='pro'?'':'ghost'}">Go Premium: ${esc(P.premium)}, no card fee</button>`;
-    if(p!=='free')h+='<button class="ghost" data-plan="portal">Change or cancel my plan</button>';
-  }
-  $('#planBtns').innerHTML=h;
+// CFG.plans = {pro:'$10/month'} once the membership can be bought. LINKS comes from links_status (supabase/phase11.sql).
+const MEMBER='<p><b>Pro, $10 a month: Bring your fans back for the next show</b></p><ul><li>Coming soon: announce upcoming shows by email and text to the fans who signed up.</li><li>Add your own Venmo and Cash App links.</li><li>Plan unlimited events with client forms and timelines.</li></ul><p class="mute">Announcements go only to fans who chose to get them, and they can opt out at any time.</p>';
+let LINKS={needed:false,covered:false,via:null};
+async function loadLinks(){
+  LINKS={needed:false,covered:false,via:null};drawPlan();
+  const id=act.id,{data}=await sb.rpc('links_status',{p_act:id});
+  if(!act||act.id!==id)return;
+  LINKS=data||{needed:false,covered:false,via:null};drawPlan();
 }
-$('#planBtns').addEventListener('click',async e=>{
+function drawPlan(){
+  const own=['pro','premium'].includes(act.plan),on=own||LINKS.covered,P=(CFG.plans||{}).pro;
+  $('#planTxt').innerHTML=(on?'<b>Pro.</b> Your own Venmo and Cash App links are included.'
+    :LINKS.needed?'<b>Free.</b> Card tips are included. Pro adds your own Venmo and Cash App links.':'<b>Free.</b>')
+    +(LINKS.via&&!own?` Covered by Pro on ${esc(LINKS.via)}.`:'')
+    +(own&&act.plan_renews_at?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'')
+    +" Encore takes no cut of your tips. Guests who tip by card pay Encore a small service fee on top, and Stripe's card fee comes out of the payment.";
+  const join=!on&&P?MEMBER+`<button data-plan="pro">Get Pro for ${esc(P)}</button><p class="mute">Covers all of your pages. Renews every month until you cancel, and you can cancel any time.</p>`:'';
+  $('#planBtns').innerHTML=join||(own&&act.stripe_customer_id?'<button class="ghost" data-plan="portal">Change or cancel Pro</button>':on?'':MEMBER+'<p class="mute">Pro is coming soon.</p>');
+  const locked=LINKS.needed&&!on;
+  $('#linkLock').classList.toggle('hide',!locked);
+  $('#linkLock').innerHTML=locked?'<p><b>Your Venmo and Cash App links are not showing to guests.</b> They come with Pro. Your links are saved here and turn on as soon as you join.</p>'+(P?`<button data-plan="pro">Get Pro for ${esc(P)}</button><p class="mute">Renews every month until you cancel.</p>`:''):'';
+}
+document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-plan]');if(!b)return;b.disabled=true;
-  const body=b.dataset.plan==='portal'?{action:'portal'}:{action:'checkout',plan:b.dataset.plan};
+  const body=b.dataset.plan==='portal'?{action:'portal',act_id:act.id}:{action:'checkout',plan:b.dataset.plan,act_id:act.id};
   const {data,error}=await sb.functions.invoke('billing',{body});
   b.disabled=false;
-  if(error||data?.error||!data?.url){toast(data?.error||'Plans are not available yet.',true);return}
+  const why=data?.error||(await error?.context?.json?.().catch(()=>null))?.error;
+  if(error||!data?.url){toast(why||'Pro is not available yet.',true);return}
   location.href=data.url;
 });
 
