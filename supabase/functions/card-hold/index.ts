@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
     const { request_id, token, check } = await req.json().catch(() => ({}));
     if (!request_id || !token) return fail("Missing request.");
     const db = admin();
-    const { data: r } = await db.from("requests").select("id, act_id, song, artist, tip, pay_method, status, guest_token, stripe_pi, card_status").eq("id", request_id).maybeSingle();
+    const { data: r } = await db.from("requests").select("id, act_id, song, artist, tip, guest_fee, pay_method, status, guest_token, stripe_pi, card_status").eq("id", request_id).maybeSingle();
     if (!r || r.guest_token !== token) return fail("Request not found.", 404);
     if (r.pay_method !== "card") return fail("This request isn't a card tip.");
     const { data: a } = await db.from("acts").select("name, stripe_account_id, card_ready, fee_percent").eq("id", r.act_id).single();
@@ -22,15 +22,17 @@ Deno.serve(async (req) => {
         return json({ status: "held" });
       }
       if (check) return json({ status: pi.status });
-      if (["requires_payment_method", "requires_confirmation", "requires_action"].includes(pi.status)) return json({ client_secret: pi.client_secret, status: pi.status });
+      if (["requires_payment_method", "requires_confirmation", "requires_action"].includes(pi.status)) return json({ client_secret: pi.client_secret, status: pi.status, amount: pi.amount });
       return json({ status: pi.status });
     }
     if (check) return json({ status: "none" });
     if (r.status !== "new") return fail("This request was already handled.");
 
-    const cents = Math.round(Number(r.tip) * 100);
-    const fee = Math.round(cents * Number(a.fee_percent ?? 5) / 100);
-    // Direct charge on the act's own Stripe account: the act pays Stripe's card fee, Encore keeps fee_percent.
+    const tip = Math.round(Number(r.tip) * 100), guestFee = Math.round(Number(r.guest_fee || 0) * 100);
+    const cents = tip + guestFee;
+    // Encore keeps the guest's service fee. Only when there is no guest fee does it take a percentage of the tip.
+    const fee = guestFee > 0 ? guestFee : Math.round(tip * Number(a.fee_percent ?? 5) / 100);
+    // Direct charge on the act's own Stripe account: the act pays Stripe's card fee.
     const pi = await stripe("POST", "payment_intents", {
       amount: cents, currency: "usd", capture_method: "manual",
       application_fee_amount: fee,
@@ -40,6 +42,6 @@ Deno.serve(async (req) => {
       metadata: { request_id: r.id, act_id: r.act_id },
     }, acct, `hold-${r.id}`);
     await db.rpc("svc_set_card", { p_request: r.id, p_pi: pi.id, p_status: "pending", p_paid: null });
-    return json({ client_secret: pi.client_secret, status: pi.status });
+    return json({ client_secret: pi.client_secret, status: pi.status, amount: pi.amount });
   } catch (e) { return fail((e as Error).message, 500); }
 });
