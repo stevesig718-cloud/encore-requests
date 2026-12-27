@@ -327,7 +327,7 @@ document.addEventListener('click',async e=>{
 
 /* ---------- membership plan ---------- */
 // CFG.plans = {pro:'$10/month'} once the membership can be bought. LINKS comes from links_status (supabase/phase11.sql).
-const MEMBER='<p><b>Pro, $10 a month: Bring your fans back for the next show</b></p><ul><li>Add your own Venmo and Cash App links.</li><li>Coming soon: announce upcoming shows by email and text to the fans who signed up. Announcements go only to fans who chose to get them, and they can opt out at any time.</li></ul>';
+const MEMBER='<p><b>Pro, $10 a month: Bring your fans back for the next show</b></p><ul><li>Coming soon: announce upcoming shows by email and text to the fans who signed up.</li><li>Add your own Venmo and Cash App links.</li><li>Plan unlimited events with client forms and timelines.</li></ul><p class="mute">Announcements go only to fans who chose to get them, and they can opt out at any time.</p>';
 let LINKS={needed:false,covered:false,via:null};
 async function loadLinks(){
   LINKS={needed:false,covered:false,via:null};drawPlan();
