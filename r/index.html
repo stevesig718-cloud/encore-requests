@@ -25,6 +25,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .song b{display:block}.song span{color:var(--mute);font-size:.95rem}.song.on{background:var(--sel)}
 #songs{max-height:52vh;overflow-y:auto}#catBox{max-height:52vh;overflow-y:auto}
 .tips{display:flex;flex-wrap:wrap;gap:8px}.tips button{flex:1 1 28%;min-width:80px;background:var(--field);border:1px solid var(--line);color:var(--ink)}.tips button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.tips button.main{flex:1 1 100%}.tips button.main small{display:block;font-weight:500;font-size:.88rem;opacity:.85}
 .pick{font-size:1.15rem;font-weight:800}.big{display:block;width:100%;font-size:1.15rem;padding:18px;margin-top:16px}
 .mine{border-top:1px solid var(--line);padding:12px 0}.mine:first-child{border-top:0}.mine a.btn{margin:10px 0 0}
 .ok{color:#3ddc84}.bad{color:#ff6b6b}
@@ -66,7 +67,8 @@ label{display:block;font-weight:600;margin:14px 0 6px}
       <div id="cardBox" class="hide">
         <label>Card</label>
         <div id="payEl" style="background:#fff;border-radius:12px;padding:12px"></div>
-        <p class="mute" style="margin:.6em 0 0">Your card is only <b>held</b> now. It is charged only if the song is played. If it's skipped, the hold is released.</p>
+        <p id="cardSum" style="margin:.7em 0 0"></p>
+        <p class="mute" style="margin:.4em 0 0">Your card is only <b>held</b> now. It is charged only if the song is played. If it's skipped, the hold is released.</p>
       </div>
       <button class="big" id="send">Send request</button>
       <p id="sendMsg" role="status" style="margin:.6em 0 0"></p>
@@ -171,19 +173,25 @@ const payUrl=(m,amt,song)=>{const n=encodeURIComponent(`Song request: ${song}`.s
   if(m==='cashapp'&&P.cashapp)return `https://cash.app/$${encodeURIComponent(P.cashapp)}/${amt}`;
   if(m==='paypal'&&P.paypal)return /@/.test(P.paypal)?`https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(P.paypal)}&amount=${amt}&currency_code=USD&no_shipping=1&item_name=${n}`:`https://paypal.me/${encodeURIComponent(P.paypal)}/${amt}`;
   return ''};
-const PAYN={card:'Card',venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal'};
+const FEE=Math.max(0,+a.guest_fee||0); // service fee a guest pays on a card tip (set in supabase/phase10.sql)
+const cardHold=body=>fetch(`${CFG.supabaseUrl}/functions/v1/card-hold`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},body:JSON.stringify(body)}).then(r=>r.json());
+const PAYN={card:'Card, Apple Pay or Google Pay',venmo:'Venmo',cashapp:'Cash App',paypal:'PayPal'};
 
 /* your requests: checked every 20 seconds; Pay appears only after the song is played */
+const checked=new Set();let sending=null;
 async function mine(){
   const {data}=await sb.rpc('my_requests',{p_token:token});
   const rows=(data||[]).filter(r=>r.handle===h);
+  // Back from a pay app or bank page: confirm the hold with Stripe (once per request).
+  const back=rows.filter(r=>r.pay_method==='card'&&r.status==='new'&&r.card_status==='pending'&&r.id!==sending&&!checked.has(r.id));
+  if(back.length){back.forEach(r=>checked.add(r.id));Promise.allSettled(back.map(r=>cardHold({request_id:r.id,token,check:true}))).then(x=>{if(x.some(y=>y.value&&y.value.status==='held'))mine()})}
   $('#mineBox').classList.toggle('hide',!rows.length);
   $('#mine').innerHTML=rows.map(r=>{
-    let st;
+    let st;const total=money(+r.tip+(+r.guest_fee||0)),inc=+r.guest_fee?` (includes the ${money(r.guest_fee)} Encore service fee)`:'';
     if(r.pay_method==='card'){
-      st=r.status==='played'?(r.card_status==='charged'?`<span class="ok">Played! Your ${money(r.tip)} card tip went through. Thank you!</span>`:'<span class="ok">Played!</span>')
+      st=r.status==='played'?(r.card_status==='charged'?`<span class="ok">Played! Your card was charged ${total}${inc}. Thank you!</span>`:'<span class="ok">Played!</span>')
         :r.status==='skipped'?'<span class="mute">Not played tonight. Your card hold was released. No charge.</span>'
-        :r.card_status==='held'?`<span class="mute">In the queue · ${money(r.tip)} held on your card, charged only if played</span>`
+        :r.card_status==='held'?`<span class="mute">In the queue · ${total} held on your card${inc}, charged only if played</span>`
         :'<span class="mute">In the queue · card not added, so no tip will be charged</span>';
       return `<div class="mine"><b>${esc(r.song)}</b>${r.artist?' <span class="mute">'+esc(r.artist)+'</span>':''}<div>${st}</div></div>`}
     if(r.status==='played'){const u=r.tip>0&&!r.paid?payUrl(r.pay_method,(+r.tip).toFixed(2).replace(/\.00$/,''),r.song):'';
@@ -252,12 +260,17 @@ const CARD=!!(a.card_ready&&a.stripe_account&&CFG.stripePublishableKey);
 const OFF=Array.isArray(P.off)?P.off:[];
 const min=+a.tip_min||0,pays=Object.keys(PAYN).filter(k=>!OFF.includes(k)&&(k==='card'?CARD:P[k]));
 const opts=[...new Set((a.tip_options||[]).map(Number).filter(n=>n>=Math.max(1,min)&&n<=500))];
-let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none';
+let tip=a.tip_default>=min&&a.tip_default<=500?+a.tip_default:(opts[0]||min),pay=pays[0]||'none',want=pay;
 if(!pays.length||PRE){tip=0;pays.length=0}
 function tips(){
+  // Card tips start at $3: below that, use the act's other pay app if there is one.
+  const others=pays.filter(k=>k!=='card');
+  pay=want==='card'&&tip>0&&tip<3&&others.length?others[0]:want;
   const list=[...(min===0?[0]:[]),...opts];
   $('#tips').innerHTML=list.map(n=>`<button type="button" data-t="${n}" class="${n===tip&&$('#tipOther').classList.contains('hide')?'on':''}">${n?money(n):'No tip'}</button>`).join('')+`<button type="button" data-t="other" class="${$('#tipOther').classList.contains('hide')?'':'on'}">Other</button>`;
-  $('#pays').innerHTML=pays.map(k=>`<button type="button" data-p="${k}" class="${k===pay?'on':''}">${PAYN[k]}</button>`).join('');
+  $('#pays').innerHTML=pays.map(k=>k==='card'
+    ?`<button type="button" data-p="card" class="main${pay==='card'?' on':''}"${tip>0&&tip<3?' disabled':''}>${PAYN.card}<small>${tip>0&&tip<3?'For tips of $3 or more':'No app needed'+(FEE?` · ${money(FEE)} Encore service fee`:'')}</small></button>`
+    :`<button type="button" data-p="${k}" class="${k===pay?'on':''}">${PAYN[k]}</button>`).join('');
   $('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2);
   $('#tipNote').classList.toggle('hide',!(tip>0));
   cardUI();
@@ -266,10 +279,13 @@ let stripeJs=null,elements=null;
 function cardUI(){
   const on=tip>0&&pay==='card';
   $('#cardBox').classList.toggle('hide',!on);
+  const total=tip+FEE;
+  $('#send').textContent=on&&tip>=3?`Send request · ${money(total)} if played`:'Send request';
+  $('#cardSum').innerHTML=on&&tip>=3?(FEE?`${money(tip)} tip + ${money(FEE)} Encore service fee = <b>${money(total)} total</b>`:`<b>${money(total)} total</b>`):'';
   if(on&&tip<3){$('#tipNote').textContent='Card tips start at $3.'}else $('#tipNote').textContent='You only pay if your song gets played. Skipped songs are free.';
   if(!on)return;
-  const cents=Math.round(tip*100);
-  if(cents<300)return;
+  if(tip<3)return;
+  const cents=Math.round(total*100);
   const go=()=>{
     if(!stripeJs)stripeJs=Stripe(CFG.stripePublishableKey,{stripeAccount:a.stripe_account});
     if(!elements){elements=stripeJs.elements({mode:'payment',amount:cents,currency:'usd',captureMethod:'manual',appearance:{theme:'stripe'}});elements.create('payment',{layout:'tabs'}).mount('#payEl')}
@@ -280,8 +296,8 @@ function cardUI(){
 $('#tipArea').classList.toggle('hide',!pays.length);
 $('#tips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
   if(b.dataset.t==='other'){$('#tipOther').classList.remove('hide');$('#tipOther').focus();tip=+$('#tipOther').value||0}else{$('#tipOther').classList.add('hide');tip=+b.dataset.t}tips()};
-$('#tipOther').oninput=()=>{tip=Math.round((+$('#tipOther').value||0)*100)/100;$('#payArea').classList.toggle('hide',!(tip>0)||pays.length<2);cardUI()};
-$('#pays').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pay=b.dataset.p;tips()};
+$('#tipOther').oninput=()=>{tip=Math.round((+$('#tipOther').value||0)*100)/100;tips()};
+$('#pays').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;want=b.dataset.p;tips()};
 tips();
 function showSend(){
   const s=pick?pick.title:$('#oSong').value.trim(),ar=pick?pick.artist:$('#oArtist').value.trim();
@@ -311,12 +327,14 @@ $('#send').onclick=async()=>{
   if(error){$('#send').disabled=false;m.className='bad';m.textContent=error.message;return}
   if(card){
     m.textContent='Holding your card...';
-    const fn=(body)=>fetch(`${CFG.supabaseUrl}/functions/v1/card-hold`,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey},body:JSON.stringify(body)}).then(r=>r.json());
-    const h1=await fn({request_id:rid,token});
-    if(h1.error||!h1.client_secret){$('#send').disabled=false;m.className='bad';m.textContent=(h1.error||'Card hold failed.')+' Your request was still sent, with no tip charged.';mine();return}
+    sending=rid;
+    const h1=await cardHold({request_id:rid,token}).catch(()=>({error:'Could not reach the card service.'}));
+    // Never hold a different amount than the guest was shown.
+    if(h1.client_secret&&h1.amount!==Math.round((tip+FEE)*100))h1.error='The total changed. Please reload the page and try again.';
+    if(h1.error||!h1.client_secret){sending=null;$('#send').disabled=false;m.className='bad';m.textContent=(h1.error||'Card hold failed.')+' Your request was still sent, with no tip charged.';mine();return}
     const c=await stripeJs.confirmPayment({elements,clientSecret:h1.client_secret,redirect:'if_required',confirmParams:{return_url:location.href}});
-    if(c.error){$('#send').disabled=false;m.className='bad';m.textContent=c.error.message+' Your request was still sent, with no tip charged.';mine();return}
-    await fn({request_id:rid,token,check:true});
+    if(c.error){sending=null;$('#send').disabled=false;m.className='bad';m.textContent=c.error.message+' Your request was still sent, with no tip charged.';mine();return}
+    await cardHold({request_id:rid,token,check:true}).catch(()=>{});sending=null;
   }
   $('#send').disabled=false;
   m.className='ok';m.textContent=`Sent! ${a.name} has your request.`+(card?' Your card is held and only charged if it gets played.':tip>0?' We\'ll show a Pay button here if it gets played.':'');

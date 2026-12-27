@@ -329,7 +329,7 @@ document.addEventListener('click',async e=>{
 const PLANS={free:{name:'Free',fee:5},pro:{name:'Pro',fee:2},premium:{name:'Premium',fee:0}};
 function drawPlan(){
   const p=act.plan||'free',P=CFG.plans; // CFG.plans = {pro:'$15/month', premium:'$35/month'} once prices are set
-  $('#planTxt').innerHTML=`<b>${PLANS[p].name}</b>. Encore keeps ${PLANS[p].fee}% of card tips. Venmo, Cash App and PayPal tips are always 100% yours.`+(act.plan_renews_at&&p!=='free'?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'');
+  $('#planTxt').innerHTML=`<b>${PLANS[p].name}</b>. Encore takes no cut of your tips. Guests who tip by card pay Encore a small service fee on top, and Stripe's card fee comes out of the payment.`+(act.plan_renews_at&&p!=='free'?` Renews ${new Date(act.plan_renews_at).toLocaleDateString()}.`:'');
   let h='';
   if(!P)h='<p class="mute">Pro and Premium plans are coming soon.</p>';
   else{
@@ -350,18 +350,21 @@ $('#planBtns').addEventListener('click',async e=>{
 
 /* ---------- card payments (Stripe Connect) ---------- */
 async function cardStatus(action){
-  $('#cardGo').classList.add('hide');
+  $('#cardGo').classList.add('hide');$('#cardReuse').classList.add('hide');
   if(!CFG.stripePublishableKey){$('#cardTxt').textContent='Card payments are coming soon.';return}
   if(action==='start'||!act.card_ready)$('#cardTxt').textContent=action==='start'?'Opening Stripe...':'Checking...';
-  const {data,error}=await sb.functions.invoke('stripe-connect',{body:{action}});
+  const {data,error}=await sb.functions.invoke('stripe-connect',{body:{action,act_id:act.id}});
   if(error||data?.error){$('#cardTxt').textContent='Card setup is not available yet. '+(data?.error||'');return}
   if(data.url){location.href=data.url;return}
   act.card_ready=data.ready;
   $('#cardTxt').innerHTML=data.ready?'<span class="ok">Cards are ON.</span> Guests can tip with a card or Apple Pay / Google Pay.':data.started?'Stripe still needs a few details from you.':'Take card tips, Apple Pay and Google Pay. Payouts go to your bank through Stripe.';
+  if(!data.owner){if(!data.ready)$('#cardTxt').textContent='The account owner can turn on card payments.';return}
+  if(data.reuse){$('#cardReuse').textContent=`Use the same Stripe account as ${data.reuse}`;$('#cardReuse').classList.remove('hide')}
   $('#cardGo').textContent=data.ready?'Open my Stripe payouts':data.started?'Finish Stripe setup':'Set up card payments';
   $('#cardGo').dataset.act=data.ready?'dashboard':'start';
   $('#cardGo').classList.remove('hide');
 }
+$('#cardReuse').onclick=()=>cardStatus('reuse');
 $('#cardGo').onclick=()=>cardStatus($('#cardGo').dataset.act||'start');
 function startQueue(){
   loadQueue();

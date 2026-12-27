@@ -142,7 +142,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <a class="tile hide" id="tPlan" href="plan/events.html"><span class="ic">&#128197;</span><b>Events and planning<small>Clients, forms, timelines, contracts</small></b></a>
         <button class="tile dim" id="tPlanSoon" type="button"><span class="ic">&#128197;</span><b>Events and planning<small>Coming soon</small></b></button>
         <button class="tile" data-go="fans"><span class="ic">&#11088;</span><b>Fans<small id="tFans">Your email and text list</small></b></button>
-        <button class="tile" data-go="defaults"><span class="ic">&#128181;</span><b>Tips and payments<small>Venmo, Cash App, PayPal, cards</small></b></button>
+        <button class="tile" data-go="defaults"><span class="ic">&#128181;</span><b>Tips and payments<small>Cards, Venmo, Cash App, PayPal</small></b></button>
         <button class="tile" data-go="brand"><span class="ic">&#127912;</span><b>Look and logo<small>Your colors and logo for guests and clients</small></b></button>
         <button class="tile" data-go="profile"><span class="ic">&#128100;</span><b>Profile<small>About, contact, socials</small></b></button>
         <button class="tile" data-go="account"><span class="ic">&#9881;&#65039;</span><b>Account<small>Membership, sign out</small></b></button>
@@ -280,10 +280,11 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
         <p class="mute" style="font-size:.9rem">"Any song" lets guests search Apple's public music catalog, great for DJs. Guests can always type in a song too.</p>
       </div>
       <div class="card">
-        <h2>Card payments</h2>
+        <h2>Card, Apple Pay and Google Pay <small>(recommended)</small></h2>
         <p id="cardTxt" class="mute">Checking...</p>
         <button id="cardGo" class="ghost hide">Set up card payments</button>
-        <p class="mute">Guests' cards are only held when they send a request. They're charged when you tap Played, and the hold is released when you tap Skip. Stripe's card fee and Encore's 5% come out of card tips.</p>
+        <button id="cardReuse" class="ghost hide"></button>
+        <p class="mute">Guests' cards are only held when they send a request. They're charged when you tap Played, and the hold is released when you tap Skip. Guests see this option first. They pay a $1.50 Encore service fee on top of the tip, so Encore takes no cut of your tip. Stripe's card fee (2.9% + 30¢ of the total) comes out of your payout.</p>
       </div>
       <div class="card">
         <h2>Venmo, Cash App and PayPal</h2>
