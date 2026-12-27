@@ -88,7 +88,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;word-break:break-word}
 
     <section class="card hide" id="guestCard" aria-labelledby="guestH">
       <h2 id="guestH">Guest song requests</h2>
-      <p class="muted" style="margin:0">Share this link (or the QR code we bring) so your guests can request songs on the night.</p>
+      <p class="muted" style="margin:0">Share this link with your guests now so they can request songs before the event. You'll see what they ask for right here.</p>
       <div class="btns"><a class="btn" id="guestLink" target="_blank" rel="noopener">Open guest request page</a><button class="btn ghost" id="guestCopy" type="button">Copy link</button></div>
       <div id="guestReqs" class="hide" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">Requested by guests so far (<span id="guestN">0</span>)</h3><ol id="guestList" style="margin:0;padding-left:1.3em"></ol></div>
     </section>
@@ -152,6 +152,7 @@ EP.getEvent(id).then(res=>{
   if(ev.locked){$('#lockNote').textContent='Planning is now locked so we can prepare for your event. You can still look at everything. Need a change? Contact us.';$('#lockNote').classList.remove('hide')}
   else if(ev.lockout){const d=EP.daysUntil(ev.lockout);if(d!==null&&d<=30){$('#lockNote').textContent=`Please finish everything by ${EP.fmtDate(ev.lockout,{month:'long',day:'numeric'})} (${d} ${d===1?'day':'days'} left). After that, planning locks.`;$('#lockNote').classList.remove('hide')}}
 
+  if(ev.type&&!/wedding/i.test(ev.type)){TASKS[0].blurb='Contacts, venue details and what is happening';TASKS[2].blurb='Must play, do not play and song ideas'}
   const L=EP.links(id),secs=ev.sections||{},ul=$('#todo');let done=0;
   TASKS.forEach((tk,i)=>{
     const s=secs[tk.sec],st=s&&s.complete?'done':(s?'started':'');if(st==='done')done++;

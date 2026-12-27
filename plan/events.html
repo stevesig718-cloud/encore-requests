@@ -223,7 +223,7 @@ $('#newForm').onsubmit=ev=>{
   EP.admin('admin.create',{event:o}).then(r=>{
     if(!r||!r.ok){$('#newMsg').textContent='Could not create it ('+((r&&r.error)||'error')+').';return}
     const link=EP.links(r.key).portal;
-    $('#newMsg').innerHTML=`Created. Client link: <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--a2);word-break:break-all">${esc(link)}</a>`;
+    $('#newMsg').innerHTML=`Created. Client link: <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--a2);word-break:break-all">${esc(link)}</a>`+(/^https:\/\//.test(r.guestLink||'')?`<br>Guest link: <a href="${esc(r.guestLink)}" target="_blank" rel="noopener" style="color:var(--a2);word-break:break-all">${esc(r.guestLink)}</a>`:'');
     f.reset();load();
   });
 };

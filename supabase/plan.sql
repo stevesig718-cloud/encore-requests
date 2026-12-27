@@ -781,7 +781,7 @@ end $$;
 -- Play songs, and whether requests are closed. Nothing private.
 create or replace function public.plan_guest(g text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare ev plan_events; dnp jsonb; closed boolean; today date;
+declare ev plan_events; dnp jsonb; closed boolean; today date; lt timestamp;
 begin
   if g !~ '^[A-Za-z0-9_-]{16}$' then return jsonb_build_object('ok', false, 'error', 'not found'); end if;
   select * into ev from plan_events where guest_id = g;
@@ -790,8 +790,11 @@ begin
   from plan_sections ps, jsonb_array_elements(case when jsonb_typeof(ps.data->'lists'->'dnp') = 'array' then ps.data->'lists'->'dnp' else '[]'::jsonb end) x
   where ps.event_id = ev.id and ps.section = 'music' and coalesce(x->>'t', '') <> '';
   today := public.plan_today(ev.act_id);
-  closed := lower(ev.status) = 'cancelled' or case when ev.guest_close_days > 0 then today >= ev.date - ev.guest_close_days else today > ev.date end;
+  lt := now() at time zone public.plan_tz(ev.act_id);
+  -- Event night runs to 4 AM, so requests don't shut off at midnight while the party is going.
+  closed := lower(ev.status) = 'cancelled' or case when ev.guest_close_days > 0 then today >= ev.date - ev.guest_close_days else lt >= ev.date + 1 + time '04:00' end;
   return jsonb_build_object('ok', true, 'couple', ev.couple, 'date', public.plan_ymd(ev.date), 'closed', closed, 'dnp', dnp,
+    'tonight', lt >= ev.date and lt < ev.date + 1 + time '04:00',   -- false = the guest page uses the event's list, never the act's live queue
     'band', (select handle from acts where id = ev.act_id));
 end $$;
 
