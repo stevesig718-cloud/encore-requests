@@ -119,6 +119,9 @@ if(/^[A-Za-z0-9_-]{16}$/.test(eid)){try{const {data:g}=await sb.rpc('plan_guest'
 if(ev){
   const d=/^\d{4}-\d{2}-\d{2}$/.test(ev.date||'')?new Date(ev.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}):'';
   $('#where').textContent=[ev.couple,d].filter(Boolean).join(' · ');
+  // Until the event's own night, its guests go on the event's list, even if the act is live at another show right now.
+  const n=new Date(),now=new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  if(!(typeof ev.tonight==='boolean'?ev.tonight:ev.date===now))a.is_open=false;
   if(ev.closed){a.is_open=false;$('#status').innerHTML='<strong>Requests for this event are closed.</strong><p class="mute" style="margin:.4em 0 0">Thanks for celebrating! Follow along below for the next show.</p>'}
   else if(!a.is_open)$('#status').innerHTML=`<strong>Request songs for ${esc(ev.couple||'the event')}!</strong><p class="mute" style="margin:.4em 0 0">Send your favorites now and ${esc(a.name)} will see them before the event. Pass this link around to everyone coming. On the night, scan the QR code to request more.</p>`;
   else if(ev.couple)$('#status').insertAdjacentHTML('afterbegin',`<p class="mute" style="margin:0 0 .4em">Song requests for ${esc(ev.couple)}</p>`);
@@ -292,7 +295,7 @@ $('#send').onclick=async()=>{
   const song=pick?pick.title:$('#oSong').value.trim(),artist=pick?pick.artist:$('#oArtist').value.trim();
   const m=$('#sendMsg');m.className='';
   if(!song){m.className='bad';m.textContent='Pick a song above or type one in.';return}
-  if(blocked(song,artist)){m.className='bad';m.textContent='Sorry, the hosts asked us not to play that one tonight. Please pick another song.';return}
+  if(blocked(song,artist)){m.className='bad';m.textContent='Sorry, the hosts asked us not to play that one. Please pick another song.';return}
   if(pays.length&&tip>0&&(tip<1||tip>500)){m.className='bad';m.textContent='Tips can be $1 to $500.';return}
   if(pays.length&&tip<min){m.className='bad';m.textContent=`The minimum tip is ${money(min)}.`;return}
   const card=tip>0&&pay==='card';
